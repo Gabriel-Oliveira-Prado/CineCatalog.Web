@@ -9,7 +9,7 @@
 [![Zod](https://img.shields.io/badge/Zod-validation-3E67B1)](https://zod.dev/)
 [![Vitest](https://img.shields.io/badge/Vitest-tested-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
 
-**Interface React (SPA) do CineCatalog — descubra, avalie e favorite filmes, com dados enriquecidos pelo TMDb.**
+**Interface React (SPA) do CineCatalog. Descubra, avalie e favorite filmes com dados enriquecidos pelo TMDb.**
 
 </div>
 
@@ -26,7 +26,7 @@
 - [Como executar](#como-executar)
 - [Testes](#testes)
 - [Decisões técnicas](#decisões-técnicas)
-- [Roadmap](#roadmap--próximos-passos)
+- [Projetos relacionados](#projetos-relacionados)
 - [Licença](#licença)
 
 ---
@@ -40,8 +40,8 @@ O **CineCatalog.Web** é a SPA em React que consome a [CineCatalog API](../CineC
 ## Funcionalidades
 
 - **Carrossel de destaque** na Home, com filmes em alta (TMDb) usados como banner.
-- **Catálogo paginado** (24 itens/página) com busca dinâmica e filtros avançados: gênero, diretor, ano, nota mínima e duração mínima — mantendo os resultados anteriores visíveis enquanto os filtros mudam (evita telas em branco durante a transição).
-- **Página de detalhes** com sinopse, elenco, trailer, avaliações da comunidade e "onde assistir" — carregado sob demanda apenas quando o modal é aberto, sem atrasar o carregamento inicial do filme.
+- **Catálogo paginado** (24 itens/página) com busca dinâmica e filtros avançados: gênero, diretor, ano, nota mínima e duração mínima. Os resultados anteriores permanecem visíveis durante a atualização dos filtros, evitando telas em branco na transição.
+- **Página de detalhes** com sinopse, elenco, trailer, avaliações da comunidade e "onde assistir". Esse conteúdo é carregado sob demanda quando o modal é aberto, sem atrasar o carregamento inicial do filme.
 - **Avaliações**: o usuário autenticado escreve, edita e remove sua própria crítica; o card do filme exibe um badge **Avaliado** quando aplicável.
 - **Favoritos** por usuário, com sincronização otimista via TanStack Query.
 - **Perfil**: edição de nome, e-mail, avatar e troca de senha, com as mesmas regras de validação usadas no backend.
@@ -98,7 +98,7 @@ flowchart TB
 ```
 
 - O cliente Axios centraliza a `baseURL` (via `VITE_API_URL`), injeta o token JWT em toda requisição e converte erros da API (incluindo `ProblemDetails` e falhas de validação do FluentValidation) em um formato único e amigável para a interface.
-- Requisições simultâneas que recebem `401` durante uma renovação de token são enfileiradas e reexecutadas automaticamente após o novo `accessToken` chegar — evita múltiplas chamadas de refresh em paralelo.
+- Requisições simultâneas que recebem `401` durante uma renovação de token são enfileiradas e reexecutadas automaticamente após o novo `accessToken` chegar. Isso evita múltiplas chamadas de refresh em paralelo.
 
 ---
 
@@ -192,23 +192,20 @@ Cobertura com **Vitest** + **React Testing Library** + **MSW** (mock de rede): a
 
 ### Autenticação
 
-O token de acesso é armazenado em `localStorage` por simplicidade de implementação com a API stateless via header `Authorization: Bearer`. Em um cenário de produção real, a alternativa mais segura seria usar cookies `httpOnly` (protege contra roubo de token via XSS), o que exigiria a API devolver `Set-Cookie` no login/refresh em vez de JSON, além de configurar `SameSite`/CSRF — uma mudança de arquitetura maior que ficou fora do escopo deste projeto de portfólio (está listada no [roadmap](#roadmap--próximos-passos) de ambos os projetos).
+O token de acesso é armazenado em `localStorage` por simplicidade de implementação com a API stateless via header `Authorization: Bearer`. Em um cenário de produção real, a alternativa mais segura seria usar cookies `httpOnly`, que protegem contra roubo de token via XSS. Isso exigiria que a API devolvesse `Set-Cookie` no login e no refresh, em vez de JSON, além da configuração de `SameSite` e CSRF. Essa mudança de arquitetura está fora do escopo deste projeto de portfólio.
 
 ### Cache de dados
 
-`staleTime: 0` no `QueryClient` garante que o catálogo e os detalhes de filme fiquem sempre atualizados entre navegações, priorizando consistência sobre número mínimo de requisições — uma troca deliberada para um catálogo que muda com avaliações de outros usuários em tempo real.
+`staleTime: 0` no `QueryClient` garante que o catálogo e os detalhes de filme fiquem sempre atualizados entre navegações. A escolha prioriza consistência em um catálogo que muda com avaliações de outros usuários em tempo real.
 
 ---
 
-## Roadmap / próximos passos
+## Projetos relacionados
 
-- Migrar armazenamento de sessão para cookies `httpOnly` + CSRF token.
-- Testes end-to-end (Playwright/Cypress) cobrindo os fluxos de login → avaliação → favorito.
-- Tela de administração para cadastro manual de filmes/gêneros (hoje possível só via API/Swagger).
-- Internacionalização (hoje 100% pt-BR, incluindo mensagens de erro vindas da API).
+- [CineCatalog API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API)
 
 ---
 
 ## Licença
 
-Projeto pessoal de portfólio. Nenhuma licença formal definida até o momento — adicione uma (por exemplo, MIT) caso pretenda que terceiros reutilizem o código.
+Projeto pessoal de portfólio. Nenhuma licença formal definida até o momento.
