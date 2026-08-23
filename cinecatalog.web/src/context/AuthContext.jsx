@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 import { toast } from 'react-hot-toast';
 
@@ -7,6 +7,12 @@ const AuthContext = createContext({});
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const handleLogoutLocal = () => {
+    localStorage.removeItem('@CineCatalog:accessToken');
+    localStorage.removeItem('@CineCatalog:refreshToken');
+    setUser(null);
+  };
 
   // Carrega os dados do usuário autenticado no início
   const loadUser = async () => {
@@ -41,39 +47,25 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  const handleLogoutLocal = () => {
-    localStorage.removeItem('@CineCatalog:accessToken');
-    localStorage.removeItem('@CineCatalog:refreshToken');
-    setUser(null);
-  };
-
   const login = async (email, password) => {
-    try {
-      const response = await api.post('/api/Auth/login', { email, password });
-      const { accessToken, refreshToken } = response.data;
+    const response = await api.post('/api/Auth/login', { email, password });
+    const { accessToken, refreshToken } = response.data;
 
-      localStorage.setItem('@CineCatalog:accessToken', accessToken);
-      localStorage.setItem('@CineCatalog:refreshToken', refreshToken);
+    localStorage.setItem('@CineCatalog:accessToken', accessToken);
+    localStorage.setItem('@CineCatalog:refreshToken', refreshToken);
 
-      // Busca dados do usuário após login de sucesso
-      const userResponse = await api.get('/api/Auth/me');
-      setUser(userResponse.data);
-      
-      toast.success(`Bem-vindo de volta, ${userResponse.data.name}!`);
-      return userResponse.data;
-    } catch (error) {
-      throw error; // Repassa o erro formatado pelo interceptor para a tela tratar
-    }
+    // Busca dados do usuário após login de sucesso
+    const userResponse = await api.get('/api/Auth/me');
+    setUser(userResponse.data);
+
+    toast.success(`Bem-vindo de volta, ${userResponse.data.name}!`);
+    return userResponse.data;
   };
 
   const register = async (name, email, password) => {
-    try {
-      const response = await api.post('/api/Auth/register', { name, email, password });
-      toast.success('Cadastro realizado com sucesso! Faça seu login.');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post('/api/Auth/register', { name, email, password });
+    toast.success('Cadastro realizado com sucesso! Faça seu login.');
+    return response.data;
   };
 
   const logout = () => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -245,15 +245,6 @@ const Profile = () => {
         changePasswordMutation.mutate(data);
       }
     });
-  };
-
-  const getInitials = (fullName) => {
-    if (!fullName) return '?';
-    const parts = fullName.split(' ');
-    if (parts.length > 1) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return parts[0][0].toUpperCase();
   };
 
   const formatDate = (dateString) => {

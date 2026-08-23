@@ -8,6 +8,7 @@
 [![React Router](https://img.shields.io/badge/React%20Router-v7-CA4245?logo=reactrouter&logoColor=white)](https://reactrouter.com/)
 [![Zod](https://img.shields.io/badge/Zod-validation-3E67B1)](https://zod.dev/)
 [![Vitest](https://img.shields.io/badge/Vitest-tested-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
+[![CI](https://github.com/Gabriel-Oliveira-Prado/CineCatalog.Web/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Gabriel-Oliveira-Prado/CineCatalog.Web/actions/workflows/ci.yml)
 
 **Interface React (SPA) do CineCatalog. Descubra, avalie e favorite filmes com dados enriquecidos pelo TMDb.**
 
@@ -208,4 +209,4 @@ O token de acesso é armazenado em `localStorage` por simplicidade de implementa
 
 ## Licença
 
-Projeto pessoal de portfólio. Nenhuma licença formal definida até o momento.
+Distribuído sob a [licença MIT](LICENSE). Os dados e marcas de terceiros consumidos pela aplicação permanecem sujeitos aos seus próprios termos.

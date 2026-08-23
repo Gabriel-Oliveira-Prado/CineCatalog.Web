@@ -1,17 +1,16 @@
-import React, { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Star, Clock, Calendar, User, Film, AlertCircle, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
+import { Star, Clock, Calendar, Film, AlertCircle, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import { Button, Modal, Input, Spinner, Skeleton, Card } from '../../components/ui';
+import { Button, Modal, Spinner, Skeleton } from '../../components/ui';
 import styles from './MovieDetails.module.css';
 
 const MovieDetails = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, isAuthenticated } = useAuth();
 
@@ -131,7 +130,7 @@ const MovieDetails = () => {
     let videoId = null;
 
     try {
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
       const match = url.match(regExp);
 
       if (match && match[2].length === 11) {

@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, Trash2, Film, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
 import { useDebounce } from '../../hooks/useDebounce';
-import { Input, Button, Card, Skeleton, Spinner } from '../../components/ui';
+import { Input, Button } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 import styles from './Catalog.module.css';
@@ -52,7 +52,7 @@ const Catalog = () => {
   });
 
   // Query para buscar a lista de Filmes com paginação e filtros
-  const { data: moviesData, isLoading, isError, error, isFetching } = useQuery({
+  const { data: moviesData, isLoading, isError, error } = useQuery({
     queryKey: [
       'movies',
       debouncedSearch,

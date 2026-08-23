@@ -1,9 +1,8 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Heart, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
-import { Card, Button, Skeleton } from '../../components/ui';
+import { Button } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 import styles from './Favorites.module.css';

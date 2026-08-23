@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Film, Heart, User, LogIn, LogOut } from 'lucide-react';
 import Swal from 'sweetalert2';

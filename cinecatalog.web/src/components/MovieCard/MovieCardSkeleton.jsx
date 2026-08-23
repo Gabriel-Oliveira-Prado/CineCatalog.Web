@@ -1,4 +1,3 @@
-import React from 'react';
 import { Skeleton, Card } from '../ui';
 import styles from './MovieCard.module.css';
 

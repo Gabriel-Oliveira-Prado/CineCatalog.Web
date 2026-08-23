@@ -3,18 +3,15 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, ChevronLeft, ChevronRight, Film } from 'lucide-react';
 import api from '../../services/api';
-import { Button, Card, Skeleton } from '../../components/ui';
+import { Button, Skeleton } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
-import { useAuth } from '../../context/AuthContext';
 import styles from './Home.module.css';
 import { slugify } from '../../utils/slugify';
 import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 
 const HIGHLIGHTS_PAGE_SIZE = 12;
-const FEATURED_MOVIES_COUNT = 5;
 
 const Home = () => {
-  const { isAuthenticated } = useAuth();
 
   // Busca os filmes populares em alta (trending) do TMDb para a seção Hero/Destaque
   const { data: trendingData, isLoading: isTrendingLoading } = useQuery({
