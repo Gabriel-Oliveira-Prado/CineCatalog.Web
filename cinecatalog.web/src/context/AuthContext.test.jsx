@@ -1,121 +1,103 @@
 import React from 'react';
-import { render, screen, act, waitFor } from '@testing-library/react';
-import { describe, it, expect, beforeEach, afterEach, afterAll, beforeAll } from 'vitest';
-import { AuthProvider, useAuth } from './AuthContext';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
-import { http, HttpResponse } from 'msw';
+import { AuthProvider, useAuth } from './AuthContext';
+
+let sessionActive = false;
+
+const user = {
+  id: 'user-id',
+  name: 'Gabriel Prado',
+  email: 'gabriel@test.com',
+  avatarUrl: '',
+};
 
 const handlers = [
-  http.post('http://localhost:5298/api/Auth/login', async ({ request }) => {
+  http.post('*/api/Auth/login', async ({ request }) => {
     const { email } = await request.json();
     if (email === 'fail@test.com') {
-      return HttpResponse.json({ title: 'Unauthorized', detail: 'Invalid credentials' }, { status: 401 });
+      return HttpResponse.json({ title: 'Unauthorized' }, { status: 401 });
     }
-    return HttpResponse.json({
-      accessToken: 'mock-access-token',
-      refreshToken: 'mock-refresh-token'
-    });
+    sessionActive = true;
+    return HttpResponse.json({ accessTokenExpiresAt: '2026-08-24T02:00:00Z' });
   }),
-  http.get('http://localhost:5298/api/Auth/me', () => {
-    return HttpResponse.json({
-      id: 'user-id',
-      name: 'Gabriel Prado',
-      email: 'gabriel@test.com',
-      avatarUrl: ''
-    });
+  http.get('*/api/Auth/me', () =>
+    sessionActive ? HttpResponse.json(user) : new HttpResponse(null, { status: 401 })),
+  http.post('*/api/Auth/refresh', () => new HttpResponse(null, { status: 401 })),
+  http.post('*/api/Auth/logout', () => {
+    sessionActive = false;
+    return new HttpResponse(null, { status: 204 });
   }),
-  http.post('http://localhost:5298/api/Auth/register', () => {
-    return HttpResponse.json({ success: true });
-  })
+  http.post('*/api/Auth/register', () => HttpResponse.json({ success: true })),
 ];
 
 const server = setupServer(...handlers);
 
-beforeAll(() => server.listen());
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   server.resetHandlers();
+  sessionActive = false;
   localStorage.clear();
 });
 afterAll(() => server.close());
 
 const TestComponent = () => {
-  const { user, isAuthenticated, login, logout, register, loading } = useAuth();
+  const { user: currentUser, isAuthenticated, login, logout, loading } = useAuth();
   return (
     <div>
       <div data-testid="auth-status">{isAuthenticated ? 'Authenticated' : 'Guest'}</div>
-      <div data-testid="user-name">{user?.name || 'No User'}</div>
+      <div data-testid="user-name">{currentUser?.name || 'No User'}</div>
       <div data-testid="loading-status">{loading ? 'Loading' : 'Idle'}</div>
       <button onClick={() => login('gabriel@test.com', 'password')} data-testid="login-btn">Login</button>
-      <button onClick={() => login('fail@test.com', 'password')} data-testid="login-fail-btn">Login Fail</button>
-      <button onClick={() => register('Test', 'test@test.com', 'password')} data-testid="register-btn">Register</button>
       <button onClick={logout} data-testid="logout-btn">Logout</button>
     </div>
   );
 };
 
-describe('AuthContext', () => {
-  it('should start with guest status and load user if token exists', async () => {
-    localStorage.setItem('@CineCatalog:accessToken', 'some-token');
-    
-    render(
-      <AuthProvider>
-        <TestComponent />
-      </AuthProvider>
-    );
+const renderProvider = () => render(
+  <AuthProvider>
+    <TestComponent />
+  </AuthProvider>
+);
 
-    // Give it time to load the user profile
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-
-    expect(screen.getByTestId('auth-status').textContent).toBe('Authenticated');
-    expect(screen.getByTestId('user-name').textContent).toBe('Gabriel Prado');
+describe('AuthContext cookie session', () => {
+  it('starts as guest when no server session exists', async () => {
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('loading-status')).toHaveTextContent('Idle'));
+    expect(screen.getByTestId('auth-status')).toHaveTextContent('Guest');
   });
 
-  it('should authenticate user on login and save token', async () => {
-    render(
-      <AuthProvider>
-        <TestComponent />
-      </AuthProvider>
-    );
+  it('authenticates without persisting either token in Web Storage', async () => {
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('loading-status')).toHaveTextContent('Idle'));
 
-    const loginBtn = screen.getByTestId('login-btn');
-    await act(async () => {
-      loginBtn.click();
-    });
+    await act(async () => screen.getByTestId('login-btn').click());
+    await waitFor(() => expect(screen.getByTestId('auth-status')).toHaveTextContent('Authenticated'));
 
-    expect(localStorage.getItem('@CineCatalog:accessToken')).toBe('mock-access-token');
-    expect(localStorage.getItem('@CineCatalog:refreshToken')).toBe('mock-refresh-token');
-    expect(screen.getByTestId('auth-status').textContent).toBe('Authenticated');
-    expect(screen.getByTestId('user-name').textContent).toBe('Gabriel Prado');
-  });
-
-  it('should clear tokens on logout', async () => {
-    localStorage.setItem('@CineCatalog:accessToken', 'mock-access-token');
-    localStorage.setItem('@CineCatalog:refreshToken', 'mock-refresh-token');
-
-    render(
-      <AuthProvider>
-        <TestComponent />
-      </AuthProvider>
-    );
-
-    // Wait for the user profile to load first
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-
-    expect(screen.getByTestId('auth-status').textContent).toBe('Authenticated');
-
-    const logoutBtn = screen.getByTestId('logout-btn');
-    await act(async () => {
-      logoutBtn.click();
-    });
-
+    expect(screen.getByTestId('user-name')).toHaveTextContent('Gabriel Prado');
     expect(localStorage.getItem('@CineCatalog:accessToken')).toBeNull();
     expect(localStorage.getItem('@CineCatalog:refreshToken')).toBeNull();
-    await waitFor(() => {
-      expect(screen.getByTestId('auth-status').textContent).toBe('Guest');
-    });
+  });
+
+  it('revokes the server session on logout and clears user state', async () => {
+    sessionActive = true;
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('auth-status')).toHaveTextContent('Authenticated'));
+
+    await act(async () => screen.getByTestId('logout-btn').click());
+    await waitFor(() => expect(screen.getByTestId('auth-status')).toHaveTextContent('Guest'));
+    expect(sessionActive).toBe(false);
+  });
+
+  it('purges tokens left by the previous localStorage implementation', async () => {
+    localStorage.setItem('@CineCatalog:accessToken', 'legacy-access');
+    localStorage.setItem('@CineCatalog:refreshToken', 'legacy-refresh');
+    renderProvider();
+
+    await waitFor(() => expect(screen.getByTestId('loading-status')).toHaveTextContent('Idle'));
+    expect(localStorage.getItem('@CineCatalog:accessToken')).toBeNull();
+    expect(localStorage.getItem('@CineCatalog:refreshToken')).toBeNull();
   });
 });

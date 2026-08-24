@@ -1,63 +1,58 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import api from '../services/api';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import api from '../services/api';
 
-const AuthContext = createContext({});
+const AuthContext = createContext(null);
+
+const clearLegacyTokenStorage = () => {
+  localStorage.removeItem('@CineCatalog:accessToken');
+  localStorage.removeItem('@CineCatalog:refreshToken');
+};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const handleLogoutLocal = () => {
-    localStorage.removeItem('@CineCatalog:accessToken');
-    localStorage.removeItem('@CineCatalog:refreshToken');
+  const handleLogoutLocal = useCallback(() => {
+    clearLegacyTokenStorage();
     setUser(null);
-  };
+  }, []);
 
-  // Carrega os dados do usuário autenticado no início
-  const loadUser = async () => {
-    const token = localStorage.getItem('@CineCatalog:accessToken');
-    if (token) {
-      try {
-        const response = await api.get('/api/Auth/me');
-        setUser(response.data);
-      } catch (error) {
+  const loadUser = useCallback(async () => {
+    try {
+      const response = await api.get('/api/Auth/me', {
+        // Initial anonymous visits must not display an erroneous "session expired" toast.
+        suppressAuthLogoutEvent: true,
+      });
+      setUser(response.data);
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        handleLogoutLocal();
+      } else {
         console.error('Erro ao carregar perfil do usuário:', error);
-        // Em caso de erro irrecuperável de auth, limpamos a sessão
-        if (error.status === 401 || error.status === 403) {
-          handleLogoutLocal();
-        }
       }
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
+  }, [handleLogoutLocal]);
 
   useEffect(() => {
+    clearLegacyTokenStorage();
     loadUser();
 
-    // Evento disparado pelo interceptor caso o refresh falhe
     const handleForceLogout = () => {
       handleLogoutLocal();
       toast.error('Sua sessão expirou. Faça login novamente.');
     };
 
     window.addEventListener('auth:logout', handleForceLogout);
-    return () => {
-      window.removeEventListener('auth:logout', handleForceLogout);
-    };
-  }, []);
+    return () => window.removeEventListener('auth:logout', handleForceLogout);
+  }, [handleLogoutLocal, loadUser]);
 
   const login = async (email, password) => {
-    const response = await api.post('/api/Auth/login', { email, password });
-    const { accessToken, refreshToken } = response.data;
-
-    localStorage.setItem('@CineCatalog:accessToken', accessToken);
-    localStorage.setItem('@CineCatalog:refreshToken', refreshToken);
-
-    // Busca dados do usuário após login de sucesso
+    await api.post('/api/Auth/login', { email, password });
     const userResponse = await api.get('/api/Auth/me');
     setUser(userResponse.data);
-
     toast.success(`Bem-vindo de volta, ${userResponse.data.name}!`);
     return userResponse.data;
   };
@@ -68,8 +63,12 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  const logout = () => {
-    handleLogoutLocal();
+  const logout = async () => {
+    try {
+      await api.post('/api/Auth/logout');
+    } finally {
+      handleLogoutLocal();
+    }
     toast.success('Sessão encerrada com sucesso.');
   };
 
@@ -87,7 +86,7 @@ export const AuthProvider = ({ children }) => {
         register,
         logout,
         updateProfileState,
-        refreshProfile: loadUser
+        refreshProfile: loadUser,
       }}
     >
       {children}

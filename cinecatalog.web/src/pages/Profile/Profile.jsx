@@ -155,16 +155,18 @@ const Profile = () => {
       });
       return response.data;
     },
-    onSuccess: () => {
-      Swal.fire({
+    onSuccess: async () => {
+      await Swal.fire({
         title: 'Senha alterada!',
-        text: 'Sua senha foi alterada com sucesso.',
+        text: 'Sua senha foi alterada. Entre novamente para continuar.',
         icon: 'success',
         confirmButtonColor: 'var(--primary-color)',
         background: 'var(--surface-color)',
         color: 'var(--text-main)',
       });
       resetPasswordForm();
+      await logout();
+      navigate('/login');
     },
     onError: (err) => {
       toast.error(err.message || 'Erro ao alterar a senha.');

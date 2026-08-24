@@ -1,91 +1,60 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
-import { http, HttpResponse } from 'msw';
 import api from '../services/api';
 
-let requestCount = 0;
+let refreshCalled = 0;
+let sessionRefreshed = false;
 
 const handlers = [
-  http.get('*/api/test-protected', async ({ request }) => {
-    const authHeader = request.headers.get('Authorization');
-    
-    // Simula a expiração do token na primeira chamada
-    if (authHeader === 'Bearer old-token') {
-      requestCount++;
+  http.get('*/api/concurrent-protected', () => {
+    if (!sessionRefreshed) {
       return new HttpResponse(null, { status: 401 });
     }
-
-    if (authHeader === 'Bearer new-token') {
-      return HttpResponse.json({ success: true });
-    }
-
-    return new HttpResponse(null, { status: 401 });
+    return HttpResponse.json({ success: true });
   }),
-
-  http.post('*/api/Auth/refresh', async ({ request }) => {
-    const body = await request.json();
-    if (body.accessToken === 'old-token' && body.refreshToken === 'old-refresh') {
-      return HttpResponse.json({
-        accessToken: 'new-token',
-        refreshToken: 'new-refresh-token',
-      });
-    }
-    return new HttpResponse(null, { status: 400 });
+  http.post('*/api/Auth/refresh', async () => {
+    refreshCalled += 1;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    sessionRefreshed = true;
+    return HttpResponse.json({ accessTokenExpiresAt: '2026-08-24T02:00:00Z' });
   }),
 ];
 
 const server = setupServer(...handlers);
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }));
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   server.resetHandlers();
   localStorage.clear();
-  requestCount = 0;
+  refreshCalled = 0;
+  sessionRefreshed = false;
   vi.restoreAllMocks();
 });
 afterAll(() => server.close());
 
-describe('Axios Interceptor', () => {
-  it('should inject accessToken in request headers', async () => {
-    localStorage.setItem('@CineCatalog:accessToken', 'some-token');
+describe('Axios cookie session refresh', () => {
+  it('coalesces concurrent 401 responses into one refresh request', async () => {
+    const responses = await Promise.all([
+      api.get('/api/concurrent-protected'),
+      api.get('/api/concurrent-protected'),
+      api.get('/api/concurrent-protected'),
+    ]);
 
-    // Cria um handler temporário para interceptar o header enviado
+    expect(refreshCalled).toBe(1);
+    expect(responses.every((response) => response.data.success)).toBe(true);
+  });
+
+  it('dispatches auth:logout when refresh fails', async () => {
     server.use(
-      http.get('*/api/any-endpoint', ({ request }) => {
-        const authHeader = request.headers.get('Authorization');
-        expect(authHeader).toBe('Bearer some-token');
-        return HttpResponse.json({ ok: true });
-      })
+      http.post('*/api/Auth/refresh', () =>
+        HttpResponse.json({ title: 'Unauthorized' }, { status: 401 }))
     );
-
-    await api.get('/api/any-endpoint');
-  });
-
-  it('should attempt refresh token and retry original request on 401', async () => {
-    localStorage.setItem('@CineCatalog:accessToken', 'old-token');
-    localStorage.setItem('@CineCatalog:refreshToken', 'old-refresh');
-
-    const response = await api.get('/api/test-protected');
-
-    expect(response.data).toEqual({ success: true });
-    expect(localStorage.getItem('@CineCatalog:accessToken')).toBe('new-token');
-    expect(localStorage.getItem('@CineCatalog:refreshToken')).toBe('new-refresh-token');
-    expect(requestCount).toBe(1); // Garante que passou pelo 401 uma vez e depois retentou
-  });
-
-  it('should dispatch auth:logout event and clear tokens if refresh fails', async () => {
-    localStorage.setItem('@CineCatalog:accessToken', 'old-token');
-    localStorage.setItem('@CineCatalog:refreshToken', 'wrong-refresh-token');
-
     const logoutListener = vi.fn();
     window.addEventListener('auth:logout', logoutListener);
 
-    // Deve falhar o refresh e estourar erro
-    await expect(api.get('/api/test-protected')).rejects.toThrow();
-
-    expect(localStorage.getItem('@CineCatalog:accessToken')).toBeNull();
-    expect(localStorage.getItem('@CineCatalog:refreshToken')).toBeNull();
-    expect(logoutListener).toHaveBeenCalled();
+    await expect(api.get('/api/concurrent-protected')).rejects.toMatchObject({ status: 401 });
+    expect(logoutListener).toHaveBeenCalledOnce();
 
     window.removeEventListener('auth:logout', logoutListener);
   });
