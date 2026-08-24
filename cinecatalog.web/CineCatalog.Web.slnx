@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../../CineCatalog-API/CineCatalog API/CineCatalog API.csproj" />
+  <Project Path="cinecatalog.web.esproj" />
+</Solution>
