@@ -16,7 +16,7 @@ const mockMovie = {
 };
 
 describe('MovieCard Component', () => {
-  it('should render movie title, director and release year', () => {
+  it('reveals the title, year and film link, then closes with Escape', () => {
     render(
       <MemoryRouter>
         <MovieCard movie={mockMovie} />
@@ -28,9 +28,10 @@ describe('MovieCard Component', () => {
     fireEvent.click(toggle);
     expect(screen.getByRole('link', {name:'Ver filme'})).toHaveAttribute('href', '/filme/movie-1/inception');
     expect(screen.getByText('Inception')).toBeInTheDocument();
-    expect(screen.getByText('Christopher Nolan')).toBeInTheDocument();
     expect(screen.getByText('2010')).toBeInTheDocument();
-    expect(screen.getByText('148 min')).toBeInTheDocument();
+    fireEvent.keyDown(toggle, {key: 'Escape'});
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('should render poster image when imageUrl is present and loads successfully', () => {

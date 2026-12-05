@@ -120,8 +120,8 @@
 /* Grid de Exibição */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(160px, 13vw, 225px), 1fr));
+  gap: clamp(8px, .8vw, 16px);
   margin-bottom: 48px;
 }
 
@@ -235,7 +235,7 @@
   }
 
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(140px, 45%), 1fr));
+    gap: 10px;
   }
 }

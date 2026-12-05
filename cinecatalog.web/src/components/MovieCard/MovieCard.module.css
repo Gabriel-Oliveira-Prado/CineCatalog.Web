@@ -1,12 +1,10 @@
-.card { position:relative; aspect-ratio:2/3; min-width:0; overflow:hidden; background:var(--surface-color); color:var(--text-main); }
+.card { position:relative; aspect-ratio:2/3; min-width:0; overflow:hidden; border-radius:8px; background:var(--surface-color); color:var(--text-main); }
 .posterButton { display:block; width:100%; height:100%; border:0; background:transparent; color:inherit; cursor:pointer; }
 .poster { display:block; width:100%; height:100%; object-fit:cover; }
 .placeholder { display:block; padding:1rem; font:1.6rem var(--font-display); }
-.toggle,.reviewed { position:absolute; background:var(--bg-color); color:var(--accent-color); padding:3px 8px; }
-.toggle { right:6px; top:6px; font-size:1.25rem; line-height:1.3; }
-.reviewed { left:5px; top:7px; font-size:.7rem; font-weight:bold; }
-.panel { position:absolute; inset:auto 0 0; max-height:76%; overflow:auto; background:var(--surface-color); padding:12px; font-size:.82rem; line-height:1.45; }
-.panel h3 { font:1.35rem var(--font-display); }
-.panel p { color:var(--text-muted); }
-.panel a { display:inline-block; padding:.55rem 0; color:var(--accent-color); text-decoration:underline; }
-.posterButton:focus-visible { outline:3px solid var(--accent-color); outline-offset:-3px; }
+.reviewed { position:absolute; left:7px; top:7px; background:var(--bg-color); color:var(--accent-color); padding:3px 8px; font-size:.7rem; font-weight:bold; }
+.panel { position:absolute; inset:auto 0 0; padding:35px 12px 8px; background:linear-gradient(transparent, rgb(10 13 20 / 93%) 48%); pointer-events:none; }
+.panel h3 { font:800 1rem/1.23 var(--font-body); overflow-wrap:anywhere; }
+.panel p { font-size:.84rem; }
+.panel a { pointer-events:auto; display:inline-flex; min-height:40px; align-items:center; font-size:.82rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.posterButton:focus-visible,.panel a:focus-visible { outline:3px solid var(--accent-color); outline-offset:-3px; }

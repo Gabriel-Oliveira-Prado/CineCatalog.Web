@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
-import { Button, Skeleton } from '../../components/ui';
+import { Skeleton } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import styles from './Home.module.css';
-import { slugify } from '../../utils/slugify';
+import Featured from './Featured';
 import { useAuth } from '../../context/AuthContext';
 import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 
@@ -43,117 +43,28 @@ const Home = () => {
 
   const movies = data?.items || [];
   const featuredMovies = trendingData?.length ? trendingData : movies.slice(0, 5);
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const activeSlide = featuredMovies.length ? activeSlideIndex % featuredMovies.length : 0;
-  const featuredMovie = featuredMovies[activeSlide];
-
-  useEffect(() => {
-    if (featuredMovies.length < 2) return undefined;
-
-    const intervalId = window.setInterval(() => {
-      setActiveSlideIndex((currentSlide) => (currentSlide + 1) % featuredMovies.length);
-    }, 7000);
-
-    return () => window.clearInterval(intervalId);
-  }, [featuredMovies.length]);
-
-  const selectPreviousSlide = () => {
-    setActiveSlideIndex((currentSlide) => (
-      (currentSlide + featuredMovies.length - 1) % featuredMovies.length
-    ));
-  };
-
-  const selectNextSlide = () => {
-    setActiveSlideIndex((currentSlide) => (currentSlide + 1) % featuredMovies.length);
-  };
+  const rail = useRef(null);
+  const scrollPosters = direction => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .85 });
 
   return (
-    <div className="page-fade-in" style={{ marginTop: '-40px', paddingTop: '0px' }}>
-      <div className="sprocket-divider" style={{ marginBottom: '5px' }}>
-        <div className="sprocket-holes">
-          {[...Array(12)].map((_, i) => (
-            <div key={i} className="sprocket-hole"></div>
-          ))}
-        </div>
-      </div>
-
-      {!featuredMovie && (isLoading || loading) ? (
+    <div>
+      {featuredMovies.length > 0 ? <Featured movies={featuredMovies} /> : (isLoading || loading) && (
         <section className={styles.featured} aria-label="Carregando destaques">
-          <div className={styles.featuredCard}>
-            <div className={styles.featuredContent}>
-              <Skeleton variant="text" width="120px" height="14px" style={{ marginBottom: '12px' }} />
-              <Skeleton variant="text" width="80%" height="32px" style={{ marginBottom: '16px' }} />
-              <Skeleton variant="text" width="95%" height="16px" style={{ marginBottom: '8px' }} />
-              <Skeleton variant="text" width="90%" height="16px" style={{ marginBottom: '8px' }} />
-              <Skeleton variant="text" width="70%" height="16px" style={{ marginBottom: '24px' }} />
-              <Skeleton variant="rect" width="150px" height="38px" style={{ borderRadius: 'var(--border-radius-md)' }} />
-            </div>
-          </div>
+          <div className={styles.featuredCard}><Skeleton variant="text" width="35%" height="24px" /></div>
         </section>
-      ) : featuredMovie ? (
-        <section className={styles.featured} aria-label="Filmes em destaque">
-          <article className={styles.featuredCard} aria-live="polite">
-            {(featuredMovie.backdropUrl || featuredMovie.imageUrl) && (
-              <img
-                key={featuredMovie.id}
-                src={featuredMovie.backdropUrl || featuredMovie.imageUrl}
-                alt=""
-                aria-hidden="true"
-                className={styles.featuredBackground}
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-              />
-            )}
-            <div className={styles.featuredOverlay} />
-
-            <div className={styles.featuredContent}>
-              <p className={styles.featuredMeta}>
-                {featuredMovie.releaseYear || 'Ano não informado'}
-                {featuredMovie.durationMinutes > 0 && ` · ${featuredMovie.durationMinutes} min`}
-              </p>
-              <h3 className={styles.featuredMovieTitle}>{featuredMovie.title}</h3>
-              <p className={styles.featuredDescription}>
-                {featuredMovie.description || 'Abra o filme para ver sinopse, avaliações e onde assistir.'}
-              </p>
-              <Link to={`/filme/${featuredMovie.id}/${slugify(featuredMovie.title)}`}>
-                <Button variant="primary">Ver detalhes do filme</Button>
-              </Link>
-            </div>
-
-            {featuredMovies.length > 1 && (
-              <>
-                <div className={styles.featuredControls}>
-                  <button type="button" onClick={selectPreviousSlide} className={styles.carouselButton} aria-label="Filme anterior">
-                    ‹
-                  </button>
-                  <button type="button" onClick={selectNextSlide} className={styles.carouselButton} aria-label="Próximo filme">
-                    ›
-                  </button>
-                </div>
-                <div className={styles.carouselDots} aria-label="Selecionar filme em destaque">
-                  {featuredMovies.map((movie, index) => (
-                    <button
-                      key={movie.id}
-                      type="button"
-                      className={`${styles.carouselDot} ${index === activeSlide ? styles.carouselDotActive : ''}`}
-                      onClick={() => setActiveSlideIndex(index)}
-                      aria-label={`Mostrar ${movie.title}`}
-                      aria-current={index === activeSlide ? 'true' : undefined}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-          </article>
-        </section>
-      ) : null}
+      )}
 
       {/* Destaques / Lançamentos recentes */}
       <section className={styles.highlights}>
         <div className={styles.highlightsHeader}>
           <h2 className={styles.highlightsTitle}>Recém-chegados</h2>
-          <Link to="/catalogo" className={styles.seeAllLink}>Ver catálogo completo</Link>
+          <div className={styles.railActions}>
+            <Link to="/catalogo" className={styles.seeAllLink}>Ver catálogo completo</Link>
+            {movies.length > 1 && <>
+              <button className={styles.control} type="button" aria-label="Cartazes anteriores" onClick={() => scrollPosters(-1)}>‹</button>
+              <button className={styles.control} type="button" aria-label="Próximos cartazes" onClick={() => scrollPosters(1)}>›</button>
+            </>}
+          </div>
         </div>
 
         {isLoading ? (
@@ -173,7 +84,7 @@ const Home = () => {
             <p className={styles.statusText}>Nenhum filme cadastrado no catálogo ainda.</p>
           </div>
         ) : (
-          <div className={styles.grid}>
+          <div ref={rail} className={styles.grid}>
             {movies.map((movie) => (
               <MovieCard key={movie.id} movie={movie} />
             ))}

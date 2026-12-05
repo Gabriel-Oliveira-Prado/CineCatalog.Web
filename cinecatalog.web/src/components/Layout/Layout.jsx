@@ -31,6 +31,8 @@ const Layout = () => {
   };
 
   const isActive = (path) => location.pathname === path;
+  const home = isActive('/');
+  const authPage = ['/login', '/cadastro'].includes(location.pathname);
 
   // Extrai o primeiro nome para exibir na nav bar
   const getFirstName = (fullName) => {
@@ -40,10 +42,10 @@ const Layout = () => {
 
   return (
     <div className={styles.appContainer}>
-      <header className={styles.header}>
+      <header className={`${styles.header} ${home ? styles.homeHeader : ''}`}>
         <div className={`container ${styles.headerContent}`}>
           <Link to="/" className={styles.logo}>
-            <img src="/cine-mark.svg" width="36" height="36" alt="" />Cine<span>Catalog</span>
+            Cine<span>Catalog</span>
           </Link>
 
           <nav className={styles.nav}>
@@ -89,17 +91,16 @@ const Layout = () => {
         </div>
       </header>
 
-      {/* Elemento de Assinatura - Perfuração de Filme no topo da página principal */}
-      <div className="sprocket-divider">
+      {!home && <div className="sprocket-divider" aria-hidden="true">
         <div className="sprocket-holes">
           {[...Array(12)].map((_, i) => (
             <div key={i} className="sprocket-hole"></div>
           ))}
         </div>
-      </div>
+      </div>}
 
-      <main className={['/login','/cadastro'].includes(location.pathname) ? styles.authMain : styles.main}>
-        <div className={['/', '/catalogo'].includes(location.pathname) ? styles.wide : ['/login','/cadastro'].includes(location.pathname) ? undefined : 'container'}>
+      <main className={home ? styles.homeMain : authPage ? styles.authMain : styles.main}>
+        <div className={isActive('/catalogo') ? styles.wide : home || authPage ? undefined : 'container'}>
           <Suspense fallback={
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
               <Spinner size="lg" color="primary" />
@@ -120,7 +121,7 @@ const Layout = () => {
         </div>
         <div className={`container ${styles.footerContent}`}>
           <span className={styles.logo}>
-            <img src="/cine-mark.svg" width="36" height="36" alt="" />Cine<span>Catalog</span>
+            Cine<span>Catalog</span>
           </span>
           <nav aria-label="Informações legais"><Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link></nav>
           <p className={styles.copy}>
