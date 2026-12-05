@@ -1,13 +1,11 @@
-import { useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
 import { Skeleton } from '../../components/ui';
-import MovieCard from '../../components/MovieCard/MovieCard';
+import MovieShelf from './MovieShelf';
 import styles from './Home.module.css';
 import Featured from './Featured';
 import { useAuth } from '../../context/AuthContext';
-import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 
 const HIGHLIGHTS_PAGE_SIZE = 12;
 
@@ -15,7 +13,7 @@ const Home = () => {
   const { user, loading } = useAuth();
 
   // Busca os filmes populares em alta (trending) do TMDb para a seção Hero/Destaque
-  const { data: trendingData } = useQuery({
+  const { data: trendingData, isLoading: trendingLoading, isError: trendingError } = useQuery({
     queryKey: ['movies', 'home-trending'],
     queryFn: async () => {
       const response = await api.get('/api/Movies/trending');
@@ -43,54 +41,21 @@ const Home = () => {
 
   const movies = data?.items || [];
   const featuredMovies = trendingData?.length ? trendingData : movies.slice(0, 5);
-  const rail = useRef(null);
-  const scrollPosters = direction => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .85 });
+  const [grid, setGrid] = useState(false);
 
   return (
     <div>
-      {featuredMovies.length > 0 ? <Featured movies={featuredMovies} /> : (isLoading || loading) && (
+      {featuredMovies.length > 0 ? <Featured movies={featuredMovies} /> : (isLoading || loading || trendingLoading) && (
         <section className={styles.featured} aria-label="Carregando destaques">
           <div className={styles.featuredCard}><Skeleton variant="text" width="35%" height="24px" /></div>
         </section>
       )}
 
-      {/* Destaques / Lançamentos recentes */}
-      <section className={styles.highlights}>
-        <div className={styles.highlightsHeader}>
-          <h2 className={styles.highlightsTitle}>Recém-chegados</h2>
-          <div className={styles.railActions}>
-            <Link to="/catalogo" className={styles.seeAllLink}>Ver catálogo completo</Link>
-            {movies.length > 1 && <>
-              <button className={styles.control} type="button" aria-label="Cartazes anteriores" onClick={() => scrollPosters(-1)}>‹</button>
-              <button className={styles.control} type="button" aria-label="Próximos cartazes" onClick={() => scrollPosters(1)}>›</button>
-            </>}
-          </div>
-        </div>
-
-        {isLoading ? (
-          <div className={styles.grid}>
-            {[...Array(HIGHLIGHTS_PAGE_SIZE)].map((_, i) => (
-              <MovieCardSkeleton key={i} />
-            ))}
-          </div>
-        ) : isError ? (
-          <div className={styles.statusContainer}>
-
-            <p className={styles.statusText}>{error?.message || 'Não foi possível carregar os filmes em destaque.'}</p>
-          </div>
-        ) : movies.length === 0 ? (
-          <div className={styles.statusContainer}>
-
-            <p className={styles.statusText}>Nenhum filme cadastrado no catálogo ainda.</p>
-          </div>
-        ) : (
-          <div ref={rail} className={styles.grid}>
-            {movies.map((movie) => (
-              <MovieCard key={movie.id} movie={movie} />
-            ))}
-          </div>
-        )}
-      </section>
+      <MovieShelf title="Recém-chegados" movies={movies} loading={isLoading || loading} grid={grid}
+        toggleGrid={() => setGrid(value => !value)}
+        message={isError ? error?.message || 'Não foi possível carregar os filmes.' : 'Nenhum filme cadastrado ainda.'} />
+      <MovieShelf title="Em alta" movies={trendingData ?? []} loading={trendingLoading} grid={grid}
+        message={trendingError ? 'Não foi possível carregar os filmes em alta.' : 'Nenhum filme em alta no momento.'} />
     </div>
   );
 };

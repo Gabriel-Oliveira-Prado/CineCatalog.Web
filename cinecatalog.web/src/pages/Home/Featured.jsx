@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { slugify } from '../../utils/slugify';
+import { useDesktopPointer } from '../../hooks/useDesktopPointer';
 import styles from './Home.module.css';
 
 export default function Featured({ movies }) {
@@ -14,8 +15,13 @@ export default function Featured({ movies }) {
   const count = movies.length;
   const active = index % count;
   const movie = movies[active];
-  const visible = open || hover;
-  const art = movie.backdropUrl || movie.imageUrl;
+  const desktop = useDesktopPointer();
+  const visible = open || hover || (desktop && focused);
+  const target = `/filme/${movie.id}/${slugify(movie.title)}`;
+  const [failed, setFailed] = useState({});
+  const poster = !failed[movie.imageUrl] && movie.imageUrl;
+  const backdrop = !failed[movie.backdropUrl] && movie.backdropUrl;
+  const art = backdrop || poster;
 
   useEffect(() => {
     if (count < 2 || paused || hover || open || focused) return;
@@ -35,19 +41,27 @@ export default function Featured({ movies }) {
         onFocus={() => setFocused(true)}
         onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) { setFocused(false); setOpen(false); } }}
         onKeyDown={e => { if (e.key === 'Escape') { setHover(false); setOpen(false); reveal.current.focus(); } }}>
-        {art && <img className={styles.featuredBackground} src={art} alt="" decoding="async" />}
+        {art && <picture>
+          {poster && <source media="(max-width: 700px) and (orientation: portrait)" srcSet={poster} />}
+          <img className={styles.featuredBackground} src={art} alt="" decoding="async"
+            onError={e => {
+              const failedUrl = [poster, backdrop].find(url => url && new URL(url, document.baseURI).href === e.currentTarget.currentSrc);
+              if (failedUrl) setFailed(previous => ({...previous, [failedUrl]: true}));
+            }} />
+        </picture>}
         <div className={styles.shade} />
+        {desktop ? <Link ref={reveal} to={target} className={styles.reveal} aria-label={`Ver ${movie.title}`} /> :
         <button ref={reveal} type="button" className={styles.reveal} aria-expanded={visible} aria-controls={panel}
           aria-label={`${visible ? 'Ocultar' : 'Mostrar'} informações de ${movie.title}`}
           onClick={() => { setOpen(!visible); setHover(false); }}>
           <span>{visible ? 'Ocultar informações' : 'Sobre o filme'}</span>
-        </button>
+        </button>}
         {!art && !visible && <h1 className={styles.featuredContent}>{movie.title}</h1>}
         <div id={panel} hidden={!visible} className={styles.featuredContent}>
-          <p className={styles.featuredMeta}>{[movie.releaseYear, movie.durationMinutes > 0 && `${movie.durationMinutes} min`].filter(Boolean).join(' · ')}</p>
+          <p className={styles.featuredMeta}>{[movie.releaseYear, movie.durationMinutes > 0 && `${movie.durationMinutes} min`, ...(movie.genres ?? []).map(g => g.name)].filter(Boolean).join(' · ')}</p>
           <h1 className={styles.featuredMovieTitle}>{movie.title}</h1>
           {movie.description && <p className={styles.featuredDescription}>{movie.description}</p>}
-          <Link className={styles.details} onFocus={() => setOpen(true)} to={`/filme/${movie.id}/${slugify(movie.title)}`}>Ver detalhes do filme</Link>
+          <Link className={styles.details} onFocus={() => setOpen(true)} to={target}>Ver detalhes do filme</Link>
         </div>
         {count > 1 && <div className={styles.controls} role="group" aria-label="Controles do destaque">
           <button className={styles.control} type="button" aria-label="Filme anterior" onClick={() => step(-1)}>‹</button>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import MovieCard from './MovieCard';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -16,6 +16,17 @@ const mockMovie = {
 };
 
 describe('MovieCard Component', () => {
+  it('makes the desktop poster a direct link to the film', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    try {
+      render(<MemoryRouter><MovieCard movie={mockMovie} /></MemoryRouter>);
+      const link = screen.getByRole('link', {name: 'Ver Inception'});
+      expect(link).toHaveAttribute('href', '/filme/movie-1/inception');
+      expect(link).toContainElement(screen.getByAltText('Pôster do filme Inception'));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it('reveals the title, year and film link, then closes with Escape', () => {
     render(
       <MemoryRouter>
@@ -29,6 +40,7 @@ describe('MovieCard Component', () => {
     expect(screen.getByRole('link', {name:'Ver filme'})).toHaveAttribute('href', '/filme/movie-1/inception');
     expect(screen.getByText('Inception')).toBeInTheDocument();
     expect(screen.getByText('2010')).toBeInTheDocument();
+    expect(screen.getByText('Sci-Fi')).toBeVisible();
     fireEvent.keyDown(toggle, {key: 'Escape'});
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
