@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Input } from '../../components/ui';
 import styles from './Register.module.css';
@@ -94,7 +93,7 @@ const Register = () => {
           <Input
             label="Nome de Usuário"
             placeholder="Digite seu nome de usuário"
-            leftIcon={<User size={18} />}
+
             error={errors.name?.message}
             maxLength={60}
             {...register('name')}
@@ -104,7 +103,7 @@ const Register = () => {
             label="E-mail"
             type="email"
             placeholder="Digite seu e-mail"
-            leftIcon={<Mail size={18} />}
+
             error={errors.email?.message}
             {...register('email')}
           />
@@ -113,7 +112,7 @@ const Register = () => {
             label="Senha"
             type={showPassword ? 'text' : 'password'}
             placeholder="No mínimo 8 caracteres com Maiúsculas/Especiais"
-            leftIcon={<Lock size={18} />}
+
             rightIcon={
               <button
                 type="button"
@@ -121,7 +120,7 @@ const Register = () => {
                 style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
                 aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? 'Ocultar' : 'Mostrar'}
               </button>
             }
             error={errors.password?.message}
@@ -132,7 +131,7 @@ const Register = () => {
             label="Confirmar Senha"
             type={showConfirmPassword ? 'text' : 'password'}
             placeholder="Confirme sua senha"
-            leftIcon={<Lock size={18} />}
+
             rightIcon={
               <button
                 type="button"
@@ -140,7 +139,7 @@ const Register = () => {
                 style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
                 aria-label={showConfirmPassword ? 'Ocultar senha' : 'Exibir senha'}
               >
-                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showConfirmPassword ? 'Ocultar' : 'Mostrar'}
               </button>
             }
             error={errors.confirmPassword?.message}
@@ -158,7 +157,7 @@ const Register = () => {
           </Button>
         </form>
 
-        <div className={styles.footer}>
+        <div className={styles.footer}><p><Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link></p>
           Já possui uma conta?
           <Link to="/login" className={styles.loginLink}>
             Entrar

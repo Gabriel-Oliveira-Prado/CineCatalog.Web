@@ -135,19 +135,18 @@
   margin-top: 4px;
 }
 
-@media (max-width: 768px) {
-  .nav {
-    gap: 16px;
-  }
 
-  .navLink span,
-  .loginBtn span,
-  .logoutBtn span {
-    display: none;
-    /* Em telas pequenas mostra apenas ícones */
-  }
-
-  .loginBtn {
-    padding: 8px;
-  }
+.wide,.headerContent { width:100%; max-width:none; padding-inline:clamp(12px,2vw,36px); }
+.header { background:var(--bg-color); backdrop-filter:none; }
+.logo { font-family:Georgia,serif; font-weight:bold; letter-spacing:-.06em; }
+.logo img { margin-right:.4rem; }
+.logo span { color:var(--primary-color); font-style:italic; }
+.authMain { flex:1; background:linear-gradient(rgb(10 13 20 / 54%), rgb(10 13 20 / 54%)), url('/poster-wall.webp') center / cover; }
+@media(max-width:700px) {
+  .header { height:auto; min-height:64px; }
+  .headerContent { flex-wrap:wrap; padding-block:8px; gap:6px; }
+  .logo { font-size:1.55rem; }
+  .logo img { width:28px;height:28px; }
+  .nav { flex-wrap:wrap;gap:12px; }
+  .navLink,.loginBtn,.logoutBtn { font-size:.85rem; }
 }

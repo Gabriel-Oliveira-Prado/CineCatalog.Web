@@ -1,87 +1,40 @@
-import { useState, memo } from 'react';
+import { memo, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Film, Clock, Calendar, User, BadgeCheck } from 'lucide-react';
-import styles from './MovieCard.module.css';
 import { slugify } from '../../utils/slugify';
+import styles from './MovieCard.module.css';
 
-const MovieCard = ({ movie }) => {
+function MovieCard({ movie }) {
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [imageError, setImageError] = useState(false);
-
-  const formattedRating = movie.averageRating > 0 
-    ? movie.averageRating.toFixed(1) 
-    : 'N/A';
-
-  const genresToShow = movie.genres || [];
-
+  const panel = useId();
+  const visible = open || hovered;
   return (
-    <Link to={`/filme/${movie.id}/${slugify(movie.title)}`} className={styles.card}>
-      <div className={styles.posterWrapper}>
-        {/* Badge de Nota */}
-        <div className={styles.ratingBadge}>
-          <Star size={14} fill={movie.averageRating > 0 ? 'currentColor' : 'none'} />
-          <span>{formattedRating}</span>
-        </div>
-
-        {movie.currentUserReviewRating && (
-          <div className={styles.reviewedBadge} title={`Você avaliou este filme com nota ${movie.currentUserReviewRating}`}>
-            <BadgeCheck size={14} />
-            <span>Avaliado</span>
-          </div>
-        )}
-
-        {movie.imageUrl && !imageError ? (
-          <img
-            src={movie.imageUrl}
-            alt={`Pôster do filme ${movie.title}`}
-            className={styles.poster}
-            onError={() => setImageError(true)}
-            loading="lazy"
-            decoding="async"
-            fetchPriority="low"
-          />
-        ) : (
-          <div className={styles.posterPlaceholder}>
-            <Film size={48} className={styles.placeholderIcon} />
-            <span className={styles.placeholderText}>{movie.title}</span>
-          </div>
-        )}
+    <article className={styles.card}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(true); }}
+      onPointerLeave={() => setHovered(false)}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+      onKeyDown={e => { if (e.key === 'Escape') { setOpen(false); setHovered(false); e.currentTarget.querySelector('button').focus(); } }}>
+      <button type="button" className={styles.posterButton} aria-label={`Informações de ${movie.title}`}
+        aria-controls={panel} aria-expanded={visible}
+        onClick={() => { setOpen(!open); setHovered(false); }}>
+        {movie.imageUrl && !imageError
+          ? <img className={styles.poster} src={movie.imageUrl} alt={`Pôster do filme ${movie.title}`}
+              loading="lazy" decoding="async" onError={() => setImageError(true)} />
+          : <span className={styles.placeholder}>{movie.title}</span>}
+        {movie.currentUserReviewRating > 0 && <span className={styles.reviewed}>Avaliado · {movie.currentUserReviewRating}/5</span>}
+        <span aria-hidden="true" className={styles.toggle}>{visible ? '−' : '+'}</span>
+      </button>
+      <div id={panel} hidden={!visible} className={styles.panel}>
+        <h3>{movie.title}</h3>
+        <p><span>{movie.releaseYear}</span> · <span>{movie.durationMinutes} min</span></p>
+        <p>{movie.director}</p>
+        <p>{movie.genres?.slice(0, 2).map(g => g.name).join(' / ')}</p>
+        {movie.averageRating > 0 && <p>Nota média {movie.averageRating.toFixed(1)}</p>}
+        <Link to={`/filme/${movie.id}/${slugify(movie.title)}`}>Ver filme</Link>
       </div>
-
-      <div className={styles.content}>
-        {/* Gêneros */}
-        {genresToShow.length > 0 && (
-          <div className={styles.genres}>
-            {genresToShow.slice(0, 2).map((genre) => (
-              <span key={genre.id} className={styles.genreTag}>
-                {genre.name}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Título */}
-        <h3 className={styles.title} title={movie.title}>
-          {movie.title}
-        </h3>
-
-        {/* Informações Auxiliares */}
-        <div className={styles.infoGrid}>
-          <div className={styles.infoItem} title={movie.director}>
-            <User size={14} />
-            <span>{movie.director || 'Desconhecido'}</span>
-          </div>
-          <div className={styles.infoItem}>
-            <Calendar size={14} />
-            <span>{movie.releaseYear}</span>
-          </div>
-          <div className={styles.infoItem} style={{ gridColumn: 'span 2' }}>
-            <Clock size={14} />
-            <span>{movie.durationMinutes} min</span>
-          </div>
-        </div>
-      </div>
-    </Link>
+    </article>
   );
-};
+}
 
 export default memo(MovieCard);

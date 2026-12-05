@@ -5,6 +5,7 @@ import PrivateRoute from './routes/PrivateRoute';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
 
 // Lazy loading das páginas para reduzir o bundle inicial do JS
+const Legal = lazy(() => import('./pages/Legal'));
 const Home = lazy(() => import('./pages/Home/Home'));
 const Login = lazy(() => import('./pages/Login/Login'));
 const Register = lazy(() => import('./pages/Register/Register'));
@@ -22,6 +23,8 @@ function App() {
         <Route path="/" element={<Layout />}>
           {/* Rotas Públicas */}
           <Route index element={<Home />} />
+          <Route path="termos" element={<Legal />} />
+          <Route path="privacidade" element={<Legal privacy />} />
           <Route path="login" element={<Login />} />
           <Route path="cadastro" element={<Register />} />
           <Route path="catalogo" element={<Catalog />} />

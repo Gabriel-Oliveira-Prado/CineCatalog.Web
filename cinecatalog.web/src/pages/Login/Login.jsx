@@ -3,7 +3,6 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Input } from '../../components/ui';
 import styles from './Login.module.css';
@@ -82,7 +81,7 @@ const Login = () => {
             label="E-mail"
             type="email"
             placeholder="Digite seu e-mail"
-            leftIcon={<Mail size={18} />}
+
             error={errors.email?.message}
             {...register('email')}
           />
@@ -91,7 +90,7 @@ const Login = () => {
             label="Senha"
             type={showPassword ? 'text' : 'password'}
             placeholder="Digite sua senha"
-            leftIcon={<Lock size={18} />}
+
             rightIcon={
               <button
                 type="button"
@@ -99,7 +98,7 @@ const Login = () => {
                 style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
                 aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? 'Ocultar' : 'Mostrar'}
               </button>
             }
             error={errors.password?.message}
@@ -117,7 +116,7 @@ const Login = () => {
           </Button>
         </form>
 
-        <div className={styles.footer}>
+        <div className={styles.footer}><p><Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link></p>
           Não possui uma conta?
           <Link to="/cadastro" className={styles.registerLink}>
             Cadastre-se

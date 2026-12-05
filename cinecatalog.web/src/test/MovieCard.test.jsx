@@ -50,6 +50,6 @@ describe('MovieCard Component', () => {
     // O texto do título do filme deve estar dentro do placeholder
     const placeholderText = screen.getAllByText('Interestelar').find(el => el.tagName === 'SPAN');
     expect(placeholderText).toBeInTheDocument();
-    expect(placeholderText.className).toContain('placeholderText');
+    expect(screen.getByRole('button', { name: 'Informações de Interestelar' })).toContainElement(placeholderText);
   });
 });

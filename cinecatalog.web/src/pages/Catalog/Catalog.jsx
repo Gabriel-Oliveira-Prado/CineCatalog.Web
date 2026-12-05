@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { Search, SlidersHorizontal, Trash2, Film, AlertCircle } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { useDebounce } from '../../hooks/useDebounce';
 import { Input, Button } from '../../components/ui';
@@ -9,6 +9,7 @@ import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 import styles from './Catalog.module.css';
 
 const Catalog = () => {
+  const { user, loading } = useAuth();
   // Estados de busca e paginação
   const [searchInput, setSearchInput] = useState('');
   const [page, setPage] = useState(1);
@@ -40,6 +41,7 @@ const Catalog = () => {
   // Query para buscar a lista de Gêneros (para o filtro dropdown)
   const { data: genresData } = useQuery({
     queryKey: ['genres'],
+    enabled: showFilters,
     queryFn: async () => {
       const response = await api.get('/api/Genres');
       // Suporta tanto array puro (contrato do Swagger) quanto um possível wrapper { value: [...] }
@@ -55,6 +57,7 @@ const Catalog = () => {
   const { data: moviesData, isLoading, isError, error } = useQuery({
     queryKey: [
       'movies',
+      user?.id,
       debouncedSearch,
       genre,
       director,
@@ -84,7 +87,8 @@ const Catalog = () => {
       const response = await api.get('/api/Movies', { params });
       return response.data;
     },
-    placeholderData: keepPreviousData,
+    enabled: !loading,
+    placeholderData: (previous, query) => query?.queryKey[1] === user?.id ? previous : undefined,
   });
 
   const clearFilters = () => {
@@ -118,7 +122,7 @@ const Catalog = () => {
         <div className={styles.searchWrapper}>
           <Input
             placeholder="Buscar por título, diretor, palavra-chave..."
-            leftIcon={<Search size={18} />}
+
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
           />
@@ -128,7 +132,7 @@ const Catalog = () => {
           className={`${styles.toggleFiltersBtn} ${showFilters ? styles.active : ''}`}
           aria-expanded={showFilters}
         >
-          <SlidersHorizontal size={18} />
+
           <span>Filtros {hasActiveFilters ? '(Ativos)' : ''}</span>
         </button>
       </div>
@@ -230,7 +234,7 @@ const Catalog = () => {
               <Button
                 variant="secondary"
                 onClick={clearFilters}
-                leftIcon={<Trash2 size={16} />}
+
               >
                 Limpar Filtros
               </Button>
@@ -248,14 +252,14 @@ const Catalog = () => {
         </div>
       ) : isError ? (
         <div className={styles.statusContainer}>
-          <AlertCircle size={48} className={styles.statusIcon} style={{ color: 'var(--color-error)' }} />
+
           <h3 className={styles.statusTitle}>Falha na Projeção</h3>
           <p className={styles.statusText}>{error?.message || 'Não foi possível carregar a lista de filmes.'}</p>
           <Button variant="primary" onClick={() => window.location.reload()}>Tentar Novamente</Button>
         </div>
       ) : movies.length === 0 ? (
         <div className={styles.statusContainer}>
-          <Film size={48} className={styles.statusIcon} />
+
           <h3 className={styles.statusTitle}>Nenhum filme encontrado</h3>
           <p className={styles.statusText}>Não encontramos produções com os filtros informados. Experimente ajustar sua busca.</p>
           {hasActiveFilters && (

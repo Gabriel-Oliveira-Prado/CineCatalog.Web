@@ -23,6 +23,10 @@ describe('MovieCard Component', () => {
       </MemoryRouter>
     );
 
+    const toggle = screen.getByRole('button', { name: 'Informações de Inception' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(screen.getByRole('link', {name:'Ver filme'})).toHaveAttribute('href', '/filme/movie-1/inception');
     expect(screen.getByText('Inception')).toBeInTheDocument();
     expect(screen.getByText('Christopher Nolan')).toBeInTheDocument();
     expect(screen.getByText('2010')).toBeInTheDocument();

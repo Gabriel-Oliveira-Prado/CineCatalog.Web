@@ -35,7 +35,7 @@ const MovieDetails = () => {
 
   // 2. Busca lista de favoritos do usuário para saber se este filme está favoritado
   const { data: favorites = [] } = useQuery({
-    queryKey: ['favorites'],
+    queryKey: ['favorites', user?.id],
     queryFn: async () => {
       const response = await api.get('/api/Favorites');
       return response.data || [];
@@ -44,7 +44,7 @@ const MovieDetails = () => {
   });
 
   // 3. Busca a disponibilidade de streaming sob demanda quando o modal for aberto
-  const { data: streamingAvailability, isLoading: isStreamingLoading } = useQuery({
+  const { data: streamingAvailability, isLoading: isStreamingLoading, isError: streamingFailed, refetch: retryStreaming } = useQuery({
     queryKey: ['streaming-platforms', id],
     queryFn: async () => {
       const response = await api.get(`/api/Movies/${id}/streaming-platforms`);
@@ -82,6 +82,7 @@ const MovieDetails = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['movie', id] });
       queryClient.invalidateQueries({ queryKey: ['movies'] });
+      queryClient.invalidateQueries({ queryKey: ['favorites', user?.id] });
       setCommentInput('');
       setRatingInput(5);
       toast.success('Avaliação enviada com sucesso!');
@@ -100,6 +101,7 @@ const MovieDetails = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['movie', id] });
       queryClient.invalidateQueries({ queryKey: ['movies'] });
+      queryClient.invalidateQueries({ queryKey: ['favorites', user?.id] });
       setIsEditing(false);
       setEditingReview(null);
       toast.success('Avaliação atualizada!');
@@ -117,6 +119,7 @@ const MovieDetails = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['movie', id] });
       queryClient.invalidateQueries({ queryKey: ['movies'] });
+      queryClient.invalidateQueries({ queryKey: ['favorites', user?.id] });
       toast.success('Avaliação removida.');
     },
     onError: (err) => {
@@ -285,17 +288,7 @@ const MovieDetails = () => {
     }
   };
 
-  const getStreamingPlatforms = (platformsJson) => {
-    if (!platformsJson) return [];
-    try {
-      return JSON.parse(platformsJson);
-    } catch (e) {
-      console.error('Erro ao processar JSON de plataformas de streaming:', e);
-      return [];
-    }
-  };
-
-  const streamingPlatforms = streamingAvailability?.platforms || getStreamingPlatforms(movie?.streamingPlatforms);
+  const streamingPlatforms = streamingAvailability?.platforms ?? [];
 
   const formatTimeDifference = (dateString) => {
     const date = new Date(dateString);
@@ -696,15 +689,20 @@ const MovieDetails = () => {
               <Spinner size="md" variant="accent" />
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Buscando plataformas atualizadas...</p>
             </div>
-          ) : streamingPlatforms && streamingPlatforms.length > 0 ? (
+          ) : streamingFailed ? (
+            <div role="status">
+              <p>Não foi possível consultar as plataformas agora.</p>
+              <Button onClick={() => retryStreaming()}>Tentar novamente</Button>
+            </div>
+          ) : streamingPlatforms.length > 0 ? (
             <>
-              <p className={styles.platformsSubtitle}>Disponível nas seguintes plataformas:</p>
+              <p className={styles.platformsSubtitle}>Disponibilidade em {streamingAvailability.region} · {streamingAvailability.source}</p>
               <div className={styles.platformsList}>
                 {streamingPlatforms.map((platform, idx) => (
                   <div key={idx} className={styles.platformItem}>
-                    <span className={styles.platformName}>{platform.name}</span>
+                    <span className={styles.platformName}>{platform.name}<small style={{display:'block'}}>{platform.availability}</small></span>
                     <a
-                      href={platform.link || platform.url}
+                      href={platform.link || streamingAvailability.link}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.platformPlayBtn}
@@ -719,7 +717,7 @@ const MovieDetails = () => {
           ) : (
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
               <Film size={36} style={{ color: 'var(--text-muted)', marginBottom: '12px', opacity: 0.5 }} />
-              <p style={{ color: 'var(--text-muted)' }}>Este filme não está disponível em plataformas de streaming no momento.</p>
+              <p style={{ color: 'var(--text-muted)' }}>Nenhuma oferta informada para este filme em {streamingAvailability?.region}.</p>
             </div>
           )}
         </div>

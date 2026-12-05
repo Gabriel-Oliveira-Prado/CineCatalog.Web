@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Film, Heart, User, LogIn, LogOut } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../context/AuthContext';
 import { Spinner } from '../ui';
@@ -44,7 +43,7 @@ const Layout = () => {
       <header className={styles.header}>
         <div className={`container ${styles.headerContent}`}>
           <Link to="/" className={styles.logo}>
-            CINE<span>CATALOG</span>
+            <img src="/cine-mark.svg" width="36" height="36" alt="" />Cine<span>Catalog</span>
           </Link>
 
           <nav className={styles.nav}>
@@ -52,7 +51,7 @@ const Layout = () => {
               to="/catalogo"
               className={`${styles.navLink} ${isActive('/catalogo') ? styles.active : ''}`}
             >
-              <Film size={18} />
+
               <span>Catálogo</span>
             </Link>
 
@@ -62,18 +61,18 @@ const Layout = () => {
                   to="/favoritos"
                   className={`${styles.navLink} ${isActive('/favoritos') ? styles.active : ''}`}
                 >
-                  <Heart size={18} />
+
                   <span>Favoritos</span>
                 </Link>
                 <Link
                   to="/perfil"
                   className={`${styles.navLink} ${isActive('/perfil') ? styles.active : ''}`}
                 >
-                  <User size={18} />
+
                   <span>{getFirstName(user?.name) || 'Perfil'}</span>
                 </Link>
                 <button onClick={handleLogout} className={styles.logoutBtn} aria-label="Sair da conta">
-                  <LogOut size={18} />
+
                   <span>Sair</span>
                 </button>
               </>
@@ -82,7 +81,7 @@ const Layout = () => {
                 to="/login"
                 className={`${styles.loginBtn} ${isActive('/login') ? styles.active : ''}`}
               >
-                <LogIn size={18} />
+
                 <span>Entrar</span>
               </Link>
             )}
@@ -99,8 +98,8 @@ const Layout = () => {
         </div>
       </div>
 
-      <main className={styles.main}>
-        <div className="container">
+      <main className={['/login','/cadastro'].includes(location.pathname) ? styles.authMain : styles.main}>
+        <div className={['/', '/catalogo'].includes(location.pathname) ? styles.wide : ['/login','/cadastro'].includes(location.pathname) ? undefined : 'container'}>
           <Suspense fallback={
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
               <Spinner size="lg" color="primary" />
@@ -121,8 +120,9 @@ const Layout = () => {
         </div>
         <div className={`container ${styles.footerContent}`}>
           <span className={styles.logo}>
-            CINE<span>CATALOG</span>
+            <img src="/cine-mark.svg" width="36" height="36" alt="" />Cine<span>Catalog</span>
           </span>
+          <nav aria-label="Informações legais"><Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link></nav>
           <p className={styles.copy}>
             &copy; {new Date().getFullYear()} CineCatalog. Todos os direitos reservados.
           </p>
