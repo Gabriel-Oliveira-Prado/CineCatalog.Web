@@ -2,9 +2,13 @@
 
 Interface em React para descobrir, avaliar e favoritar filmes e consultar onde assistir no Brasil.
 
-![Catálogo de filmes em tela larga](docs/catalogo.png)
+![Página inicial com destaque panorâmico e fileira de cartazes](docs/inicio.jpg)
 
-Os cartazes revelam a ficha por mouse, teclado ou toque. A versão móvel mantém o acesso aos detalhes pelo botão **Ver filme**.
+Na home, a navegação transparente fica sobre a imagem. Passe o mouse no destaque ou acione **Sobre o filme** por toque ou teclado para abrir a sinopse. Deslize a fileira de recém-chegados para explorar os cartazes.
+
+![Catálogo com um cartaz em foco](docs/catalogo.png)
+
+Os cartazes mostram título, ano e o link **Ver filme** ao passar o mouse ou ao acionar o pôster por toque ou teclado.
 
 <img src="docs/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/login.png" width="580" alt="Tela de entrada com cartazes originais" />
 

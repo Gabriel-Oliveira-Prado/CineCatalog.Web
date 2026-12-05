@@ -63,7 +63,7 @@ A arte de fundo foi criada no ImageGen com o pedido “grade inclinada de capas 
 
 | Rota | Página | Acesso | Descrição |
 |---|---|---|---|
-| `/` | `Home` | Pública | Hero com filmes em alta + grade dos filmes mais recentes |
+| `/` | `Home` | Pública | Destaque de ponta a ponta e fileira horizontal dos recém-chegados |
 | `/login` | `Login` | Pública | Autenticação |
 | `/cadastro` | `Register` | Pública | Criação de conta |
 | `/catalogo` | `Catalog` | Pública | Listagem paginada com filtros |
