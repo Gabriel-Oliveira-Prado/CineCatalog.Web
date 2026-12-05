@@ -7,7 +7,7 @@ function blockPrivatePaths(server) {
         let path;
         try { path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
         catch { res.writeHead(400).end(); return; }
-        if (/(^|[/\\\\])(\.|logs(?:[/\\\\]|$)|secrets(?:[/\\\\]|$)|appsettings[^/]*\.json)/i.test(path)) {
+        if (/(^|[/\\\\])(\.(?:env[^/]*|git|github|vs|vscode|codex|ssh|aws)(?:[/\\]|$)|logs(?:[/\\\\]|$)|secrets(?:[/\\\\]|$)|appsettings[^/]*\.json)/i.test(path)) {
             res.writeHead(404).end();
             return;
         }
