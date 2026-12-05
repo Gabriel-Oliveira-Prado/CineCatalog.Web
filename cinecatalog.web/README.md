@@ -1,6 +1,6 @@
 <div align="center">
 
-![CineCatalog Web](docs/banner.svg)
+![Catálogo em tela larga com informações de um filme abertas](../docs/catalogo.png)
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -33,13 +33,21 @@
 
 ## Visão geral
 
-O **CineCatalog.Web** é a SPA em React que consome a [CineCatalog API](../CineCatalog-API/README.md). Permite explorar um catálogo de filmes, ler e escrever avaliações, favoritar títulos e consultar onde assistir a cada um deles no Brasil. É gerenciado pelo **Vite**, com estado de servidor sincronizado via **TanStack Query v5** e formulários validados com **React Hook Form + Zod**.
+O **CineCatalog.Web** é a SPA em React que consome a [CineCatalog API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API). Permite explorar um catálogo de filmes, ler e escrever avaliações, favoritar títulos e consultar onde assistir a cada um deles no Brasil. É gerenciado pelo **Vite**, com estado de servidor sincronizado via **TanStack Query v5** e formulários validados com **React Hook Form + Zod**.
 
 ---
 
+## Interface
+
+Os cartazes ocupam a largura disponível. Passe o mouse sobre um cartaz ou acione o botão com toque, Enter ou espaço. O painel apresenta a ficha resumida e o link **Ver filme**.
+
+<img src="../docs/catalogo-mobile.png" width="225" alt="Ficha de um filme aberta por toque no celular" /> <img src="../docs/login.png" width="580" alt="Login com mural de cartazes originais" />
+
+A arte de fundo foi criada no ImageGen com o pedido “grade inclinada de capas digitais de filmes fictícios, em fileiras densas com separadores escuros, sem marcas ou interface”. Arquivo em `public/poster-wall.webp`.
+
 ## Funcionalidades
 
-- **Carrossel de destaque** na Home, com filmes em alta (TMDb) usados como banner.
+- **Carrossel de destaque** na Home com capa de fundo. Os recém-chegados também servem de destaque enquanto os filmes em alta do TMDb estão indisponíveis.
 - **Catálogo paginado** (24 itens/página) com busca dinâmica e filtros avançados: gênero, diretor, ano, nota mínima e duração mínima — mantendo os resultados anteriores visíveis enquanto os filtros mudam (evita telas em branco durante a transição).
 - **Página de detalhes** com sinopse, elenco, trailer, avaliações da comunidade e "onde assistir" — carregado sob demanda apenas quando o modal é aberto, sem atrasar o carregamento inicial do filme.
 - **Avaliações**: o usuário autenticado escreve, edita e remove sua própria crítica; o card do filme exibe um badge **Avaliado** quando aplicável.
@@ -90,14 +98,14 @@ flowchart LR
 flowchart TB
     UI[Páginas e componentes] -->|useQuery / useMutation| RQ[TanStack Query - cache de servidor]
     RQ --> AX["Axios (services/api.js)"]
-    AX -->|Authorization: Bearer accessToken| API[(CineCatalog API)]
+    AX -->|Cookies de sessão| API[(CineCatalog API)]
     AX -.401 → tenta renovar.-> REFRESH[Interceptor de refresh token]
     REFRESH -->|POST /api/Auth/refresh| API
     AX --> AUTH[AuthContext]
     AUTH -->|isAuthenticated, dados do usuário| UI
 ```
 
-- O cliente Axios centraliza a `baseURL` (via `VITE_API_URL`), injeta o token JWT em toda requisição e converte erros da API (incluindo `ProblemDetails` e falhas de validação do FluentValidation) em um formato único e amigável para a interface.
+- O cliente Axios usa `VITE_API_URL` ou a origem da página, envia os cookies de sessão e trata erros da API.
 - Requisições simultâneas que recebem `401` durante uma renovação de token são enfileiradas e reexecutadas automaticamente após o novo `accessToken` chegar — evita múltiplas chamadas de refresh em paralelo.
 
 ---
@@ -149,14 +157,14 @@ Detalhamento arquivo a arquivo em [`WEB_STRUCTURE.md`](WEB_STRUCTURE.md).
 ### Pré-requisitos
 
 - Node.js 20 ou superior
-- A [CineCatalog API](../CineCatalog-API/README.md) em execução
+- A [CineCatalog API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API) em execução
 
 ### Configuração
 
 Crie um `.env` na raiz do projeto (ou copie `.env.example`):
 
 ```env
-VITE_API_URL=http://localhost:5298
+VITE_API_URL=http://localhost:52011
 ```
 
 ### Executar
@@ -192,7 +200,7 @@ Cobertura com **Vitest** + **React Testing Library** + **MSW** (mock de rede): a
 
 ### Autenticação
 
-O token de acesso é armazenado em `localStorage` por simplicidade de implementação com a API stateless via header `Authorization: Bearer`. Em um cenário de produção real, a alternativa mais segura seria usar cookies `httpOnly` (protege contra roubo de token via XSS), o que exigiria a API devolver `Set-Cookie` no login/refresh em vez de JSON, além de configurar `SameSite`/CSRF — uma mudança de arquitetura maior que ficou fora do escopo deste projeto de portfólio (está listada no [roadmap](#roadmap--próximos-passos) de ambos os projetos).
+A API define cookies HttpOnly no login e na renovação da sessão. Em desenvolvimento, o proxy do Vite encaminha `/api` para `https://localhost:7205`. Inicie a API com o perfil `https`.
 
 ### Cache de dados
 
@@ -202,7 +210,6 @@ O token de acesso é armazenado em `localStorage` por simplicidade de implementa
 
 ## Roadmap / próximos passos
 
-- Migrar armazenamento de sessão para cookies `httpOnly` + CSRF token.
 - Testes end-to-end (Playwright/Cypress) cobrindo os fluxos de login → avaliação → favorito.
 - Tela de administração para cadastro manual de filmes/gêneros (hoje possível só via API/Swagger).
 - Internacionalização (hoje 100% pt-BR, incluindo mensagens de erro vindas da API).
@@ -212,3 +219,9 @@ O token de acesso é armazenado em `localStorage` por simplicidade de implementa
 ## Licença
 
 Projeto pessoal de portfólio. Nenhuma licença formal definida até o momento — adicione uma (por exemplo, MIT) caso pretenda que terceiros reutilizem o código.
+
+## Docker e privacidade
+
+Use a branch correspondente da [API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API) em uma pasta irmã. No diretório da API execute `docker compose --profile web up --build` e abra `http://localhost:8088`. O build usa apenas arquivos do projeto e a imagem final serve apenas o conteúdo de `dist`. Mantenha chaves do TMDb, JWT e banco no backend. Toda variável `VITE_*` é pública.
+
+O rodapé e os formulários dão acesso a `/privacidade` e `/termos`. Configure `VITE_PRIVACY_EMAIL` com um e-mail de atendimento antes de publicar. O responsável pela instalação deve identificar o controlador, documentar bases legais e prazos de retenção e atender pedidos dos titulares.
