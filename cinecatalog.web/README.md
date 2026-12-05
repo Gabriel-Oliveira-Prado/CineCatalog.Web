@@ -39,11 +39,9 @@ O **CineCatalog.Web** é a SPA em React que consome a [CineCatalog API](https://
 
 ## Interface
 
-Os cartazes ocupam a largura disponível. Passe o mouse sobre um cartaz ou acione o botão com toque, Enter ou espaço. O painel apresenta a ficha resumida e o link **Ver filme**.
+Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link direto. No celular, um toque revela a ficha com o link **Ver filme**. Na home, **Ver em grade** alterna as duas seções entre rolagem horizontal e vertical.
 
-<img src="../docs/catalogo-mobile.png" width="225" alt="Ficha de um filme aberta por toque no celular" /> <img src="../docs/login.png" width="580" alt="Login com mural de cartazes originais" />
-
-A arte de fundo foi criada no ImageGen com o pedido “grade inclinada de capas digitais de filmes fictícios, em fileiras densas com separadores escuros, sem marcas ou interface”. Arquivo em `public/poster-wall.webp`.
+<img src="../docs/catalogo-mobile.png" width="225" alt="Ficha de um filme aberta por toque no celular" /> <img src="../docs/login.png" width="580" alt="Login com o fundo escuro do site" />
 
 ## Funcionalidades
 
