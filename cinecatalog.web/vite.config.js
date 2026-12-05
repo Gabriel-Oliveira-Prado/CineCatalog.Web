@@ -2,8 +2,21 @@ import { defineConfig } from 'vite';
 import plugin from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
+function blockPrivatePaths(server) {
+    server.middlewares.use((req, res, next) => {
+        let path;
+        try { path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+        catch { res.writeHead(400).end(); return; }
+        if (/(^|[/\\\\])(\.|logs(?:[/\\\\]|$)|secrets(?:[/\\\\]|$)|appsettings[^/]*\.json)/i.test(path)) {
+            res.writeHead(404).end();
+            return;
+        }
+        next();
+    });
+}
+
 export default defineConfig({
-    plugins: [plugin()],
+    plugins: [plugin(), { name: 'deny-private-paths', configureServer: blockPrivatePaths, configurePreviewServer: blockPrivatePaths }],
     server: {
         port: 52011,
         fs: {
