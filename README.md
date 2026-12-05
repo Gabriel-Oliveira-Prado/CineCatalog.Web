@@ -8,7 +8,7 @@ Na home, a navegação transparente fica sobre a imagem. Explore **Recém-chegad
 
 ![Catálogo com um cartaz em foco](docs/catalogo.png)
 
-Os cartazes mostram título, ano e gêneros. Com mouse, clique diretamente no cartaz para abrir o filme. Em telas de toque, o primeiro toque revela a ficha e o link **Ver filme**.
+Os cartazes mostram título, ano e gêneros. Com mouse, clique diretamente no cartaz para abrir o filme. Em telas de toque, o primeiro toque revela a ficha e o link **Ver filme**. No perfil, **Minha atividade → Ver atividade** lista suas avaliações por data e permite voltar ao filme.
 
 <img src="docs/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/login.png" width="580" alt="Tela de entrada do CineCatalog" />
 

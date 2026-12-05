@@ -73,6 +73,13 @@ const MovieDetails = () => {
     },
   });
 
+  function refreshReviewData() {
+    queryClient.invalidateQueries({ queryKey: ['movie', id] });
+    queryClient.invalidateQueries({ queryKey: ['movies'] });
+    queryClient.invalidateQueries({ queryKey: ['favorites', user?.id] });
+    queryClient.invalidateQueries({ queryKey: ['review-activity', user?.id] });
+  }
+
   // Mutation: Criar Avaliação
   const addReviewMutation = useMutation({
     mutationFn: async (newReview) => {
@@ -80,9 +87,7 @@ const MovieDetails = () => {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['movie', id] });
-      queryClient.invalidateQueries({ queryKey: ['movies'] });
-      queryClient.invalidateQueries({ queryKey: ['favorites', user?.id] });
+      refreshReviewData();
       setCommentInput('');
       setRatingInput(5);
       toast.success('Avaliação enviada com sucesso!');
@@ -99,9 +104,7 @@ const MovieDetails = () => {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['movie', id] });
-      queryClient.invalidateQueries({ queryKey: ['movies'] });
-      queryClient.invalidateQueries({ queryKey: ['favorites', user?.id] });
+      refreshReviewData();
       setIsEditing(false);
       setEditingReview(null);
       toast.success('Avaliação atualizada!');
@@ -117,9 +120,7 @@ const MovieDetails = () => {
       await api.delete(`/api/Movies/${id}/reviews/${reviewId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['movie', id] });
-      queryClient.invalidateQueries({ queryKey: ['movies'] });
-      queryClient.invalidateQueries({ queryKey: ['favorites', user?.id] });
+      refreshReviewData();
       toast.success('Avaliação removida.');
     },
     onError: (err) => {

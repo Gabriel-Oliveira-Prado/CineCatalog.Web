@@ -11,6 +11,7 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Input, Skeleton } from '../../components/ui';
 import styles from './Profile.module.css';
+import ReviewActivity from './ReviewActivity';
 
 // Schema de validação Zod para atualização cadastral
 export const profileSchema = z.object({
@@ -400,6 +401,7 @@ const Profile = () => {
       </div>
 
       {/* Card de Alteração de Senha */}
+      <ReviewActivity key={user.id} userId={user.id} />
       <div className={styles.passwordCard}>
         <h3 className={styles.formTitle}>Alterar Senha</h3>
         <p className={styles.passwordHint}>
@@ -458,8 +460,7 @@ const Profile = () => {
         <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
           <Button
             type="button"
-            variant="outline"
-            style={{ borderColor: 'var(--color-error)', color: 'var(--color-error)' }}
+            variant="danger"
             onClick={handleDeleteAccount}
             isLoading={deleteAccountMutation.isPending}
             leftIcon={<Trash2 size={18} />}

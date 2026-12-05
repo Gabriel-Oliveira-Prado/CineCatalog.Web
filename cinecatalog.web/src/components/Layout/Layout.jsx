@@ -112,23 +112,19 @@ const Layout = () => {
       </main>
 
       <footer className={styles.footer}>
-        <div className="sprocket-divider" style={{ marginBottom: '20px' }}>
-          <div className="sprocket-holes">
-            {[...Array(12)].map((_, i) => (
-              <div key={i} className="sprocket-hole"></div>
-            ))}
-          </div>
-        </div>
         <div className={`container ${styles.footerContent}`}>
-          <span className={styles.logo}>
-            Cine<span>Catalog</span>
-          </span>
-          <nav aria-label="Informações legais"><Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link></nav>
-          <p className={styles.copy}>
-            &copy; {new Date().getFullYear()} CineCatalog. Todos os direitos reservados.
-          </p>
-
+          <div>
+            <Link to="/" className={styles.logo}>Cine<span>Catalog</span></Link>
+            <p className={styles.copy}>Seu catálogo de filmes, favoritos e avaliações.</p>
+          </div>
+          <nav aria-label="Explorar CineCatalog"><h2>Explorar</h2>
+            <Link to="/">Início</Link><Link to="/catalogo">Catálogo de filmes</Link>
+          </nav>
+          <nav aria-label="Informações legais"><h2>Informações</h2>
+            <Link to="/termos">Termos de uso</Link><Link to="/privacidade">Privacidade</Link>
+          </nav>
         </div>
+        <div className={`container ${styles.footerBase}`}><small>© {new Date().getFullYear()} CineCatalog</small><small>Dados de filmes: TMDb</small></div>
       </footer>
     </div>
   );

@@ -207,6 +207,13 @@
   margin-bottom: 8px;
 }
 
+.activityList { list-style:none; margin:16px 0; }
+.activityList li { border-top:1px solid var(--surface-hover); padding:16px 0; overflow-wrap:anywhere; }
+.activityList a { font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.activityList small { display:block; color:var(--text-muted); margin:3px 0; }
+.activityList p { white-space:pre-wrap; }
+.activityNav { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+
 .dangerText {
   font-size: 0.9rem;
   color: var(--text-muted);
