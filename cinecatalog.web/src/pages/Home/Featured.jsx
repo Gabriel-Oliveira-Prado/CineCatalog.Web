@@ -35,7 +35,7 @@ export default function Featured({ movies }) {
   }
   return (
     <section aria-label="Filmes em destaque" className={styles.featured}>
-      <article className={`${styles.featuredCard} ${backdrop ? styles.panorama : ''} ${visible ? styles.revealed : ''}`}
+      <article className={`${styles.featuredCard} ${visible ? styles.revealed : ''}`}
         onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }}
         onPointerLeave={() => setHover(false)}
         onFocus={() => setFocused(true)}
