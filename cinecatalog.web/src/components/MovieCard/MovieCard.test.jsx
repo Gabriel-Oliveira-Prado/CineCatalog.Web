@@ -8,7 +8,7 @@ const mockMovie = {
   id: 'movie-1',
   title: 'Inception',
   imageUrl: 'https://example.com/inception.jpg',
-  averageRating: 8.8,
+  averageRating: 4.8,
   releaseYear: 2010,
   durationMinutes: 148,
   director: 'Christopher Nolan',
@@ -16,6 +16,15 @@ const mockMovie = {
 };
 
 describe('MovieCard Component', () => {
+  it.each([[4.8, 'Nota média: 4,8 de 5', '4,8'], [0, 'Sem avaliações', 'N/A']])(
+    'shows the rating badge without opening the poster (%s)', (averageRating, label, text) => {
+      render(<MemoryRouter><MovieCard movie={{...mockMovie, averageRating}} /></MemoryRouter>);
+      const badge = screen.getByRole('img', {name: label});
+      expect(badge).toBeVisible();
+      expect(badge).toHaveTextContent(text);
+      expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
+    }
+  );
   it('makes the desktop poster a direct link to the film', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     try {

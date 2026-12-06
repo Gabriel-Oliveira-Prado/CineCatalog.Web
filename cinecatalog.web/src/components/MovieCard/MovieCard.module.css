@@ -3,6 +3,9 @@
 .poster { display:block; width:100%; height:100%; object-fit:cover; }
 .placeholder { display:block; padding:1rem; font:1.6rem var(--font-display); }
 .reviewed { position:absolute; left:7px; top:7px; background:var(--bg-color); color:var(--accent-color); padding:3px 8px; font-size:.7rem; font-weight:bold; }
+.reviewed { max-width:calc(100% - 74px); }
+.ratingBadge { position:absolute; top:7px; right:7px; display:inline-flex; align-items:center; gap:4px; padding:3px 6px; background:var(--bg-color); color:var(--text-main); font-size:.76rem; line-height:1.4; font-weight:700; font-variant-numeric:tabular-nums; pointer-events:none; }
+.ratingBadge svg { color:var(--accent-color); }
 .panel { position:absolute; inset:auto 0 0; padding:35px 12px 8px; background:linear-gradient(transparent, rgb(10 13 20 / 93%) 48%); pointer-events:none; }
 .panel h3 { font:800 1rem/1.23 var(--font-body); overflow-wrap:anywhere; }
 .panel p { font-size:.84rem; }
