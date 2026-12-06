@@ -1,9 +1,9 @@
 .featured { position:relative; isolation:isolate; background:var(--surface-color); }
 .featuredCard { position:relative; display:flex; align-items:flex-end; min-height:clamp(380px,40vw,690px); padding:110px clamp(16px,4vw,74px) 80px; }
 .featuredBackground,.shade,.reveal { position:absolute; inset:0; width:100%; height:100%; }
-.featuredBackground { object-fit:cover; object-position:center 37%; z-index:-3; }
+.featuredBackground { object-fit:cover; object-position:center top; z-index:-3; }
 @media (min-width:701px) {
-  .featuredCard { width:100%; min-height:max(320px,60svh); padding:84px clamp(16px,4vw,74px) 64px; }
+  .featuredCard { width:100%; min-height:max(320px,65svh); padding:84px clamp(16px,4vw,74px) 64px; }
   .featuredCard .featuredMovieTitle { font-size:clamp(2rem,3vw,3rem); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .featuredCard .featuredDescription { -webkit-line-clamp:2; margin:.45rem 0 .7rem; }
   .featured { background:var(--bg-color); }
@@ -36,7 +36,6 @@
 .statusContainer { padding:40px var(--rail-gutter); color:var(--text-muted); }
 @media (max-width:650px) {
   .featuredCard { min-height:clamp(390px,62svh,560px); padding:100px 16px 80px; }
-  .featuredBackground { object-position:center; }
   .featuredMovieTitle { font-size:2.4rem; }
   .featuredDescription { font-size:.9rem; }
   .railActions .control { display:none; }
