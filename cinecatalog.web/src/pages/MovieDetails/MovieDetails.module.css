@@ -411,24 +411,29 @@
 
 @media (max-width: 768px) {
   .banner {
-    height: 240px;
+    height: auto;
   }
 
   .headerContent {
     flex-direction: column;
     align-items: center;
     text-align: center;
+    padding: 20px 16px 24px;
+    gap: 16px;
   }
 
   .posterWrapper {
-    width: 160px;
+    width: clamp(144px, 42vw, 184px);
+    aspect-ratio: 2 / 3;
     margin-bottom: 0;
   }
 
-  .poster {
-    height: 240px;
+  .poster, .posterPlaceholder {
+    height: 100%;
   }
 
+  .poster { display: block; }
+  .mainInfo { width: 100%; min-width: 0; overflow-wrap: anywhere; }
   .title {
     font-size: 2.2rem;
   }
