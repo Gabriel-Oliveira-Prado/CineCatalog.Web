@@ -124,11 +124,15 @@
 .footerContent h2 { font:700 .85rem var(--font-body); margin-bottom:6px; }
 .footerContent nav a,.footerBase { color:var(--text-muted); font-size:.9rem; }
 .footerContent nav a:hover { color:var(--text-main); text-decoration:underline; }
-.footerBase { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:10px; margin-top:28px; padding-top:16px; border-top:1px solid var(--surface-hover); }
+.footerBase { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin-top:28px; padding-top:16px; border-top:1px solid var(--surface-hover); }
+.footerBase > :first-child { grid-column:2; text-align:center; }
+.footerBase > :not(:first-child) { justify-self:end; }
 @media(max-width:768px) {
   .footerContent { grid-template-columns:1fr 1fr; }
   .footerContent > div:first-child { grid-column:1/-1; text-align:center; }
   .footerContent .logo { width:fit-content; margin-inline:auto; }
+  .footerBase { grid-template-columns:1fr; }
+  .footerBase > :first-child { grid-column:1; }
 }
 
 .copy {

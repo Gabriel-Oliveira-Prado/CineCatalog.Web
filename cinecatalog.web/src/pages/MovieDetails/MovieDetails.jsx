@@ -8,6 +8,7 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Modal, Spinner, Skeleton } from '../../components/ui';
 import styles from './MovieDetails.module.css';
+import ReviewTimestamp from './ReviewTimestamp';
 
 const MovieDetails = () => {
   const { id } = useParams();
@@ -291,34 +292,6 @@ const MovieDetails = () => {
 
   const streamingPlatforms = streamingAvailability?.platforms ?? [];
 
-  const formatTimeDifference = (dateString) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMins / 60);
-    const diffDays = Math.floor(diffHours / 24);
-
-    if (diffMins < 1) return 'agora mesmo';
-    if (diffMins < 60) return `há ${diffMins} ${diffMins === 1 ? 'minuto' : 'minutos'}`;
-    if (diffHours < 24) return `há ${diffHours} ${diffHours === 1 ? 'hora' : 'horas'}`;
-    return `há ${diffDays} ${diffDays === 1 ? 'dia' : 'dias'}`;
-  };
-
-  const formatReviewDate = (review) => {
-    const createdDate = new Date(review.createdAt);
-    const formattedCreated = createdDate.toLocaleDateString('pt-BR');
-    
-    if (review.updatedAt) {
-      const updatedDate = new Date(review.updatedAt);
-      if (Math.abs(updatedDate.getTime() - createdDate.getTime()) > 1000) {
-        return `${formattedCreated} (Editado ${formatTimeDifference(review.updatedAt)})`;
-      }
-    }
-    
-    return formattedCreated;
-  };
-
   return (
     <div className={`page-fade-in ${styles.container}`}>
       {/* Botão flutuante para voltar */}
@@ -543,7 +516,8 @@ const MovieDetails = () => {
                               {review.userName} {isOwner && <span style={{ fontSize: '0.75rem', color: 'var(--primary-color)', marginLeft: '4px', backgroundColor: 'rgba(76, 95, 213, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Você</span>}
                             </p>
                             <span className={styles.reviewMeta}>
-                              {formatReviewDate(review)}
+                              Publicada em <ReviewTimestamp value={review.createdAt} />
+                              {review.updatedAt && <> · Editada em <ReviewTimestamp value={review.updatedAt} withTime /></>}
                             </span>
                           </div>
                         </div>
