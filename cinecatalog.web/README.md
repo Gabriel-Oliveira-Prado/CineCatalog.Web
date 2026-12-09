@@ -49,7 +49,7 @@ Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link dir
 - **Catálogo paginado** (24 itens/página) com busca dinâmica e filtros avançados: gênero, diretor, ano, nota mínima e duração mínima — mantendo os resultados anteriores visíveis enquanto os filtros mudam (evita telas em branco durante a transição).
 - **Página de detalhes** com sinopse, elenco, trailer, avaliações da comunidade e "onde assistir" — carregado sob demanda apenas quando o modal é aberto, sem atrasar o carregamento inicial do filme.
 - **Avaliações**: o usuário autenticado escreve, edita e remove sua própria crítica; o card do filme exibe um badge **Avaliado** quando aplicável.
-- **Favoritos** por usuário, com sincronização otimista via TanStack Query.
+- **Minhas listas**: favoritos e filmes para assistir depois são privados, independentes e persistidos na API.
 - **Perfil**: edição de nome, e-mail, avatar e troca de senha, com as mesmas regras de validação usadas no backend.
 - **Cards com dimensões reservadas** antes das imagens carregarem (evita *layout shift* enquanto os pôsteres carregam).
 - **Renovação automática de sessão**: um interceptor do Axios troca o `accessToken` expirado pelo `refreshToken` de forma transparente, sem deslogar o usuário no meio do uso.
@@ -67,6 +67,7 @@ Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link dir
 | `/catalogo` | `Catalog` | Pública | Listagem paginada com filtros |
 | `/filme/:id/:slug?` | `MovieDetails` | Pública | Detalhes, avaliações, trailer e onde assistir |
 | `/favoritos` | `Favorites` | **Privada** | Filmes favoritados pelo usuário logado |
+| `/quero-assistir` | `Favorites` (Quero assistir) | **Privada** | Filmes guardados para ver depois |
 | `/perfil` | `Profile` | **Privada** | Edição de dados e senha |
 | `*` | `NotFound` | Pública | Página 404 |
 
@@ -81,6 +82,7 @@ flowchart LR
     end
     subgraph Privadas["Protegidas por PrivateRoute"]
         FAV["/favoritos"] --> F[Favorites]
+        WATCH["/quero-assistir"] --> W[Quero assistir]
         PROF["/perfil"] --> P[Profile]
     end
     NF["*"] --> N[NotFound]

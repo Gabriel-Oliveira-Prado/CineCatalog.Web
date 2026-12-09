@@ -8,6 +8,8 @@ Na home, a navegação transparente fica sobre a imagem. Explore **Recém-chegad
 
 Quando você entra na conta e favorita o primeiro filme, a seção **Seus favoritos** aparece logo abaixo de **Em alta**. Remover o último favorito oculta a seção novamente.
 
+Em **Minhas listas**, **Favoritos** reúne os filmes que você curtiu e **Quero assistir** guarda os que pretende ver. As listas são privadas e independentes: um filme pode estar em ambas. Use os botões na página do filme para salvar ou remover.
+
 ![Catálogo com um cartaz em foco](docs/catalogo.png)
 
 Os cartazes mostram título, ano e gêneros. Com mouse, clique diretamente no cartaz para abrir o filme. Em telas de toque, o primeiro toque revela a ficha e o link **Ver filme**. No perfil, **Minha atividade → Ver atividade** lista suas avaliações por data e permite voltar ao filme.

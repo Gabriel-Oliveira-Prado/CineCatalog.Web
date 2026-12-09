@@ -19,6 +19,9 @@
   font-size: 1rem;
   color: var(--text-muted);
 }
+.listNav { display:flex; gap:8px; margin-bottom:22px; }
+.listNav a,.explore { display:inline-flex; align-items:center; padding:8px 14px; min-height:44px; background:var(--surface-color); font-weight:700; }
+.listNav a[aria-current="page"],.explore { background:var(--primary-color); color:var(--text-main); }
 
 .grid {
   display: grid;

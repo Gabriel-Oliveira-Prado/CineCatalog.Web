@@ -63,7 +63,7 @@ export default function Featured({ movies }) {
           <p className={styles.featuredMeta}>{[movie.releaseYear, movie.durationMinutes > 0 && `${movie.durationMinutes} min`, ...(movie.genres ?? []).map(g => g.name)].filter(Boolean).join(' · ')}</p>
           <h1 className={styles.featuredMovieTitle}>{movie.title}</h1>
           {movie.description && <p className={styles.featuredDescription}>{movie.description}</p>}
-          <Link className={styles.details} onFocus={() => setOpen(true)} to={target}>Ver detalhes do filme</Link>
+          <Link className={styles.details} onFocus={() => setOpen(true)} to={target}>Ver detalhes do filme<span aria-hidden="true">›</span></Link>
         </div>
         {count > 1 && <div ref={controls} className={styles.controls} role="group" aria-label="Controles do destaque" onFocus={() => setOpen(false)}>
           <button className={styles.control} type="button" aria-label="Filme anterior" onClick={() => step(-1)}>‹</button>

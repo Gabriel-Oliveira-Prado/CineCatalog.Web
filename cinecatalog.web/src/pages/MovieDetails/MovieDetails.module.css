@@ -83,6 +83,8 @@
   flex: 1;
   max-width: 800px;
 }
+.saveActions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+@media(max-width:768px) { .saveActions { justify-content:center; } }
 
 .title {
   font-family: var(--font-display);
@@ -247,10 +249,14 @@
 
 .ratingSelector {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 20px;
 }
+.starOptions { display:flex; gap:2px; }
+.starOptions button { min-width:36px; min-height:44px; }
+.starOptions button:focus-visible { outline:2px solid var(--accent-color); outline-offset:-2px; }
 
 .starBtn {
   background: none;

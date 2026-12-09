@@ -61,10 +61,10 @@ const Layout = () => {
               <>
                 <Link
                   to="/favoritos"
-                  className={`${styles.navLink} ${isActive('/favoritos') ? styles.active : ''}`}
+                  className={`${styles.navLink} ${isActive('/favoritos') || isActive('/quero-assistir') ? styles.active : ''}`}
                 >
 
-                  <span>Favoritos</span>
+                  <span>Minhas listas</span>
                 </Link>
                 <Link
                   to="/perfil"

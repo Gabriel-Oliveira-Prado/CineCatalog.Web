@@ -1,19 +1,34 @@
-import { Link } from 'react-router-dom';
-import { Heart, AlertCircle } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import { Heart, Bookmark, AlertCircle } from 'lucide-react';
+import { useWatchlist } from '../../hooks/useWatchlist';
 import { useFavorites } from '../../hooks/useFavorites';
 import { Button } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 import styles from './Favorites.module.css';
 
-const Favorites = () => {
-  const { data: favorites = [], isLoading, isError, error } = useFavorites();
+function Watchlist() {
+  const query = useWatchlist();
+  return <Collection query={query} watchlist />;
+}
+
+function FavoriteMovies() {
+  const query = useFavorites();
+  return <Collection query={query} />;
+}
+
+function Collection({query, watchlist}) {
+  const { data: movies = [], isLoading, isError, error, refetch } = query;
+  const Icon = watchlist ? Bookmark : Heart;
 
   return (
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
-        <h1 className={styles.title}>Seus Favoritos</h1>
-        <p className={styles.subtitle}>Acesso rápido a todos os filmes que você marcou com um coração</p>
+        <nav className={styles.listNav} aria-label="Minhas listas">
+          <NavLink to="/favoritos">Favoritos</NavLink><NavLink to="/quero-assistir">Quero assistir</NavLink>
+        </nav>
+        <h1 className={styles.title}>{watchlist ? 'Quero assistir' : 'Seus Favoritos'}</h1>
+        <p className={styles.subtitle}>{watchlist ? 'Filmes que você guardou para ver depois.' : 'Os filmes que você marcou com um coração.'}</p>
       </header>
 
       {isLoading ? (
@@ -25,24 +40,22 @@ const Favorites = () => {
       ) : isError ? (
         <div className={styles.emptyContainer}>
           <AlertCircle size={48} style={{ color: 'var(--color-error)', marginBottom: '20px' }} />
-          <h3 className={styles.emptyTitle}>Erro ao carregar favoritos</h3>
-          <p className={styles.emptyText}>{error?.message || 'Não foi possível buscar sua lista de favoritos.'}</p>
-          <Button variant="primary" onClick={() => window.location.reload()}>Tentar Novamente</Button>
+          <h3 className={styles.emptyTitle}>Erro ao carregar a lista</h3>
+          <p className={styles.emptyText}>{error?.message || 'Não foi possível buscar seus filmes.'}</p>
+          <Button variant="primary" onClick={() => refetch()}>Tentar Novamente</Button>
         </div>
-      ) : favorites.length === 0 ? (
+      ) : movies.length === 0 ? (
         <div className={styles.emptyContainer}>
-          <Heart size={48} className={styles.emptyIcon} />
-          <h3 className={styles.emptyTitle}>Nenhum filme favoritado</h3>
+          <Icon size={48} className={styles.emptyIcon} />
+          <h3 className={styles.emptyTitle}>{watchlist ? 'Nenhum filme para ver depois' : 'Nenhum filme favoritado'}</h3>
           <p className={styles.emptyText}>
-            Sua lista está vazia por enquanto. Explore o catálogo e clique em "Adicionar aos Favoritos" nas produções que você mais gosta.
+            {watchlist ? 'Na página de um filme, toque em “Quero assistir” para guardá-lo aqui.' : 'Explore o catálogo e adicione aos favoritos as produções que você mais gosta.'}
           </p>
-          <Link to="/catalogo">
-            <Button variant="primary">Explorar Filmes</Button>
-          </Link>
+          <Link className={styles.explore} to="/catalogo">Explorar filmes</Link>
         </div>
       ) : (
         <div className={styles.grid}>
-          {favorites.map((movie) => (
+          {movies.map((movie) => (
             <MovieCard key={movie.id} movie={movie} />
           ))}
         </div>
@@ -51,4 +64,6 @@ const Favorites = () => {
   );
 };
 
-export default Favorites;
+export default function Favorites({watchlist = false}) {
+  return watchlist ? <Watchlist /> : <FavoriteMovies />;
+}

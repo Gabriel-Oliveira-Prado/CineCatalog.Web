@@ -31,6 +31,7 @@ function App() {
           <Route path="filme/:id/:slug?" element={<MovieDetails />} />
           
           {/* Rotas Privadas (Protegidas) */}
+          <Route path="quero-assistir" element={<PrivateRoute><Favorites watchlist /></PrivateRoute>} />
           <Route 
             path="favoritos" 
             element={

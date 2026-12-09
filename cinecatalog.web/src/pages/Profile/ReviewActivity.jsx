@@ -18,7 +18,7 @@ export default function ReviewActivity({ userId }) {
   return <section className={styles.passwordCard} aria-labelledby="activity-title">
     <h2 id="activity-title" className={styles.formTitle}>Minha atividade</h2>
     <p className={styles.passwordHint}>Consulte os filmes que você avaliou e releia seus comentários.</p>
-    <Button type="button" variant="secondary" aria-expanded={open} aria-controls="review-history"
+    <Button type="button" variant="primary" aria-expanded={open} aria-controls="review-history"
       onClick={() => setOpen(!open)}>{open ? 'Ocultar atividade' : 'Ver atividade'}</Button>
     <div id="review-history" hidden={!open}>
       {isLoading ? <p role="status">Carregando avaliações…</p> : isError ?

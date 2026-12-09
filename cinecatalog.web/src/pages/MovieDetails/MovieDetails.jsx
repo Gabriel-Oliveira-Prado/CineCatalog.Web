@@ -10,6 +10,8 @@ import { useFavorites } from '../../hooks/useFavorites';
 import { Button, Modal, Spinner, Skeleton } from '../../components/ui';
 import styles from './MovieDetails.module.css';
 import ReviewTimestamp from './ReviewTimestamp';
+import WatchlistButton from './WatchlistButton';
+import StarRating from './StarRating';
 
 const MovieDetails = () => {
   const { id } = useParams();
@@ -69,6 +71,7 @@ const MovieDetails = () => {
   });
 
   function refreshReviewData() {
+    queryClient.invalidateQueries({ queryKey: ['watchlist', user?.id] });
     queryClient.invalidateQueries({ queryKey: ['movie', id] });
     queryClient.invalidateQueries({ queryKey: ['movies'] });
     queryClient.invalidateQueries({ queryKey: ['favorites', user?.id] });
@@ -336,6 +339,7 @@ const MovieDetails = () => {
 
             {/* Favorito Button */}
             {isAuthenticated && (
+              <div className={styles.saveActions}>
               <Button
                 variant={isFavorited ? 'primary' : 'secondary'}
                 onClick={() => {
@@ -351,10 +355,11 @@ const MovieDetails = () => {
                   />
                 }
                 isLoading={toggleFavoriteMutation.isPending}
-                style={{ marginTop: '12px' }}
               >
                 {isFavorited ? 'Favoritado' : 'Adicionar aos Favoritos'}
               </Button>
+              <WatchlistButton movieId={id} />
+              </div>
             )}
 
             <div className={styles.genres}>
@@ -424,21 +429,7 @@ const MovieDetails = () => {
                 <div className={styles.reviewFormCard}>
                   <h4 style={{ marginBottom: '16px' }}>Escrever Avaliação</h4>
                   <form onSubmit={handleAddReviewSubmit}>
-                    <div className={styles.ratingSelector}>
-                      <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600 }}>Sua Nota:</span>
-                      <div style={{ display: 'flex', gap: '4px' }}>
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            className={`${styles.starBtn} ${star <= ratingInput ? styles.starBtnActive : ''}`}
-                            onClick={() => setRatingInput(star)}
-                          >
-                            <Star size={24} fill={star <= ratingInput ? 'currentColor' : 'none'} />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <StarRating value={ratingInput} onChange={setRatingInput} />
 
                     <textarea
                       placeholder="Deixe sua opinião sincera sobre o filme..."
@@ -598,21 +589,7 @@ const MovieDetails = () => {
       >
         {editingReview && (
           <form onSubmit={handleEditSubmit}>
-            <div className={styles.ratingSelector}>
-              <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600 }}>Sua Nota:</span>
-              <div style={{ display: 'flex', gap: '4px' }}>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    className={`${styles.starBtn} ${star <= editRating ? styles.starBtnActive : ''}`}
-                    onClick={() => setEditRating(star)}
-                  >
-                    <Star size={24} fill={star <= editRating ? 'currentColor' : 'none'} />
-                  </button>
-                ))}
-              </div>
-            </div>
+            <StarRating value={editRating} onChange={setEditRating} />
 
             <textarea
               placeholder="Edite seu comentário..."

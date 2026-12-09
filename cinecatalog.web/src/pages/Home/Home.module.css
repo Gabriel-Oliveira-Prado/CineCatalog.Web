@@ -16,7 +16,9 @@
 .featuredMeta { color:var(--accent-color); font-size:.85rem; font-weight:800; margin-bottom:.4rem; }
 .featuredMovieTitle { font:700 clamp(2.3rem,5vw,5rem)/1 var(--font-display); text-wrap:balance; }
 .featuredDescription { margin:.65rem 0 1rem; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
-.details { display:inline-block; pointer-events:auto; padding:.6rem 1rem; background:var(--primary-color); color:var(--text-main); font-weight:700; }
+.details { display:inline-flex; align-items:center; gap:16px; min-height:46px; pointer-events:auto; padding:0 0 0 16px; background:var(--primary-color); color:var(--text-main); border:1px solid rgb(255 255 255 / 36%); border-radius:4px; font-weight:800; }
+.details span { align-self:stretch; display:grid; place-items:center; width:38px; border-inline-start:1px dashed rgb(255 255 255 / 58%); font-size:1.4rem; }
+.details:hover { background:var(--primary-hover); }
 .controls { position:absolute; bottom:16px; right:clamp(10px,3vw,54px); display:flex; align-items:center; gap:3px; }
 .control { display:grid; place-content:center; min-width:44px; height:44px; border:0; background:rgb(10 13 20 / 82%); color:var(--text-main); font-size:1.25rem; cursor:pointer; }
 .count { font-size:.77rem; font-variant-numeric:tabular-nums; padding-inline:.45rem; background:var(--bg-color); }
