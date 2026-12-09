@@ -1,23 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Heart, AlertCircle } from 'lucide-react';
-import api from '../../services/api';
-import { useAuth } from '../../context/AuthContext';
+import { useFavorites } from '../../hooks/useFavorites';
 import { Button } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 import styles from './Favorites.module.css';
 
 const Favorites = () => {
-  const { user } = useAuth();
-  // Query para buscar a lista de favoritos do usuário logado
-  const { data: favorites = [], isLoading, isError, error } = useQuery({
-    queryKey: ['favorites', user?.id],
-    queryFn: async () => {
-      const response = await api.get('/api/Favorites');
-      return response.data || [];
-    },
-  });
+  const { data: favorites = [], isLoading, isError, error } = useFavorites();
 
   return (
     <div className={`page-fade-in ${styles.container}`}>

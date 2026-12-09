@@ -11,12 +11,13 @@ export default function Featured({ movies }) {
   const [focused, setFocused] = useState(false);
   const [paused, setPaused] = useState(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
   const reveal = useRef(null);
+  const controls = useRef(null);
   const panel = useId();
   const count = movies.length;
   const active = index % count;
   const movie = movies[active];
   const desktop = useDesktopPointer();
-  const visible = open || hover || (desktop && focused);
+  const visible = open || hover;
   const target = `/filme/${movie.id}/${slugify(movie.title)}`;
   const [failed, setFailed] = useState({});
   const poster = !failed[movie.imageUrl] && movie.imageUrl;
@@ -32,15 +33,16 @@ export default function Featured({ movies }) {
   function step(offset) {
     setIndex(i => (i + offset + count) % count);
     setOpen(false);
+    setHover(false);
   }
   return (
     <section aria-label="Filmes em destaque" className={styles.featured}>
       <article className={`${styles.featuredCard} ${visible ? styles.revealed : ''}`}
-        onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }}
+        onPointerOver={e => { if (e.pointerType === 'mouse') setHover(!controls.current?.contains(e.target)); }}
         onPointerLeave={() => setHover(false)}
         onFocus={() => setFocused(true)}
         onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) { setFocused(false); setOpen(false); } }}
-        onKeyDown={e => { if (e.key === 'Escape') { setHover(false); setOpen(false); reveal.current.focus(); } }}>
+        onKeyDown={e => { if (e.key === 'Escape' && visible) { reveal.current.focus(); setHover(false); setOpen(false); } }}>
         {art && <picture>
           {poster && <source media="(max-width: 700px) and (orientation: portrait)" srcSet={poster} />}
           <img className={styles.featuredBackground} src={art} alt="" decoding="async"
@@ -50,7 +52,7 @@ export default function Featured({ movies }) {
             }} />
         </picture>}
         <div className={styles.shade} />
-        {desktop ? <Link ref={reveal} to={target} className={styles.reveal} aria-label={`Ver ${movie.title}`} /> :
+        {desktop ? <Link ref={reveal} to={target} className={styles.reveal} onFocus={() => setOpen(true)} aria-label={`Ver ${movie.title}`} /> :
         <button ref={reveal} type="button" className={styles.reveal} aria-expanded={visible} aria-controls={panel}
           aria-label={`${visible ? 'Ocultar' : 'Mostrar'} informações de ${movie.title}`}
           onClick={() => { setOpen(!visible); setHover(false); }}>
@@ -63,7 +65,7 @@ export default function Featured({ movies }) {
           {movie.description && <p className={styles.featuredDescription}>{movie.description}</p>}
           <Link className={styles.details} onFocus={() => setOpen(true)} to={target}>Ver detalhes do filme</Link>
         </div>
-        {count > 1 && <div className={styles.controls} role="group" aria-label="Controles do destaque">
+        {count > 1 && <div ref={controls} className={styles.controls} role="group" aria-label="Controles do destaque" onFocus={() => setOpen(false)}>
           <button className={styles.control} type="button" aria-label="Filme anterior" onClick={() => step(-1)}>‹</button>
           <span className={styles.count}>{active + 1} / {count}</span>
           <button className={styles.control} type="button" aria-label="Próximo filme" onClick={() => step(1)}>›</button>

@@ -6,11 +6,13 @@ import MovieShelf from './MovieShelf';
 import styles from './Home.module.css';
 import Featured from './Featured';
 import { useAuth } from '../../context/AuthContext';
+import { useFavorites } from '../../hooks/useFavorites';
 
 const HIGHLIGHTS_PAGE_SIZE = 12;
 
 const Home = () => {
   const { user, loading } = useAuth();
+  const { data: favorites } = useFavorites();
 
   // Busca os filmes populares em alta (trending) do TMDb para a seção Hero/Destaque
   const { data: trendingData, isLoading: trendingLoading, isError: trendingError } = useQuery({
@@ -56,6 +58,9 @@ const Home = () => {
         message={isError ? error?.message || 'Não foi possível carregar os filmes.' : 'Nenhum filme cadastrado ainda.'} />
       <MovieShelf title="Em alta" movies={trendingData ?? []} loading={trendingLoading} grid={grid}
         message={trendingError ? 'Não foi possível carregar os filmes em alta.' : 'Nenhum filme em alta no momento.'} />
+      {user && favorites?.length > 0 && (
+        <MovieShelf title="Seus favoritos" movies={favorites} grid={grid} />
+      )}
     </div>
   );
 };

@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { useFavorites } from '../../hooks/useFavorites';
 import { Button, Modal, Spinner, Skeleton } from '../../components/ui';
 import styles from './MovieDetails.module.css';
 import ReviewTimestamp from './ReviewTimestamp';
@@ -35,14 +36,7 @@ const MovieDetails = () => {
   });
 
   // 2. Busca lista de favoritos do usuário para saber se este filme está favoritado
-  const { data: favorites = [] } = useQuery({
-    queryKey: ['favorites', user?.id],
-    queryFn: async () => {
-      const response = await api.get('/api/Favorites');
-      return response.data || [];
-    },
-    enabled: isAuthenticated, // Só roda se logado
-  });
+  const { data: favorites = [] } = useFavorites();
 
   // 3. Busca a disponibilidade de streaming sob demanda quando o modal for aberto
   const { data: streamingAvailability, isLoading: isStreamingLoading, isError: streamingFailed, refetch: retryStreaming } = useQuery({

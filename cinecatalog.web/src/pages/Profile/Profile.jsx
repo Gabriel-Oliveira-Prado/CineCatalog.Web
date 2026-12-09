@@ -441,7 +441,7 @@ const Profile = () => {
           <div className={styles.actions}>
             <Button
               type="submit"
-              variant="secondary"
+              variant="primary"
               leftIcon={<KeyRound size={18} />}
               isLoading={changePasswordMutation.isPending}
             >

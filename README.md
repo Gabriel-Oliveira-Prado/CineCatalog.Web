@@ -6,6 +6,8 @@ Interface em React para descobrir, avaliar e favoritar filmes e consultar onde a
 
 Na home, a navegação transparente fica sobre a imagem. Explore **Recém-chegados** e **Em alta** em fileiras horizontais ou use **Ver em grade** para rolar para baixo. No celular em pé, o destaque prioriza o pôster do filme e preserva o enquadramento.
 
+Quando você entra na conta e favorita o primeiro filme, a seção **Seus favoritos** aparece logo abaixo de **Em alta**. Remover o último favorito oculta a seção novamente.
+
 ![Catálogo com um cartaz em foco](docs/catalogo.png)
 
 Os cartazes mostram título, ano e gêneros. Com mouse, clique diretamente no cartaz para abrir o filme. Em telas de toque, o primeiro toque revela a ficha e o link **Ver filme**. No perfil, **Minha atividade → Ver atividade** lista suas avaliações por data e permite voltar ao filme.
