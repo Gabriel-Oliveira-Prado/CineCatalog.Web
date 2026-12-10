@@ -1,9 +1,9 @@
-.featured { position:relative; isolation:isolate; background:var(--surface-color); }
-.featuredCard { position:relative; display:flex; align-items:flex-end; min-height:clamp(407px,42.8vw,738px); padding:110px clamp(16px,4vw,74px) 80px; }
+.featured { --hero-height-scale:1.1; position:relative; isolation:isolate; background:var(--surface-color); }
+.featuredCard { position:relative; display:flex; align-items:flex-end; min-height:calc(clamp(407px,42.8vw,738px) * var(--hero-height-scale)); padding:110px clamp(16px,4vw,74px) 80px; }
 .featuredBackground,.shade,.reveal { position:absolute; inset:0; width:100%; height:100%; }
 .featuredBackground { object-fit:cover; object-position:center top; z-index:-3; }
 @media (min-width:701px) {
-  .featuredCard { width:100%; min-height:max(342px,69.55svh); padding:84px clamp(16px,4vw,74px) 64px; }
+  .featuredCard { width:100%; min-height:calc(max(342px,69.55svh) * var(--hero-height-scale)); padding:84px clamp(16px,4vw,74px) 64px; }
   .featuredCard .featuredMovieTitle { font-size:clamp(2rem,3vw,3rem); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .featuredCard .featuredDescription { -webkit-line-clamp:2; margin:.45rem 0 .7rem; }
   .featured { background:var(--bg-color); }
@@ -38,7 +38,7 @@
 .highlightsHeader,.railActions { flex-wrap:wrap; }
 .statusContainer { padding:40px var(--rail-gutter); color:var(--text-muted); }
 @media (max-width:650px) {
-  .featuredCard { min-height:clamp(417px,66.34svh,599px); padding:100px 16px 80px; }
+  .featuredCard { min-height:calc(clamp(417px,66.34svh,599px) * var(--hero-height-scale)); padding:100px 16px 80px; }
   .featuredMovieTitle { font-size:2.4rem; }
   .featuredDescription { font-size:.9rem; }
   .railActions .control { display:none; }
@@ -46,7 +46,7 @@
 }
 @media (max-width:360px) { .count { display:none; } }
 @media (max-width:700px) and (orientation:portrait) {
-  .featuredCard { min-height:0; aspect-ratio:2/3.21; }
+  .featuredCard { min-height:0; aspect-ratio:2 / calc(3.21 * var(--hero-height-scale)); }
   .featuredBackground { object-fit:contain; object-position:center; }
   source + .featuredBackground { object-fit:cover; object-position:center top; }
 }
