@@ -14,7 +14,9 @@ Depois de entrar, abra **Quero assistir** no menu para ver os filmes que guardou
 
 Os cartazes mostram título, ano e gêneros. Com mouse, clique diretamente no cartaz para abrir o filme. Em telas de toque, o primeiro toque revela a ficha e o link **Ver filme**. No perfil, **Minha atividade → Ver atividade** lista suas avaliações por data e permite voltar ao filme.
 
-<img src="docs/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/login.png" width="580" alt="Tela de entrada do CineCatalog" />
+<img src="docs/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/login.png" width="580" alt="Formulário de login centralizado sobre uma sala de cinema com o CC projetado na tela" />
+
+Login e cadastro compartilham um [fundo de cinema original](docs/fundo-cinema.md), com um enquadramento próprio para telas em pé.
 
 Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, execute `npm ci` e `npm run dev`. Acesse [o catálogo local](http://localhost:52011/).
 

@@ -118,6 +118,7 @@ const Layout = () => {
           <div>
             <Link to="/" className={styles.logo}>Cine<span>Catalog</span></Link>
             <p className={styles.copy}>Seu catálogo de filmes, favoritos e avaliações.</p>
+            <small className={styles.copyright}>© {new Date().getFullYear()} CineCatalog</small>
           </div>
           <nav aria-label="Explorar CineCatalog"><h2>Explorar</h2>
             <Link to="/">Início</Link><Link to="/catalogo">Catálogo de filmes</Link>
@@ -126,7 +127,6 @@ const Layout = () => {
             <Link to="/termos">Termos de uso</Link><Link to="/privacidade">Privacidade</Link>
           </nav>
         </div>
-        <div className={`container ${styles.footerBase}`}><small>© {new Date().getFullYear()} CineCatalog</small><small>Dados de filmes: TMDb</small></div>
       </footer>
     </div>
   );
