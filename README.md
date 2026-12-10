@@ -8,7 +8,7 @@ Na home, a navegação transparente fica sobre a imagem. Explore **Recém-chegad
 
 Quando você entra na conta e favorita o primeiro filme, a seção **Seus favoritos** aparece logo abaixo de **Em alta**. Remover o último favorito oculta a seção novamente.
 
-Em **Minhas listas**, **Favoritos** reúne os filmes que você curtiu e **Quero assistir** guarda os que pretende ver. As listas são privadas e independentes: um filme pode estar em ambas. Use os botões na página do filme para salvar ou remover.
+Depois de entrar, abra **Quero assistir** no menu para ver os filmes que guardou para depois ou **Favoritos** para ver os que você curtiu. As listas são privadas e independentes: um filme pode estar em ambas. Na página do filme, **Na lista** indica que ele já foi salvo em **Quero assistir**.
 
 ![Catálogo com um cartaz em foco](docs/catalogo.png)
 

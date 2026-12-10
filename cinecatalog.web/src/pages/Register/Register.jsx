@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Input } from '../../components/ui';
+import PasswordInput from '../../components/ui/Input/PasswordInput';
 import styles from './Register.module.css';
 
 // Schema de validação Zod espelhando as regras de validação estritas da API do CineCatalog
@@ -38,8 +39,6 @@ const Register = () => {
   const { register: registerApi } = useAuth();
   const navigate = useNavigate();
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [apiError, setApiError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -108,40 +107,21 @@ const Register = () => {
             {...register('email')}
           />
 
-          <Input
+          <PasswordInput
             label="Senha"
-            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
             placeholder="No mínimo 8 caracteres com Maiúsculas/Especiais"
 
-            rightIcon={
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
-                aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
-              >
-                {showPassword ? 'Ocultar' : 'Mostrar'}
-              </button>
-            }
             error={errors.password?.message}
             {...register('password')}
           />
 
-          <Input
+          <PasswordInput
             label="Confirmar Senha"
-            type={showConfirmPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            visibilityLabel="confirmação de senha"
             placeholder="Confirme sua senha"
 
-            rightIcon={
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
-                aria-label={showConfirmPassword ? 'Ocultar senha' : 'Exibir senha'}
-              >
-                {showConfirmPassword ? 'Ocultar' : 'Mostrar'}
-              </button>
-            }
             error={errors.confirmPassword?.message}
             {...register('confirmPassword')}
           />

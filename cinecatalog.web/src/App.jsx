@@ -13,6 +13,7 @@ const Catalog = lazy(() => import('./pages/Catalog/Catalog'));
 const MovieDetails = lazy(() => import('./pages/MovieDetails/MovieDetails'));
 const Favorites = lazy(() => import('./pages/Favorites/Favorites'));
 const Profile = lazy(() => import('./pages/Profile/Profile'));
+const ReviewActivity = lazy(() => import('./pages/Profile/ReviewActivity'));
 const NotFound = lazy(() => import('./pages/NotFound/NotFound'));
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
           <Route path="filme/:id/:slug?" element={<MovieDetails />} />
           
           {/* Rotas Privadas (Protegidas) */}
+          <Route path="perfil/atividade" element={<PrivateRoute><ReviewActivity /></PrivateRoute>} />
           <Route path="quero-assistir" element={<PrivateRoute><Favorites watchlist /></PrivateRoute>} />
           <Route 
             path="favoritos" 

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Input } from '../../components/ui';
+import PasswordInput from '../../components/ui/Input/PasswordInput';
 import styles from './Login.module.css';
 
 // Schema de validação Zod para o formulário de login
@@ -23,7 +24,6 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
-  const [showPassword, setShowPassword] = useState(false);
   const [apiError, setApiError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -86,21 +86,10 @@ const Login = () => {
             {...register('email')}
           />
 
-          <Input
+          <PasswordInput
             label="Senha"
-            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
             placeholder="Digite sua senha"
-
-            rightIcon={
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
-                aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
-              >
-                {showPassword ? 'Ocultar' : 'Mostrar'}
-              </button>
-            }
             error={errors.password?.message}
             {...register('password')}
           />

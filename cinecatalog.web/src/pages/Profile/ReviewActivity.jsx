@@ -2,25 +2,26 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { slugify } from '../../utils/slugify';
 import { Button } from '../../components/ui';
 import styles from './Profile.module.css';
 
-export default function ReviewActivity({ userId }) {
-  const [open, setOpen] = useState(false);
+export default function ReviewActivity() {
+  const { user } = useAuth();
   const [page, setPage] = useState(1);
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['review-activity', userId, page],
-    enabled: open && Boolean(userId),
+    queryKey: ['review-activity', user.id, page],
     queryFn: async ({ signal }) => (await api.get('/api/Movies/me/reviews', { params: { page }, signal })).data,
   });
 
-  return <section className={styles.passwordCard} aria-labelledby="activity-title">
-    <h2 id="activity-title" className={styles.formTitle}>Minha atividade</h2>
-    <p className={styles.passwordHint}>Consulte os filmes que você avaliou e releia seus comentários.</p>
-    <Button type="button" variant="primary" aria-expanded={open} aria-controls="review-history"
-      onClick={() => setOpen(!open)}>{open ? 'Ocultar atividade' : 'Ver atividade'}</Button>
-    <div id="review-history" hidden={!open}>
+  return <section className={styles.container} aria-labelledby="activity-title">
+    <Link to="/perfil" className={styles.backLink}>Voltar ao perfil</Link>
+    <header className={styles.headerSection}>
+      <h1 id="activity-title" className={styles.title}>Minha atividade</h1>
+      <p className={styles.subtitle}>Suas avaliações e comentários, dos mais recentes aos mais antigos.</p>
+    </header>
+    <div>
       {isLoading ? <p role="status">Carregando avaliações…</p> : isError ?
         <p role="alert">Não foi possível carregar sua atividade. <button type="button" onClick={() => refetch()}>Tentar novamente</button></p>
         : data?.items.length ? <ul className={styles.activityList}>{data.items.map(item =>

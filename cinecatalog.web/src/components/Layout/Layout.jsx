@@ -48,7 +48,7 @@ const Layout = () => {
             Cine<span>Catalog</span>
           </Link>
 
-          <nav className={styles.nav}>
+          <nav className={styles.nav} aria-label="Navegação principal">
             <Link
               to="/catalogo"
               className={`${styles.navLink} ${isActive('/catalogo') ? styles.active : ''}`}
@@ -61,14 +61,16 @@ const Layout = () => {
               <>
                 <Link
                   to="/favoritos"
-                  className={`${styles.navLink} ${isActive('/favoritos') || isActive('/quero-assistir') ? styles.active : ''}`}
+                  className={`${styles.navLink} ${isActive('/favoritos') ? styles.active : ''}`}
                 >
-
-                  <span>Minhas listas</span>
+                  Favoritos
+                </Link>
+                <Link to="/quero-assistir" className={`${styles.navLink} ${isActive('/quero-assistir') ? styles.active : ''}`}>
+                  Quero assistir
                 </Link>
                 <Link
                   to="/perfil"
-                  className={`${styles.navLink} ${isActive('/perfil') ? styles.active : ''}`}
+                  className={`${styles.navLink} ${location.pathname.startsWith('/perfil') ? styles.active : ''}`}
                 >
 
                   <span>{getFirstName(user?.name) || 'Perfil'}</span>

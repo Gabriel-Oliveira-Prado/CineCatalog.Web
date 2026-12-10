@@ -213,6 +213,9 @@
 .activityList small { display:block; color:var(--text-muted); margin:3px 0; }
 .activityList p { white-space:pre-wrap; }
 .activityNav { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.activityLink { display:inline-flex; align-items:center; min-height:44px; padding:0 20px; color:var(--text-main); background:var(--primary-color); font-weight:600; }
+.activityLink:hover { background:var(--primary-hover); }
+.backLink { display:inline-block; margin-bottom:20px; text-decoration:underline; text-underline-offset:3px; }
 
 .dangerText {
   font-size: 0.9rem;

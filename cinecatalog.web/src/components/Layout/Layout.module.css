@@ -157,7 +157,19 @@
 .header.homeHeader { position:absolute; inset:0 0 auto; background:transparent; border:0; }
 .homeHeader .navLink, .homeHeader .logoutBtn { color:var(--text-main); }
 .logo span { color:var(--primary-color); font-style:italic; }
-.authMain { flex:1; background:var(--bg-color); }
+.authMain {
+  flex:1;
+  background:var(--bg-color) url('/auth-monogram.svg') no-repeat left 5vw center / min(44vw, 660px) auto;
+  padding-inline-start:46%;
+}
+@media(max-width:800px) {
+  .authMain {
+    padding:100px 0 0;
+    background-size:176px auto;
+    background-position:center top;
+  }
+  .authMain > div > div { min-height:auto; padding-block:8px 36px; }
+}
 @media(max-width:700px) {
   .header { height:auto; min-height:64px; }
   .headerContent { flex-wrap:wrap; padding-block:8px; gap:6px; }

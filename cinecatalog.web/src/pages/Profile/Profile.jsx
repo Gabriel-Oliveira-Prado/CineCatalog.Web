@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -11,7 +11,6 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Input, Skeleton } from '../../components/ui';
 import styles from './Profile.module.css';
-import ReviewActivity from './ReviewActivity';
 
 // Schema de validação Zod para atualização cadastral
 export const profileSchema = z.object({
@@ -304,7 +303,7 @@ const Profile = () => {
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
         <h1 className={styles.title}>Configurações de Perfil</h1>
-        <p className={styles.subtitle}>Gerencie suas informações pessoais cadastrais no CineCatalog</p>
+        <p className={styles.subtitle}>Gerencie suas informações pessoais.</p>
       </header>
 
       <div className={styles.profileGrid}>
@@ -401,7 +400,11 @@ const Profile = () => {
       </div>
 
       {/* Card de Alteração de Senha */}
-      <ReviewActivity key={user.id} userId={user.id} />
+      <section className={styles.passwordCard} aria-labelledby="activity-title">
+        <h2 id="activity-title" className={styles.formTitle}>Minha atividade</h2>
+        <p className={styles.passwordHint}>Reveja suas notas e comentários sobre os filmes.</p>
+        <Link to="/perfil/atividade" className={styles.activityLink}>Ver atividade</Link>
+      </section>
       <div className={styles.passwordCard}>
         <h3 className={styles.formTitle}>Alterar Senha</h3>
         <p className={styles.passwordHint}>

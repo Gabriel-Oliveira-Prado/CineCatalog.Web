@@ -24,7 +24,7 @@ function Collection({query, watchlist}) {
   return (
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
-        <nav className={styles.listNav} aria-label="Minhas listas">
+        <nav className={styles.listNav} aria-label="Coleções de filmes">
           <NavLink to="/favoritos">Favoritos</NavLink><NavLink to="/quero-assistir">Quero assistir</NavLink>
         </nav>
         <h1 className={styles.title}>{watchlist ? 'Quero assistir' : 'Seus Favoritos'}</h1>
