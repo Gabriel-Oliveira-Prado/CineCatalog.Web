@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { User, Mail, Calendar, Save, KeyRound, Camera, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
@@ -14,6 +14,7 @@ import styles from './Profile.module.css';
 
 // Schema de validação Zod para atualização cadastral
 export const profileSchema = z.object({
+  shareFavorites: z.boolean().optional(),
   name: z
     .string()
     .min(1, 'O nome de usuário é obrigatório.')
@@ -52,6 +53,7 @@ export const passwordSchema = z
 const Profile = () => {
   const { user, loading, updateProfileState, logout } = useAuth();
   const navigate = useNavigate();
+  const client = useQueryClient();
   const [apiError, setApiError] = useState('');
   const [avatarImgError, setAvatarImgError] = useState(false);
 
@@ -68,6 +70,7 @@ const Profile = () => {
       name: user?.name || '',
       email: user?.email || '',
       avatarUrl: user?.avatarUrl || '',
+      shareFavorites: user?.shareFavorites ?? false,
     },
   });
 
@@ -126,6 +129,7 @@ const Profile = () => {
         name: user.name,
         email: user.email,
         avatarUrl: user.avatarUrl || '',
+        shareFavorites: user.shareFavorites ?? false,
       });
     }
   }, [user, reset]);
@@ -138,6 +142,7 @@ const Profile = () => {
     },
     onSuccess: (data) => {
       updateProfileState(data); // Atualiza dados no AuthContext
+      client.removeQueries({queryKey:['social-profile', user.id]});
       toast.success('Perfil atualizado com sucesso!');
       setApiError('');
     },
@@ -302,7 +307,8 @@ const Profile = () => {
   return (
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
-        <h1 className={styles.title}>Configurações de Perfil</h1>
+        <Link to="/perfil" className={styles.backLink}>Voltar ao meu perfil</Link>
+        <h1 className={styles.title}>Configurações da conta</h1>
         <p className={styles.subtitle}>Gerencie suas informações pessoais.</p>
       </header>
 
@@ -382,6 +388,7 @@ const Profile = () => {
               error={errors.email?.message}
               {...register('email')}
             />
+            <label><input type="checkbox" {...register('shareFavorites')} /> Mostrar meus favoritos no perfil público</label>
 
 
 

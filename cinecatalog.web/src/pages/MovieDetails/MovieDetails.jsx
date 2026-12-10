@@ -498,7 +498,7 @@ const MovieDetails = () => {
                           />
                           <div>
                             <p className={styles.reviewUser}>
-                              {review.userName} {isOwner && <span style={{ fontSize: '0.75rem', color: 'var(--primary-color)', marginLeft: '4px', backgroundColor: 'rgba(76, 95, 213, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Você</span>}
+                              <Link to={`/perfil/${review.userId}`}>{review.userName}</Link> {isOwner && <span style={{ fontSize: '0.75rem', color: 'var(--primary-color)', marginLeft: '4px', backgroundColor: 'rgba(76, 95, 213, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Você</span>}
                             </p>
                             <span className={styles.reviewMeta}>
                               Publicada em <ReviewTimestamp value={review.createdAt} />

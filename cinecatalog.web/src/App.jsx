@@ -12,7 +12,8 @@ const Register = lazy(() => import('./pages/Register/Register'));
 const Catalog = lazy(() => import('./pages/Catalog/Catalog'));
 const MovieDetails = lazy(() => import('./pages/MovieDetails/MovieDetails'));
 const Favorites = lazy(() => import('./pages/Favorites/Favorites'));
-const Profile = lazy(() => import('./pages/Profile/Profile'));
+const AccountSettings = lazy(() => import('./pages/Profile/Profile'));
+const SocialProfile = lazy(() => import('./pages/Profile/SocialProfile'));
 const ReviewActivity = lazy(() => import('./pages/Profile/ReviewActivity'));
 const NotFound = lazy(() => import('./pages/NotFound/NotFound'));
 
@@ -30,6 +31,8 @@ function App() {
           <Route path="cadastro" element={<Register />} />
           <Route path="catalogo" element={<Catalog />} />
           <Route path="filme/:id/:slug?" element={<MovieDetails />} />
+          <Route path="perfil/:id" element={<SocialProfile />} />
+          <Route path="configuracoes" element={<PrivateRoute><AccountSettings /></PrivateRoute>} />
           
           {/* Rotas Privadas (Protegidas) */}
           <Route path="perfil/atividade" element={<PrivateRoute><ReviewActivity /></PrivateRoute>} />
@@ -46,7 +49,7 @@ function App() {
             path="perfil" 
             element={
               <PrivateRoute>
-                <Profile />
+                <SocialProfile />
               </PrivateRoute>
             } 
           />
