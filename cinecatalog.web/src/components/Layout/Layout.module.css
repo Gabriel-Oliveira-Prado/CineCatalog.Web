@@ -156,7 +156,7 @@
   flex:1;
   display:grid;
   align-content:center;
-  background:#acb2c2 url('/cinema-cc.webp') center / cover no-repeat;
+  background:#8991a2 url('/cinema-cc.webp') center / cover no-repeat;
   background-blend-mode:multiply;
 }
 @media (orientation:portrait) {
