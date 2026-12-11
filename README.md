@@ -8,11 +8,11 @@ Na home, a navegação transparente fica sobre a imagem. Explore **Recém-chegad
 
 Quando você entra na conta e favorita o primeiro filme, a seção **Seus favoritos** aparece logo abaixo de **Em alta**. Remover o último favorito oculta a seção novamente.
 
-Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver depois. **Favoritos** é uma lista independente, privada por padrão. Para compartilhá-la, clique no seu nome → **Configurações da conta** → **Mostrar meus favoritos no perfil público** → **Salvar Alterações**.
+Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver depois. **Favoritos** é uma lista independente, privada por padrão. Para compartilhá-la, abra o menu lateral → **Configurações da conta** → **Mostrar meus favoritos no perfil público** → **Salvar Alterações**.
 
 ![Catálogo com um cartaz em foco](docs/catalogo.png)
 
-Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para abrir o filme. No toque, o primeiro toque revela a ficha e o link **Ver filme**. Clique no autor de uma avaliação para ver seu perfil, ou entre e use **Encontrar pessoas** no seu perfil. Configurações, e-mail, senha e histórico pessoal ficam separados da página pública.
+Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para abrir o filme. No toque, o primeiro toque revela a ficha e o link **Ver filme**. Clique no autor de uma avaliação para ver seu perfil. Os cartazes avaliados aparecem por atividade recente, com filtro de uma a cinco estrelas. Use a busca na navbar para encontrar filmes e o menu lateral para abrir Minha atividade. Configurações, e-mail, senha e histórico pessoal ficam separados da página pública.
 
 <img src="docs/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/login.png" width="580" alt="Formulário de login centralizado sobre uma sala de cinema com o CC projetado na tela" />
 

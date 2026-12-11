@@ -1,71 +1,22 @@
 import { Suspense } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import SiteNavigation from './SiteNavigation';
 import { Spinner } from '../ui';
 import styles from './Layout.module.css';
 
 const Layout = () => {
   const location = useLocation();
-  const { user, isAuthenticated } = useAuth();
 
   const isActive = (path) => location.pathname === path;
   const home = isActive('/');
   const authPage = ['/login', '/cadastro'].includes(location.pathname);
 
-  // Extrai o primeiro nome para exibir na nav bar
-  const getFirstName = (fullName) => {
-    if (!fullName) return '';
-    return fullName.split(' ')[0];
-  };
 
   return (
     <>
     <div className={styles.appContainer}>
       <header className={`${styles.header} ${home ? styles.homeHeader : ''}`}>
-        <div className={`container ${styles.headerContent}`}>
-          <Link to="/" className={styles.logo}>
-            Cine<span>Catalog</span>
-          </Link>
-
-          <nav className={styles.nav} aria-label="Navegação principal">
-            <Link
-              to="/catalogo"
-              className={`${styles.navLink} ${isActive('/catalogo') ? styles.active : ''}`}
-            >
-
-              <span>Catálogo</span>
-            </Link>
-
-            {isAuthenticated ? (
-              <>
-                <Link
-                  to="/favoritos"
-                  className={`${styles.navLink} ${isActive('/favoritos') ? styles.active : ''}`}
-                >
-                  Favoritos
-                </Link>
-                <Link to="/quero-assistir" className={`${styles.navLink} ${isActive('/quero-assistir') ? styles.active : ''}`}>
-                  Quero assistir
-                </Link>
-                <Link
-                  to="/perfil"
-                  className={`${styles.navLink} ${location.pathname.startsWith('/perfil') ? styles.active : ''}`}
-                >
-
-                  <span>{getFirstName(user?.name) || 'Perfil'}</span>
-                </Link>
-              </>
-            ) : (
-              <Link
-                to="/login"
-                className={`${styles.loginBtn} ${isActive('/login') ? styles.active : ''}`}
-              >
-
-                <span>Entrar</span>
-              </Link>
-            )}
-          </nav>
-        </div>
+        <SiteNavigation />
       </header>
 
       {!home && <div className="sprocket-divider" aria-hidden="true">

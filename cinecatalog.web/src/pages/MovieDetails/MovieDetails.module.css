@@ -1,13 +1,13 @@
 .container {
+  max-width:72rem;
+  margin-inline:auto;
   padding: 0 0 60px;
 }
 
 /* Banner de Fundo Decorativo */
 .banner {
   position: relative;
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  /* Força ocupar 100% da viewport */
+  width: 100%;
   height: 380px;
   background-color: #05070a;
   overflow: hidden;

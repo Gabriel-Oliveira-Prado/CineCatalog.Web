@@ -37,6 +37,10 @@ export default function Featured({ movies }) {
   }
   return (
     <section aria-label="Filmes em destaque" className={styles.featured}>
+      {art && <div aria-hidden="true" className={styles.ambient}><picture>
+        {poster && <source media="(max-width:700px) and (orientation:portrait)" srcSet={poster}/>}
+        <img src={art} alt="" decoding="async"/>
+      </picture></div>}
       <article className={`${styles.featuredCard} ${visible ? styles.revealed : ''}`}
         onPointerOver={e => { if (e.pointerType === 'mouse') setHover(!controls.current?.contains(e.target)); }}
         onPointerLeave={() => setHover(false)}

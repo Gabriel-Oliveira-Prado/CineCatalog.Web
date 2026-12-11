@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
@@ -11,7 +12,13 @@ import styles from './Catalog.module.css';
 const Catalog = () => {
   const { user, loading } = useAuth();
   // Estados de busca e paginação
-  const [searchInput, setSearchInput] = useState('');
+  const [params, setParams] = useSearchParams();
+  const searchInput = params.get('q') || '';
+  const setSearchInput = value => setParams(previous => {
+    const next = new URLSearchParams(previous);
+    if (value) next.set('q', value); else next.delete('q');
+    return next;
+  }, { replace:true });
   const [page, setPage] = useState(1);
   const [pageSize] = useState(24);
   const [showFilters, setShowFilters] = useState(false);

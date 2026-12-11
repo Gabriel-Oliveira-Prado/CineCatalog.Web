@@ -1,0 +1,31 @@
+.bar { position:relative; width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; padding-inline:clamp(12px,2vw,36px); }
+.icon,.search button { display:inline-grid; place-items:center; width:44px; height:44px; color:var(--text-main); background:none; border:0; cursor:pointer; }
+.brand { color:var(--text-main); font:bold clamp(1.6rem,3vw,2.15rem) Georgia,serif; letter-spacing:-.06em; }
+.brand i { color:var(--primary-color); }
+.brand img { display:block; }
+.brand span { display:none; }
+.tools { display:flex; gap:1rem; align-items:center; justify-self:end; }
+.search { display:flex; align-items:center; background:var(--surface-color); border:1px solid var(--surface-hover); }
+.search input { width:clamp(7rem,13vw,15rem); min-width:0; border:0; background:none; color:var(--text-main); padding:.55rem .75rem; }
+.search button { width:40px; height:38px; }
+.catalog { color:var(--text-main); }
+.mobile { display:none; }
+.drawer { position:fixed; inset:0 auto 0 0; margin:0; padding:0; width:min(84vw,330px); height:100%; max-height:none; max-width:none; border:0; color:var(--text-main); background:var(--bg-color); }
+.drawer::backdrop { background:rgb(4 7 13 / 72%); }
+body:has(.drawer[open]) { overflow:hidden; }
+.panel { position:relative; isolation:isolate; min-height:100%; padding:18px; }
+.panel::before { content:''; position:absolute; z-index:-1; inset:0; background:url('/cine-initial.svg') no-repeat center / 90% auto; opacity:.075; pointer-events:none; }
+.drawerHead,.panel nav a { display:flex; align-items:center; gap:12px; }
+.drawerHead { justify-content:space-between; margin-bottom:22px; }
+.drawerHead strong { font:700 1.35rem Georgia,serif; }
+.panel nav { display:grid; gap:4px; }
+.panel nav a { padding:12px; color:var(--text-main); }
+.panel nav a:hover,.panel nav a[aria-current=page] { background:rgb(76 95 213 / 20%); }
+@media(max-width:700px) {
+  .brand img { display:none; }
+  .brand span { display:inline; }
+  .mobile { display:grid; }
+  .catalog,.search { display:none; }
+  .openSearch { display:flex; position:absolute; inset:calc(100% + 10px) 12px auto; padding:3px; }
+  .openSearch input { flex:1; width:0; }
+}

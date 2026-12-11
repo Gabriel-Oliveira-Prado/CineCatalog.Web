@@ -5,7 +5,7 @@ export default function Legal({ privacy = false }) {
     <h1>{privacy ? 'Privacidade' : 'Termos de uso'}</h1>
     {privacy ? <>
       <h2>Dados da conta</h2>
-      <p>Seu perfil público mostra seu nome, avatar, filmes avaliados, notas e comentários. Pessoas com conta podem procurar perfis pelo nome. Seus favoritos só aparecem no perfil se você permitir nas configurações. Seu e-mail e a lista Quero assistir não são públicos. Cookies de sessão permitem entrar e renovar o acesso.</p>
+      <p>Seu perfil público mostra nome, avatar, filmes avaliados, notas e comentários. Os favoritos só aparecem se você permitir nas configurações. Seu e-mail e a lista Quero assistir não são públicos. Quando você entra na conta, registramos os filmes que abre e as alterações nas listas e avaliações em Minha atividade. Esse histórico é privado e é apagado com a conta. Cookies de sessão permitem entrar e renovar o acesso.</p>
       <h2>Catálogo e serviços externos</h2>
       <p>A API consulta o TMDb para buscas e disponibilidade regional. Ao carregar capas, fontes ou trailers, o navegador se conecta aos respectivos serviços, que recebem dados técnicos como o endereço IP.</p>
       <h2>Controle dos seus dados</h2>

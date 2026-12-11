@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Mail, Calendar, Save, KeyRound, Camera, Trash2 } from 'lucide-react';
+import { ArrowLeft, User, Mail, Calendar, Save, KeyRound, Camera, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
@@ -307,7 +307,7 @@ const Profile = () => {
   return (
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
-        <Link to="/perfil" className={styles.backLink}>Voltar ao meu perfil</Link>
+        <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao meu perfil</Link>
         <h1 className={styles.title}>Configurações da conta</h1>
         <p className={styles.subtitle}>Gerencie suas informações pessoais.</p>
       </header>
@@ -409,7 +409,7 @@ const Profile = () => {
       {/* Card de Alteração de Senha */}
       <section className={styles.passwordCard} aria-labelledby="activity-title">
         <h2 id="activity-title" className={styles.formTitle}>Minha atividade</h2>
-        <p className={styles.passwordHint}>Reveja suas notas e comentários sobre os filmes.</p>
+        <p className={styles.passwordHint}>Consulte seu histórico privado de visitas, favoritos, lista para assistir e avaliações.</p>
         <Link to="/perfil/atividade" className={styles.activityLink}>Ver atividade</Link>
       </section>
       <div className={styles.passwordCard}>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
@@ -7,29 +8,35 @@ import { slugify } from '../../utils/slugify';
 import { Button } from '../../components/ui';
 import styles from './Profile.module.css';
 
+const action = {opened:'Abriu o filme',favorited:'Marcou como favorito',unfavorited:'Removeu dos favoritos',saved:'Salvou em Quero assistir',unsaved:'Removeu de Quero assistir',reviewed:'Avaliou o filme',reviewEdited:'Editou a avaliação',reviewRemoved:'Removeu a avaliação'};
+
 export default function ReviewActivity() {
   const { user } = useAuth();
   const [page, setPage] = useState(1);
+  const [reviewsOnly,setReviewsOnly] = useState(false);
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['review-activity', user.id, page],
-    queryFn: async ({ signal }) => (await api.get('/api/Movies/me/reviews', { params: { page }, signal })).data,
+    queryKey: ['review-activity', user.id, page, reviewsOnly],
+    queryFn: async ({ signal }) => (await api.get(reviewsOnly ? '/api/Movies/me/reviews' : '/api/me/activity', { params: { page }, signal })).data,
   });
 
   return <section className={styles.container} aria-labelledby="activity-title">
-    <Link to="/perfil" className={styles.backLink}>Voltar ao perfil</Link>
+    <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao perfil</Link>
     <header className={styles.headerSection}>
       <h1 id="activity-title" className={styles.title}>Minha atividade</h1>
-      <p className={styles.subtitle}>Suas avaliações e comentários, dos mais recentes aos mais antigos.</p>
+      <p className={styles.subtitle}>Só você vê este histórico de visitas, listas e avaliações. As ações mais recentes aparecem primeiro.</p>
     </header>
+    <label>Mostrar <select value={reviewsOnly?'reviews':'all'} onChange={e=>{setReviewsOnly(e.target.value==='reviews');setPage(1);}}>
+      <option value="all">Toda a atividade</option><option value="reviews">Notas e comentários atuais</option>
+    </select></label>
     <div>
-      {isLoading ? <p role="status">Carregando avaliações…</p> : isError ?
+      {isLoading ? <p role="status">Carregando atividade…</p> : isError ?
         <p role="alert">Não foi possível carregar sua atividade. <button type="button" onClick={() => refetch()}>Tentar novamente</button></p>
         : data?.items.length ? <ul className={styles.activityList}>{data.items.map(item =>
-          <li key={item.movieId}>
+          <li key={item.id ?? item.movieId}>
             <Link to={`/filme/${item.movieId}/${slugify(item.movieTitle)}`}>{item.movieTitle}</Link>
-            <small>Nota {item.rating}/5 · {new Date(item.activityAt).toLocaleDateString('pt-BR')}</small>
-            {item.comment && <p>{item.comment}</p>}
-          </li>)}</ul> : <p>{page === 1 ? 'Você ainda não avaliou nenhum filme.' : 'Não há mais avaliações nesta página.'}</p>}
+            <small>{reviewsOnly ? `Nota ${item.rating}/5` : action[item.kind]} · {new Date(item.activityAt).toLocaleString('pt-BR')}</small>
+            {reviewsOnly && item.comment && <p>{item.comment}</p>}
+          </li>)}</ul> : <p>{page === 1 ? 'Nenhuma atividade registrada ainda.' : 'Não há mais atividades nesta página.'}</p>}
       {(page > 1 || data?.hasNextPage) && <nav className={styles.activityNav} aria-label="Páginas de atividade">
         <Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Anterior</Button>
         <span>Página {page}</span>

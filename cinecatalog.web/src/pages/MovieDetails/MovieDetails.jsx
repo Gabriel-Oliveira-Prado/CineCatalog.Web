@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Star, Clock, Calendar, Film, AlertCircle, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
@@ -38,6 +38,15 @@ const MovieDetails = () => {
   });
 
   // 2. Busca lista de favoritos do usuário para saber se este filme está favoritado
+  const lastOpen = useRef(null);
+  useEffect(() => {
+    const key = user?.id && movie?.id === id ? user.id + ':' + id : null;
+    if (!key || lastOpen.current === key) return;
+    lastOpen.current = key;
+    api.post(`/api/me/activity/opened/${id}`).catch(() => {
+      if (lastOpen.current === key) lastOpen.current = null;
+    });
+  }, [id, movie?.id, user?.id]);
   const { data: favorites = [] } = useFavorites();
 
   // 3. Busca a disponibilidade de streaming sob demanda quando o modal for aberto
