@@ -3,7 +3,8 @@
 .identity img { border-radius:50%; object-fit:cover; }
 .identity h1,.section h2 { font-family:var(--font-display); }
 .identity p,.section small { color:var(--text-muted); }
-.settings { margin-inline-start:auto; background:var(--primary-color); color:var(--text-main); padding:.75rem 1rem; font-weight:700; }
+.accountActions { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; margin-inline-start:auto; }
+.settings { background:var(--primary-color); color:var(--text-main); padding:.75rem 1rem; font-weight:700; }
 .section { border-top:1px solid var(--surface-hover); margin-top:2rem; padding-block:1rem; }
 .section h2 { margin-bottom:.75rem; }
 .section ul { list-style:none; padding:0; }
@@ -15,4 +16,4 @@
 .reviews p { white-space:pre-wrap; }
 .actions { margin-block:.75rem; gap:.6rem; }
 .actions input { padding:.75rem; min-width:0; background:var(--surface-color); color:var(--text-main); border:1px solid var(--text-muted); }
-@media(max-width:550px) { .settings { margin-inline-start:0; } }
+@media(max-width:550px) { .accountActions { margin-inline-start:0; } }

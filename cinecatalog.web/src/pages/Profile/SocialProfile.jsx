@@ -6,6 +6,7 @@ import api from '../../services/api';
 import { Button } from '../../components/ui';
 import { slugify } from '../../utils/slugify';
 import styles from './SocialProfile.module.css';
+import SignOutButton from './SignOutButton';
 
 function Pages({result, page, setPage, label}) {
   if (!result || (!result.hasNextPage && page === 1)) return null;
@@ -42,14 +43,15 @@ function ProfileView({id, user}) {
     queryFn:async ({signal})=>(await api.get(`/api/profiles/${encodeURIComponent(id)}`,{params:{favoritesPage,reviewsPage},signal})).data});
   if (isLoading) return <p role="status">Carregando perfil…</p>;
   if (error) return <section><h1>{error.status===404?'Perfil não encontrado':'Não foi possível abrir o perfil'}</h1>
-    {error.status!==404 && <Button onClick={()=>refetch()}>Tentar novamente</Button>} <Link to="/catalogo">Voltar ao catálogo</Link></section>;
+    {error.status!==404 && <Button onClick={()=>refetch()}>Tentar novamente</Button>} <Link to="/catalogo">Voltar ao catálogo</Link>
+    {user?.id===id && <SignOutButton />}</section>;
   const {person, favorites, reviews} = data;
   const own = user?.id===person.id;
   return <div className={styles.profile}>
     <header className={styles.identity}>
       <img src={person.avatarUrl || '/default-avatar.png'} referrerPolicy="no-referrer" alt="" width="72" height="72" />
       <div><p>Perfil de cinema</p><h1>{person.name}</h1></div>
-      {own && <Link className={styles.settings} to="/configuracoes">Configurações da conta</Link>}
+      {own && <div className={styles.accountActions}><Link className={styles.settings} to="/configuracoes">Configurações da conta</Link><SignOutButton /></div>}
     </header>
     <section className={styles.section}><h2>Favoritos</h2>
       {!favorites ? <p>{own ? <>Seus favoritos estão privados. Você pode mostrá-los nas <Link to="/configuracoes">configurações</Link>.</> : 'Esta pessoa não compartilha seus favoritos.'}</p> :

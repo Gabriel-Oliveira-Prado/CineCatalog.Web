@@ -1,34 +1,12 @@
 import { Suspense } from 'react';
-import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Spinner } from '../ui';
 import styles from './Layout.module.css';
 
 const Layout = () => {
-  const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, logout } = useAuth();
-
-  const handleLogout = () => {
-    Swal.fire({
-      title: 'Deseja realmente sair?',
-      text: 'Você precisará fazer login novamente para acessar seus favoritos e avaliações.',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: 'var(--primary-color)',
-      cancelButtonColor: 'var(--color-error)',
-      confirmButtonText: 'Sim, sair!',
-      cancelButtonText: 'Cancelar',
-      background: 'var(--surface-color)',
-      color: 'var(--text-main)',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        logout();
-        navigate('/');
-      }
-    });
-  };
+  const { user, isAuthenticated } = useAuth();
 
   const isActive = (path) => location.pathname === path;
   const home = isActive('/');
@@ -41,6 +19,7 @@ const Layout = () => {
   };
 
   return (
+    <>
     <div className={styles.appContainer}>
       <header className={`${styles.header} ${home ? styles.homeHeader : ''}`}>
         <div className={`container ${styles.headerContent}`}>
@@ -75,10 +54,6 @@ const Layout = () => {
 
                   <span>{getFirstName(user?.name) || 'Perfil'}</span>
                 </Link>
-                <button onClick={handleLogout} className={styles.logoutBtn} aria-label="Sair da conta">
-
-                  <span>Sair</span>
-                </button>
               </>
             ) : (
               <Link
@@ -112,6 +87,7 @@ const Layout = () => {
           </Suspense>
         </div>
       </main>
+    </div>
 
       <footer className={styles.footer}>
         <div className={`container ${styles.footerContent}`}>
@@ -128,7 +104,7 @@ const Layout = () => {
           </nav>
         </div>
       </footer>
-    </div>
+    </>
   );
 };
 

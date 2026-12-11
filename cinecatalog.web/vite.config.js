@@ -19,6 +19,7 @@ export default defineConfig({
     plugins: [plugin(), { name: 'deny-private-paths', configureServer: blockPrivatePaths, configurePreviewServer: blockPrivatePaths }],
     server: {
         port: 52011,
+        watch: { ignored: ['**/.vs/**'] },
         fs: {
             strict: true,
             deny: ['.env', '.env.*', '*.{crt,pem,key,pfx}', '**/{.git,.vs,.github,.codex,secrets,Logs}/**'],
