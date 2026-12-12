@@ -7,6 +7,25 @@ import api from '../../services/api';
 
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'ana' } }) }));
 
+it('abre o perfil pelo menu usando a sessão, sem redirecionar para um ID salvo na aba', async () => {
+  const client = new QueryClient();
+  const get = vi.spyOn(api, 'get').mockResolvedValue({
+    data: { person: { id: 'ana', name: 'Ana' }, reviews: { items: [], totalCount: 0 } },
+  });
+  try {
+    render(<MemoryRouter initialEntries={['/perfil']}>
+      <QueryClientProvider client={client}>
+        <Routes><Route path="/perfil" element={<SocialProfile />} /></Routes>
+      </QueryClientProvider>
+    </MemoryRouter>);
+    await screen.findByRole('heading', { name: 'Ana' });
+    expect(get).toHaveBeenCalledWith('/api/profiles/me', expect.any(Object));
+  } finally {
+    get.mockRestore();
+    client.clear();
+  }
+});
+
 it('mantém o filtro ao alternar a fileira e não mostra capa padrão no perfil', async () => {
   const client = new QueryClient();
   const get = vi.spyOn(api, 'get').mockImplementation(async (_, { params }) => {

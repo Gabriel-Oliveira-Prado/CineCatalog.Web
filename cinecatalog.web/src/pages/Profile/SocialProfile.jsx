@@ -41,20 +41,28 @@ function ReviewPoster({review:r}) {
   </>;
 }
 
-function ProfileView({id, user}) {
+function ProfileView({id, user, mine}) {
   const directory=useScreenDirectory();
+  const {refreshProfile} = useAuth();
   const [favoritesPage, setFavoritesPage] = useState(1);
   const [reviewsPage, setReviewsPage] = useState(1);
   const [stars,setStars] = useState('');
   const [grid, setGrid] = useState(false);
   const viewLabel = grid ? 'Ver em fileiras' : 'Ver em grade';
   const drag = useRailDrag();
-  const {data, isLoading, isFetching, error, refetch} = useQuery({queryKey:['social-profile',id,favoritesPage,reviewsPage,stars], placeholderData:keepPreviousData,
+  const {data, isLoading, isFetching, error, refetch} = useQuery({queryKey:['social-profile',id,mine,favoritesPage,reviewsPage,stars], placeholderData:keepPreviousData,
     gcTime:0, refetchOnWindowFocus:true, retry:false,
-    queryFn:async ({signal})=>(await api.get(`/api/profiles/${encodeURIComponent(id)}`,{params:{favoritesPage,reviewsPage,stars:stars||undefined},signal})).data});
+    queryFn:async ({signal})=>{
+      const path = mine ? '/api/profiles/me' : `/api/profiles/${encodeURIComponent(id)}`;
+      const {data} = await api.get(path,{params:{favoritesPage,reviewsPage,stars:stars||undefined},signal});
+      // Outra aba pode ter trocado a sessão desde que o menu foi aberto.
+      if (mine && data.person.id !== id) await refreshProfile();
+      return data;
+    }});
   if (isLoading) return <p role="status">Carregando perfil…</p>;
-  if (error) return <section><h1>{error.status===404?'Perfil não encontrado':'Não foi possível abrir o perfil'}</h1>
-    {error.status!==404 && <Button onClick={()=>refetch()}>Tentar novamente</Button>} <Link to="/catalogo">Voltar ao catálogo</Link>
+  if (error) return <section className={styles.profile}><h1>{!mine && error.status===404?'Perfil não encontrado':'Não foi possível abrir o perfil'}</h1>
+    {(mine || error.status!==404) && <Button onClick={()=>refetch()}>Tentar novamente</Button>}
+    {!mine && user && <Link to="/perfil">Ir ao meu perfil</Link>} <Link to="/catalogo">Voltar ao catálogo</Link>
     </section>;
   const {person, favorites, reviews} = data;
   const own = user?.id===person.id;
@@ -111,7 +119,9 @@ function ProfileView({id, user}) {
 
 export default function SocialProfile() {
   const {id} = useParams();
-  const {user} = useAuth();
-  if (!id) return <Navigate to={`/perfil/${user.id}`} replace />;
-  return <ProfileView key={id} id={id} user={user} />;
+  const {user, loading} = useAuth();
+  if (!id && loading) return <p role="status">Carregando perfil…</p>;
+  if (!id && !user?.id) return <Navigate to="/login" replace />;
+  const profileId = id || user.id;
+  return <ProfileView key={id || 'me:' + profileId} id={profileId} user={user} mine={!id} />;
 }

@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
       });
       setUser(response.data);
     } catch (error) {
-      if (error.status === 401 || error.status === 403) {
+      if ([401, 403, 404].includes(error.status)) {
         handleLogoutLocal();
       } else {
         console.error('Erro ao carregar perfil do usuário:', error);
