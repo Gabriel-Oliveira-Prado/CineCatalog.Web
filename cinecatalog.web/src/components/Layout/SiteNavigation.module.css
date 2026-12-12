@@ -23,6 +23,7 @@ body:has(.drawer[open]) { overflow:hidden; }
 .panel nav a:hover,.panel nav a[aria-current=page] { background:rgb(76 95 213 / 20%); }
 .search:focus-within,.openSearch { background:var(--bg-color); }
 .bottom { margin-top:auto; display:grid; gap:8px; padding-top:24px; }
+.bottom > button { justify-self:start; min-height:44px; padding:6px 14px; margin-inline-start:4px; font-size:.875rem; }
 .bottom a { display:flex; align-items:center; gap:12px; padding:12px; color:var(--text-main); }
 .drawer[open] { animation:enter .22s ease-out; }
 @keyframes enter { from { transform:translateX(-100%); } to { transform:translateX(0); } }

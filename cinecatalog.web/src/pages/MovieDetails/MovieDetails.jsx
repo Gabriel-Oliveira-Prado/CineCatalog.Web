@@ -216,7 +216,7 @@ const MovieDetails = () => {
   if (isLoading) {
     return (
       <div className={`page-fade-in ${styles.container}`}>
-        <div className={styles.backLink} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', marginBottom: '20px' }}>
+        <div className={styles.backLink}>
           <ArrowLeft size={16} />
           <span>Voltar para o Catálogo</span>
         </div>
@@ -242,7 +242,7 @@ const MovieDetails = () => {
           </div>
         </section>
 
-        <div className={styles.bodyGrid} style={{ marginTop: '80px' }}>
+        <div className={styles.bodyGrid}>
           <div className={styles.leftCol}>
             <div>
               <Skeleton variant="title" width="150px" />
@@ -308,15 +308,15 @@ const MovieDetails = () => {
   return (
     <div className={`page-fade-in ${styles.container}`}>
       {/* Botão flutuante para voltar */}
-      <Link to="/catalogo" className={styles.backLink} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', marginBottom: '20px', transition: 'color 0.2s' }}>
+      <Link to="/catalogo" className={styles.backLink}>
         <ArrowLeft size={16} />
         <span>Voltar para o Catálogo</span>
       </Link>
 
       {/* Banner de Cabeçalho decorativo */}
       <section className={styles.banner}>
-        {movie.imageUrl && (
-          <img src={movie.imageUrl} alt="" className={styles.bannerBg} />
+        {movie.backdropUrl && (
+          <img src={movie.backdropUrl} alt="" className={styles.bannerBg} onError={e=>{e.currentTarget.hidden=true;}} key={movie.backdropUrl}/>
         )}
         <div className={styles.bannerOverlay}></div>
         

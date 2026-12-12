@@ -34,7 +34,7 @@ const Layout = () => {
       </div>}
 
       <main className={home ? styles.homeMain : authPage ? styles.authMain : styles.main}>
-        <div className={isActive('/catalogo') ? styles.wide : home || authPage ? undefined : 'container'}>
+        <div className={isActive('/catalogo') ? styles.wide : home || authPage || location.pathname.startsWith('/filme/') ? undefined : 'container'}>
           <Suspense fallback={
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
               <Spinner size="lg" color="primary" />

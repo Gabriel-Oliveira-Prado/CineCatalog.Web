@@ -1,5 +1,5 @@
 .container {
-  padding: 20px 0 60px;
+  width:100%; max-width:59rem; margin-inline:auto; padding:8px 0 60px;
 }
 
 .headerSection {
@@ -22,8 +22,8 @@
 
 .profileGrid {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 32px;
+  grid-template-columns: minmax(205px,.8fr) minmax(0,2fr);
+  gap: clamp(16px,2vw,24px);
   align-items: start;
 }
 
@@ -32,58 +32,12 @@
   background-color: var(--surface-color);
   border: 1px solid rgba(255, 255, 255, 0.03);
   border-radius: var(--border-radius-lg);
-  padding: 32px 24px;
+  padding:24px 18px;
   text-align: center;
   box-shadow: var(--shadow-sm);
 }
 
-.avatarContainer {
-  margin: 0 auto 20px;
-  width: 90px;
-  height: 90px;
-  cursor: pointer;
-  position: relative;
-}
-
-.avatar {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background-color: var(--primary-color);
-  color: var(--text-main);
-  font-size: 2.2rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(76, 95, 213, 0.3);
-  overflow: hidden;
-  position: relative;
-}
-
-.avatarOverlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(10, 13, 20, 0.75);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: var(--text-main);
-  opacity: 0;
-  transition: opacity var(--transition-normal);
-  border-radius: 50%;
-}
-
-.avatarContainer:hover .avatarOverlay {
-  opacity: 1;
-}
-
+.avatar { width:88px; height:88px; margin:0 auto 14px; overflow:hidden; border-radius:50%; background:var(--bg-color); }
 .avatarImg {
   width: 100%;
   height: 100%;
@@ -135,13 +89,12 @@
   background-color: var(--surface-color);
   border: 1px solid rgba(255, 255, 255, 0.03);
   border-radius: var(--border-radius-lg);
-  padding: 40px;
+  padding:clamp(18px,3vw,30px);
   box-shadow: var(--shadow-md);
 }
 
 .formTitle {
-  font-size: 1.3rem;
-  font-weight: 700;
+  font:700 1.25rem/1.25 var(--font-body);
   color: var(--text-main);
   margin-bottom: 24px;
 }
@@ -162,9 +115,9 @@
   background-color: var(--surface-color);
   border: 1px solid rgba(255, 255, 255, 0.03);
   border-radius: var(--border-radius-lg);
-  padding: 40px;
+  padding:clamp(18px,3vw,30px);
   box-shadow: var(--shadow-md);
-  margin-top: 32px;
+  margin-top: 20px;
 }
 
 .passwordHint {
@@ -195,9 +148,9 @@
   background-color: var(--surface-color);
   border: 1px solid rgba(229, 72, 77, 0.15);
   border-radius: var(--border-radius-lg);
-  padding: 40px;
+  padding:clamp(18px,3vw,30px);
   box-shadow: var(--shadow-md);
-  margin-top: 32px;
+  margin-top: 20px;
 }
 
 .dangerTitle {
@@ -222,3 +175,23 @@
   color: var(--text-muted);
   margin-bottom: 24px;
 }
+.personalize { display:inline-flex; align-items:center; min-height:36px; font-size:.9rem; text-decoration:underline; text-underline-offset:3px; }
+.userEmail {margin:0; overflow-wrap:anywhere; word-break:normal;}
+.sidebarCard,.formCard,.passwordCard,.deleteCard {box-shadow:none;min-width:0;}
+.activitySummary { margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; padding:clamp(20px,3vw,30px); background:var(--surface-color); border:1px solid var(--surface-hover); }
+.activitySummary h2 {font:700 clamp(1.25rem,2vw,1.55rem)/1.2 var(--font-body); margin-bottom:6px;}
+.activitySummary p {color:var(--text-muted); max-width:52ch;}
+.activityPage { max-width:64rem; }
+.activityToolbar {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:16px 0; border-block:1px solid var(--surface-hover);}
+.activityToolbar strong {font:700 1.2rem var(--font-body);}
+.activityToolbar label {display:flex; gap:8px; align-items:center; font-size:.9rem;}
+.activityToolbar select {min-height:42px; background:var(--surface-color); color:var(--text-main); border:1px solid var(--surface-hover); padding:6px 10px; max-width:100%;}
+.activityFeed {padding-block:16px;}
+.activityList {margin:0; padding:0;}
+.activityList li {display:grid;grid-template-columns:42px minmax(0,1fr); align-items:start;gap:14px; padding:18px 8px;border-top:0;border-bottom:1px solid var(--surface-hover);}
+.activityIcon {display:grid;place-items:center; height:42px; background:var(--surface-color);color:var(--text-muted);}
+.activityList a {font-size:1.1rem;text-decoration:none;}
+.activityList a:hover {text-decoration:underline;}
+.activityList small {font-size:.9rem;}
+.activityNav {margin-top:16px;}
+@media(max-width:600px){.sidebarCard {display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;text-align:left;align-items:center;} .sidebarCard .avatar {grid-column:1;grid-row:1/4;width:64px;height:64px;margin:0;} .sidebarCard .userName,.sidebarCard .userEmail,.personalize {grid-column:2; margin:0;} .sidebarCard .divider {grid-column:1/-1;margin:10px 0;} .metaItem {grid-column:1/-1;flex-direction:row;gap:8px; flex-wrap:wrap;} .metaLabel {font-size:.7rem;} .metaValue {font-size:.9rem;} .activityToolbar label {flex-wrap:wrap;} }

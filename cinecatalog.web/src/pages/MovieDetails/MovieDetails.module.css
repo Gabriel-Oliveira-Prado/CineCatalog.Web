@@ -1,14 +1,15 @@
 .container {
-  max-width:72rem;
-  margin-inline:auto;
+  --gutter:clamp(16px, 3vw, 32px);
+  width:100%;
   padding: 0 0 60px;
 }
 
-/* Banner de Fundo Decorativo */
+.backLink { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); margin:0 0 18px max(var(--gutter),calc((100% - 72rem) / 2)); }
+/* A arte panorâmica ocupa a largura disponível; a ficha continua alinhada à sinopse. */
 .banner {
   position: relative;
   width: 100%;
-  height: 380px;
+  min-height: clamp(340px, 30vw, 480px);
   background-color: #05070a;
   overflow: hidden;
   display: flex;
@@ -22,8 +23,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.15;
-  filter: blur(20px) scale(1.1);
+  object-position: center 28%;
   pointer-events: none;
 }
 
@@ -33,16 +33,16 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(to bottom, transparent 30%, var(--bg-color) 100%);
+  background: linear-gradient(to top, var(--bg-color), rgba(10,13,20,.68) 42%, rgba(10,13,20,.16));
   pointer-events: none;
 }
 
 .headerContent {
   position: relative;
   width: 100%;
-  max-width: 1200px;
+  max-width: calc(72rem + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 0 24px 20px;
+  padding: 28px var(--gutter);
   display: flex;
   gap: 32px;
   align-items: flex-end;
@@ -57,14 +57,14 @@
   box-shadow: var(--shadow-lg);
   border: 1px solid rgba(255, 255, 255, 0.05);
   background-color: var(--surface-color);
-  margin-bottom: -60px;
-  /* Sobrepõe o banner */
+  aspect-ratio:2/3;
 }
 
 .poster {
   width: 100%;
-  height: 345px;
-  object-fit: cover;
+  height: 100%;
+  display:block;
+  object-fit:contain;
 }
 
 .posterPlaceholder {
@@ -152,7 +152,8 @@
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 48px;
-  margin-top: 80px;
+  width:min(calc(100% - 2 * var(--gutter)),72rem);
+  margin:clamp(24px,4vw,48px) auto 0;
 }
 
 .leftCol {
@@ -416,9 +417,10 @@
 }
 
 @media (max-width: 768px) {
-  .banner {
-    height: auto;
-  }
+  .banner { min-height:0; }
+  /* Em retrato, a arte conserva seu enquadramento horizontal atrás do cartaz. */
+  .bannerBg { height:auto; aspect-ratio:16/9; object-fit:cover; }
+  .bannerOverlay { background:linear-gradient(to bottom,rgba(10,13,20,.2),var(--bg-color) min(56.25vw,100%)); }
 
   .headerContent {
     flex-direction: column;
@@ -453,7 +455,7 @@
   }
 
   .bodyGrid {
-    margin-top: 40px;
+    margin-top: 24px;
   }
 }
 

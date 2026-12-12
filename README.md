@@ -30,4 +30,4 @@ Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, 
 
 Em [Preferências de cookies](http://localhost:52011/cookies), a pessoa pode autorizar ou bloquear os players externos. O padrão é bloqueado; a escolha é guardada em um cookie de preferência por até 180 dias. Os cookies HTTP-only de autenticação são independentes. Antes de publicar, configure um contato real em `VITE_PRIVACY_EMAIL` durante o build e revise as políticas para o ambiente de hospedagem.
 
-No seu perfil, use o lápis **Editar perfil** para escrever uma bio pública de até 160 caracteres e trocar ou remover a foto. Nos filmes avaliados, a estrela no cartaz mostra a nota dada por aquele perfil; nos favoritos, mostra a média do filme.
+No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou use o lápis **Editar perfil** para editar as duas juntas. Nos filmes avaliados, a estrela no cartaz mostra a nota dada por aquele perfil; nos favoritos, mostra a média do filme.

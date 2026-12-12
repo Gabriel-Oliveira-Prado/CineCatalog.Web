@@ -54,10 +54,11 @@ function ProfileView({id, user}) {
   const own = user?.id===person.id;
   return <div className={styles.profile}>
     <header className={styles.identity}>
+      {own && (!directory || directory.find('/perfil')?.allowed) ? <ProfileEditor person={person}/> : <>
       <img src={avatarSource(person.avatarUrl)} referrerPolicy="no-referrer" alt="" width="72" height="72" />
       <div className={styles.identityText}><h1>{person.name}</h1><p>{own?'Meu perfil':'Perfil público'}</p>
         {person.bio && <p className={styles.bio}>{person.bio}</p>}</div>
-      {own && (!directory || directory.find('/perfil')?.allowed) && <ProfileEditor person={person}/>}
+      </>}
     </header>
     <section className={styles.section} aria-labelledby="rated-heading">
       <div className={styles.sectionHead}><div><h2 id="rated-heading">Filmes avaliados</h2><p>Mais recentes primeiro. Selecione um cartaz para ler a avaliação.</p></div>

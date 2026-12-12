@@ -44,3 +44,14 @@ it.each([
     client.clear();
   }
 });
+
+it('usa a arte panorâmica no fundo e preserva o cartaz vertical na ficha',()=>{
+  const client=new QueryClient({defaultOptions:{queries:{retry:false,staleTime:Infinity}}});
+  client.setQueryData(['movie','filme-1'],{id:'filme-1',title:'Horizonte',backdropUrl:'/panorama.jpg',imageUrl:'/cartaz.jpg',reviews:[],reviewsCount:0});
+  try {
+    const {container}=render(<MemoryRouter initialEntries={['/filme/filme-1']}><QueryClientProvider client={client}>
+      <Routes><Route path="/filme/:id" element={<MovieDetails/>}/></Routes></QueryClientProvider></MemoryRouter>);
+    expect(container.querySelector('img[src="/panorama.jpg"]')).toHaveAttribute('alt','');
+    expect(screen.getByRole('img',{name:'Horizonte'})).toHaveAttribute('src','/cartaz.jpg');
+  } finally {client.clear();}
+});

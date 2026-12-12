@@ -1,7 +1,7 @@
 /** Apresenta o histórico privado por página, com filtro de avaliações. */
 import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye, Heart, Bookmark, Star, Film } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
@@ -11,6 +11,9 @@ import { Button } from '../../components/ui';
 import styles from './Profile.module.css';
 
 const action = {opened:'Abriu o filme',favorited:'Marcou como favorito',unfavorited:'Removeu dos favoritos',saved:'Salvou em Quero assistir',unsaved:'Removeu de Quero assistir',reviewed:'Avaliou o filme',reviewEdited:'Editou a avaliação',reviewRemoved:'Removeu a avaliação'};
+
+const icons={opened:Eye,favorited:Heart,unfavorited:Heart,saved:Bookmark,unsaved:Bookmark,reviewed:Star,reviewEdited:Star,reviewRemoved:Star};
+function EventIcon({kind}) {const Icon=icons[kind]??Film;return <span className={styles.activityIcon} aria-hidden="true"><Icon size={20}/></span>;}
 
 export default function ReviewActivity() {
   const directory=useScreenDirectory();
@@ -22,23 +25,23 @@ export default function ReviewActivity() {
     queryFn: async ({ signal }) => (await api.get(reviewsOnly ? '/api/Movies/me/reviews' : '/api/me/activity', { params: { page }, signal })).data,
   });
 
-  return <section className={styles.container} aria-labelledby="activity-title">
+  return <section className={`${styles.container} ${styles.activityPage}`} aria-labelledby="activity-title">
     {(!directory || directory.visible('/perfil')) && <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao perfil</Link>}
     <header className={styles.headerSection}>
       <h1 id="activity-title" className={styles.title}>Minha atividade</h1>
       <p className={styles.subtitle}>Só você vê este histórico de visitas, listas e avaliações. As ações mais recentes aparecem primeiro.</p>
     </header>
-    <label>Mostrar <select value={reviewsOnly?'reviews':'all'} onChange={e=>{setReviewsOnly(e.target.value==='reviews');setPage(1);}}>
+    <div className={styles.activityToolbar}><strong>Histórico pessoal</strong><label>Mostrar <select value={reviewsOnly?'reviews':'all'} onChange={e=>{setReviewsOnly(e.target.value==='reviews');setPage(1);}}>
       <option value="all">Toda a atividade</option><option value="reviews">Notas e comentários atuais</option>
-    </select></label>
-    <div>
+    </select></label></div>
+    <div className={styles.activityFeed}>
       {isLoading ? <p role="status">Carregando atividade…</p> : isError ?
         <p role="alert">Não foi possível carregar sua atividade. <button type="button" onClick={() => refetch()}>Tentar novamente</button></p>
         : data?.items.length ? <ul className={styles.activityList}>{data.items.map(item =>
           <li key={item.id ?? item.movieId}>
-            <Link to={`/filme/${item.movieId}/${slugify(item.movieTitle)}`}>{item.movieTitle}</Link>
+            <EventIcon kind={reviewsOnly?'reviewed':item.kind}/><div><Link to={`/filme/${item.movieId}/${slugify(item.movieTitle)}`}>{item.movieTitle}</Link>
             <small>{reviewsOnly ? `Nota ${item.rating}/5` : action[item.kind]} · {new Date(item.activityAt).toLocaleString('pt-BR')}</small>
-            {reviewsOnly && item.comment && <p>{item.comment}</p>}
+            {reviewsOnly && item.comment && <p>{item.comment}</p>}</div>
           </li>)}</ul> : <p>{page === 1 ? 'Nenhuma atividade registrada ainda.' : 'Não há mais atividades nesta página.'}</p>}
       {(page > 1 || data?.hasNextPage) && <nav className={styles.activityNav} aria-label="Páginas de atividade">
         <Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Anterior</Button>

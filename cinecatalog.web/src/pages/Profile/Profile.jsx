@@ -238,7 +238,8 @@ const Profile = () => {
             </div>
             <Skeleton variant="text" width="60%" style={{ margin: '0 auto 8px', display: 'block' }} />
             <Skeleton variant="text" width="80%" style={{ margin: '0 auto 20px', display: 'block' }} />
-            <div className={styles.divider}></div>
+            {(!directory || directory.visible('/perfil')) && <Link className={styles.personalize} to="/perfil">Personalizar no perfil</Link>}
+          <div className={styles.divider}></div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <Skeleton variant="text" width="40%" style={{ marginBottom: '8px' }} />
               <Skeleton variant="text" width="60%" />
@@ -277,7 +278,6 @@ const Profile = () => {
         <div className={styles.sidebarCard}>
           <div className={styles.avatar}><img className={styles.avatarImg} src={avatarSource(avatarImgError?null:user?.avatarUrl)}
             alt="Foto de perfil" onError={()=>setAvatarImgError(true)}/></div>
-          {(!directory || directory.visible('/perfil')) && <Link className={styles.backLink} to="/perfil">Personalizar no perfil</Link>}
           <h3 className={styles.userName}>{user?.name || 'Carregando...'}</h3>
           <p className={styles.userEmail}>{user?.email || ''}</p>
 
@@ -349,11 +349,11 @@ const Profile = () => {
       </div>
 
       {/* Card de Alteração de Senha */}
-      <section className={styles.passwordCard} aria-labelledby="activity-title">
-        <h2 id="activity-title" className={styles.formTitle}>Minha atividade</h2>
-        <p className={styles.passwordHint}>Consulte seu histórico privado de visitas, favoritos, lista para assistir e avaliações.</p>
-        {(!directory || directory.visible('/perfil/atividade')) && <Link to="/perfil/atividade" className={styles.activityLink}>Ver atividade</Link>}
-      </section>
+      {(!directory || directory.visible('/perfil/atividade')) && <section className={styles.activitySummary} aria-labelledby="activity-title">
+        <div><h2 id="activity-title">Minha atividade</h2>
+        <p>Relembre os filmes que abriu, salvou e avaliou.</p></div>
+        <Link to="/perfil/atividade" className={styles.activityLink}>Ver atividade</Link>
+      </section>}
       <div className={styles.passwordCard}>
         <h3 className={styles.formTitle}>Alterar Senha</h3>
         <p className={styles.passwordHint}>
@@ -374,7 +374,7 @@ const Profile = () => {
             <Input
               label="Nova senha"
               type="password"
-              placeholder="Mínimo de 6 caracteres"
+              placeholder="Mínimo de 8 caracteres"
               leftIcon={<KeyRound size={18} />}
               error={passwordErrors.newPassword?.message}
               {...registerPassword('newPassword')}
