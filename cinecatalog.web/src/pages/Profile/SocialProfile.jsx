@@ -1,6 +1,7 @@
 import { useState, useRef, useId } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Settings } from 'lucide-react';
+import { GalleryHorizontalEnd, Grid2X2, Settings } from 'lucide-react';
+import { useRailDrag } from '../../hooks/useRailDrag';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
@@ -30,7 +31,7 @@ function ReviewPoster({review:r}) {
   return <>
     <button className={styles.posterButton} aria-label={'Ler avaliação: '+r.movieTitle} aria-haspopup="dialog" aria-describedby={ratingId} onClick={()=>dialog.current.showModal()}>
       <RatingBadge value={r.rating} personal id={ratingId}/>
-      {r.imageUrl?<img src={r.imageUrl} alt="" loading="lazy"/>:r.movieTitle}
+      {r.imageUrl?<img src={r.imageUrl} alt="" loading="lazy" draggable={false}/>:r.movieTitle}
     </button>
     <dialog ref={dialog} className={styles.reviewDialog} aria-label={'Avaliação de '+r.movieTitle}>
       <p className={styles.score}>{r.rating} de 5 estrelas · {new Date(r.activityAt).toLocaleDateString('pt-BR')}</p>
@@ -45,6 +46,9 @@ function ProfileView({id, user}) {
   const [favoritesPage, setFavoritesPage] = useState(1);
   const [reviewsPage, setReviewsPage] = useState(1);
   const [stars,setStars] = useState('');
+  const [grid, setGrid] = useState(false);
+  const viewLabel = grid ? 'Ver em fileiras' : 'Ver em grade';
+  const drag = useRailDrag();
   const {data, isLoading, isFetching, error, refetch} = useQuery({queryKey:['social-profile',id,favoritesPage,reviewsPage,stars], placeholderData:keepPreviousData,
     gcTime:0, refetchOnWindowFocus:true, retry:false,
     queryFn:async ({signal})=>(await api.get(`/api/profiles/${encodeURIComponent(id)}`,{params:{favoritesPage,reviewsPage,stars:stars||undefined},signal})).data});
@@ -73,15 +77,25 @@ function ProfileView({id, user}) {
     <section className={styles.section} aria-labelledby="rated-heading">
       <div className={styles.sectionHead}>
         <h2 id="rated-heading">Filmes avaliados <span>{reviews.totalCount}</span></h2>
-        <label className={styles.filter}>Filtrar por nota
-          <select value={stars} onChange={e=>{setStars(e.target.value);setReviewsPage(1);}}>
-            <option value="">Todas as notas</option>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} {n===1?'estrela':'estrelas'}</option>)}
-          </select>
-        </label>
+        <div className={styles.reviewTools}>
+          <label className={styles.filter}>Filtrar por nota
+            <select value={stars} onChange={e=>{setStars(e.target.value);setReviewsPage(1);}}>
+              <option value="">Todas as notas</option>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} {n===1?'estrela':'estrelas'}</option>)}
+            </select>
+          </label>
+          <button className={styles.viewToggle} type="button" aria-pressed={grid}
+            aria-controls="rated-posters" aria-label={viewLabel} title={viewLabel}
+            onClick={() => setGrid(value => !value)}>
+            {grid ? <GalleryHorizontalEnd size={20} aria-hidden="true"/> : <Grid2X2 size={20} aria-hidden="true"/>}
+          </button>
+        </div>
       </div>
       <div aria-busy={isFetching}>
       {!reviews.items.length && <p>{stars?'Nenhum filme avaliado com essa nota.':'Ainda não há filmes avaliados.'}</p>}
-      <ul className={styles.reviewGrid}>{reviews.items.map(r=><li key={r.movieId}><ReviewPoster review={r}/></li>)}</ul></div>
+      <ul id="rated-posters" aria-labelledby="rated-heading" key={stars + ':' + reviewsPage}
+        className={grid ? styles.reviewGrid : styles.reviewRail} {...(grid ? {} : drag)}>
+        {reviews.items.map(r => <li key={r.movieId}><ReviewPoster review={r}/></li>)}
+      </ul></div>
       <Pages result={reviews} page={reviewsPage} setPage={setReviewsPage} label="Páginas de avaliações" />
     </section>
     <section className={styles.section}><h2>Favoritos {favorites && <span>{favorites.totalCount}</span>}</h2>

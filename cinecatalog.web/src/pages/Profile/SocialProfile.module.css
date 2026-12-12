@@ -16,27 +16,13 @@
   object-fit: cover;
   object-position: center 44%;
 }
-.cinema {
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--surface-color);
-}
-.cinema::before {
-  content: '';
-  position: absolute;
-  inset: -60px;
-  z-index: -1;
-  background: url('/images/auth/cinema-cc.webp') center / cover;
-  filter: blur(54px);
-  opacity: .22;
-}
-.cinema > img {
-  object-fit: contain;
-  width: auto;
-  max-width: 100%;
-  margin: auto;
-  mask-image: linear-gradient(to right, transparent, black 17% 83%, transparent);
-}
+.masthead:not(:has(.cover)) { --top: clamp(24px, 3vw, 48px); padding-top: var(--top); }
+.masthead:not(:has(.cover)) .identity { margin-top: 0; }
+.addCover { position: absolute; right: var(--gutter); top: var(--top); bottom: 0; display: flex; align-items: center; }
+.addCover > button { position: relative; right: 0; top: 0; }
+.masthead:has(.addCover) .identity { padding-right: 178px; }
+.masthead:has(.addCover) .settings { position: absolute; right: 0; top: 50%; margin-top: -22px; }
+.masthead:has(.settings) .addCover { margin-right: 48px; }
 .cover::after {
   content: '';
   position: absolute;
@@ -44,10 +30,8 @@
   pointer-events: none;
   background: linear-gradient(to bottom, transparent 28%, rgb(10 13 20 / 30%) 54%, rgb(10 13 20 / 88%) 82%, var(--bg-color));
 }
-.cover > button {
-  position: absolute;
-  top: 20px;
-  right: var(--gutter);
+.cover > button { position: absolute; top: 20px; right: var(--gutter); }
+.cover > button, .addCover > button {
   z-index: 1;
   display: inline-flex;
   align-items: center;
@@ -125,12 +109,39 @@
   color: var(--text-main);
   font: inherit;
 }
-.reviewGrid, .posters {
+.reviewTools { display: flex; align-items: center; gap: 12px; }
+.viewToggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--text-muted);
+  background: var(--surface-color);
+  color: var(--text-main);
+  cursor: pointer;
+}
+.viewToggle[aria-pressed=true] { background: var(--primary-color); border-color: var(--primary-color); }
+.reviewGrid, .posters, .reviewRail {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(clamp(185px, 14vw, 240px), 45%), 1fr));
   gap: clamp(12px, 1.3vw, 20px);
 }
+.reviewGrid, .posters { grid-template-columns: repeat(auto-fill, minmax(min(clamp(185px, 14vw, 240px), 45%), 1fr)); }
+.reviewRail {
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(142px, 44vw, clamp(190px, 15vw, 278px));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 5px 5px 10px;
+  margin: -5px -5px 0;
+  scroll-padding-inline: 5px;
+}
+.reviewRail > li { scroll-snap-align: start; min-width: 0; }
+.reviewRail .posterButton { user-select: none; }
+.reviewRail[data-dragging] { scroll-snap-type: none; }
+.reviewRail[data-dragging], .reviewRail[data-dragging] .posterButton { cursor: grabbing; }
 .posterButton, .favoriteArt {
   position: relative;
   display: grid;
@@ -186,14 +197,23 @@
 @media(max-width:650px) {
   .profile { --avatar: 88px; }
   .cover { height: clamp(164px, 43vw, 215px); }
-  .cover > button { top: 12px; padding-inline: 11px; }
-  .cover > button span { display: none; }
+  .cover > button, .addCover > button { padding-inline: 11px; }
+  .cover > button { top: 12px; }
+  .cover > button span, .addCover > button span { display: none; }
+  .masthead:has(.addCover) .identity { padding-right: 0; }
+  .masthead:has(.addCover) .settings { position: static; margin-top: 0; align-self: center; }
+  .addCover { bottom: auto; height: var(--avatar); }
   .identity { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
   .identityText { grid-column: 1/-1; padding-top: 0; }
   .settings { grid-column: 2; grid-row: 1; align-self: end; margin: 0 -8px 0 0; }
   .section { margin-top: 16px; padding-top: 18px; }
   .sectionHead { gap: 8px; }
-  .filter { width: 100%; justify-content: space-between; }
+  .reviewTools { width: 100%; gap: 8px; }
+  .filter { flex: 1; justify-content: space-between; gap: 4px; }
   .filter select { min-height: 44px; }
   .dialogActions > button { padding: 12px 10px; font-size: .875rem; }
+}
+@media (max-width: 360px) {
+  .filter { font-size: .825rem; }
+  .filter select { padding-inline: 6px; }
 }

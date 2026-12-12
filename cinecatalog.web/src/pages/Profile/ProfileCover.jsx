@@ -29,8 +29,9 @@ export default function ProfileCover({person,editable}) {
       toast.success(pixels ? 'Capa atualizada.' : 'Capa removida.');
     } catch(err){setError(err.message||'Não foi possível salvar a capa.');}finally{setBusy(false);}
   }
-  return <div className={src ? styles.cover : styles.cover + ' ' + styles.cinema}>
-    <img src={src || '/images/auth/cinema-cc.webp'} alt={src ? 'Capa do perfil' : ''}/>
+  if (!src && !editable) return null;
+  return <div className={src ? styles.cover : styles.addCover}>
+    {src && <img src={src} alt="Capa do perfil"/>}
     {editable && <><button aria-label={src?'Alterar capa':'Adicionar capa'} onClick={()=>{setDraft(null);setError('');setReading(false);dialog.current.showModal();}}>
       <Camera size={17} aria-hidden="true"/> <span>{src?'Alterar capa':'Adicionar capa'}</span>
     </button>

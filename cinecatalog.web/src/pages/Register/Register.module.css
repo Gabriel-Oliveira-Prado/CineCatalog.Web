@@ -8,7 +8,7 @@
 }
 
 @media (orientation:portrait) {
-  .container { padding-block:clamp(64px, 11svh, 104px); }
+  .container { padding-block:calc(36vw + 12px) 48px; }
 }
 
 .registerCard {
@@ -19,6 +19,12 @@
   border-radius: var(--border-radius-lg);
   padding: 24px 30px;
   border-top: 3px solid var(--primary-color);
+}
+
+@media (max-width: 500px) {
+  .registerCard { padding: 20px; }
+  .registerCard .form { gap: 10px; }
+  .registerCard .footer { margin-top: 16px; }
 }
 
 .title {

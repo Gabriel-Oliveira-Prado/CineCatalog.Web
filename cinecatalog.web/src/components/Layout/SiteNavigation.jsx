@@ -11,7 +11,7 @@ import { useScreenDirectory } from '../../context/ScreenDirectory';
 // Navegação comum às telas: pesquisa, atalhos autorizados e gaveta lateral.
 const links = [['/', 'Início', Home], ['/catalogo','Catálogo', Film]];
 const account = [['/perfil','Meu perfil',User],['/favoritos','Favoritos',Heart],['/quero-assistir','Quero assistir',Bookmark],
-  ['/perfil/atividade','Minha atividade',History]];
+  ['/perfil/atividade','Minha atividade',History],['/configuracoes','Configurações',Settings]];
 export default function SiteNavigation() {
   const {isAuthenticated,user} = useAuth();
   const directory=useScreenDirectory();
@@ -69,9 +69,9 @@ export default function SiteNavigation() {
             <img src={avatarSource(user?.avatarUrl)} alt="" width="44" height="44" />
             <div>
               <strong>{user?.name}</strong>
-              {visible('/configuracoes') &&
-                <NavLink to="/configuracoes" onClick={() => drawer.current.close()}>
-                  Configurações da conta <Settings size={19} aria-hidden="true" />
+              {visible('/perfil') &&
+                <NavLink to="/perfil" onClick={() => drawer.current.close()}>
+                  Ver meu perfil <User size={19} aria-hidden="true" />
                 </NavLink>}
             </div>
           </div>

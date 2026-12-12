@@ -30,7 +30,7 @@ const Layout = () => {
       </header>
     <div className={`${styles.appContainer} ${home ? styles.edge : ''}`}>
 
-      {!home && !fullProfile && <div className="sprocket-divider" aria-hidden="true">
+      {!home && !fullProfile && !authPage && <div className="sprocket-divider" aria-hidden="true">
         <div className="sprocket-holes">
           {[...Array(12)].map((_, i) => (
             <div key={i} className="sprocket-hole"></div>

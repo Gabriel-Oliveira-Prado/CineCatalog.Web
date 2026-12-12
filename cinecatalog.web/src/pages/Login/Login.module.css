@@ -8,7 +8,7 @@
 }
 
 @media (orientation:portrait) {
-  .container { padding-block:clamp(64px, 11svh, 104px); }
+  .container { padding-block:calc(36vw + 12px) 48px; }
 }
 
 .loginCard {
