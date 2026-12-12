@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import plugin from '@vitejs/plugin-react';
 
-// https://vitejs.dev/config/
+// Bloqueia caminhos privados tanto no servidor de desenvolvimento quanto na prévia do build.
 function blockPrivatePaths(server) {
     server.middlewares.use((req, res, next) => {
         let path;
@@ -17,6 +17,15 @@ function blockPrivatePaths(server) {
 
 export default defineConfig({
     plugins: [plugin(), { name: 'deny-private-paths', configureServer: blockPrivatePaths, configurePreviewServer: blockPrivatePaths }],
+    // A raiz continua contendo o index.html; arquivos compilados ficam agrupados por finalidade.
+    build: { rolldownOptions: { output: {
+        entryFileNames: 'assets/js/[name]-[hash].js', chunkFileNames: 'assets/js/[name]-[hash].js',
+        assetFileNames: ({names}) => {
+            const ext = (names?.[0] || '').split('.').pop().toLowerCase();
+            const group = ext === 'css' ? 'css' : /^(woff2?|ttf|otf)$/.test(ext) ? 'fonts' : /^(svg|png|jpe?g|webp|avif|gif)$/.test(ext) ? 'images' : 'other';
+            return 'assets/' + group + '/[name]-[hash][extname]';
+        },
+    } } },
     server: {
         port: 52011,
         watch: { ignored: ['**/.vs/**'] },

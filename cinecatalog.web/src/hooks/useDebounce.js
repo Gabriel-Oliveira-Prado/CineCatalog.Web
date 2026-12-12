@@ -1,3 +1,4 @@
+/** Espera a digitação parar antes de propagar o valor para a pesquisa. */
 import { useState, useEffect } from 'react';
 
 export function useDebounce(value, delay) {

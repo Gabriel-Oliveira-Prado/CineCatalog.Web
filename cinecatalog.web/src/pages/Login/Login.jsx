@@ -1,3 +1,4 @@
+/** Valida o formulário de entrada e retoma a navegação após autenticar. */
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';

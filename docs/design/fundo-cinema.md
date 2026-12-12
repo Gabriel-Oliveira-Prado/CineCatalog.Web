@@ -1,6 +1,6 @@
 # O cinema do CineCatalog
 
-A imagem decorativa é local. O navegador carrega o [enquadramento horizontal](../cinecatalog.web/public/cinema-cc.webp) ou o [vertical](../cinecatalog.web/public/cinema-cc-portrait.webp), conforme a orientação da tela. O formulário é HTML, independente da imagem.
+A imagem decorativa é local. O navegador carrega o [enquadramento horizontal](../../cinecatalog.web/public/images/auth/cinema-cc.webp) ou o [vertical](../../cinecatalog.web/public/images/auth/cinema-cc-portrait.webp), conforme a orientação da tela. O formulário é HTML, independente da imagem.
 
 As duas imagens foram geradas com a ferramenta integrada de geração de imagens e exportadas em WebP. Prompts utilizados:
 

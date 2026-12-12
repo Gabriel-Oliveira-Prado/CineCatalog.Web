@@ -1,0 +1,12 @@
+.legal { max-width:66ch; margin:clamp(12px,3vw,40px) auto; line-height:1.7; }
+.legal header { padding-block:1rem; border-bottom:1px solid var(--surface-hover); }
+.legal header p { color:var(--text-muted); }
+.legal h1 { line-height:1.12; margin-top:.5rem; }
+.legal h2 { font-size:1.35rem; margin-bottom:.35rem; }
+.legal section,.legal nav { margin-block:1.75rem; scroll-margin-top:6rem; }
+.legal nav ol { padding-left:1.5rem; }
+.legal a { text-decoration:underline; text-underline-offset:3px; }
+.legal aside,.legal fieldset { display:flex; flex-wrap:wrap; gap:1rem; }
+.legal fieldset { margin-block:1rem; border:1px solid var(--surface-hover); padding:1rem; }
+.legal input { accent-color:var(--primary-color); }
+.legal aside { padding-top:1rem; border-top:1px solid var(--surface-hover); }

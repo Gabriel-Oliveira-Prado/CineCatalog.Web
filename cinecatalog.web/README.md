@@ -1,6 +1,6 @@
 <div align="center">
 
-![Catálogo em tela larga com informações de um filme abertas](../docs/catalogo.png)
+![Catálogo em tela larga com informações de um filme abertas](../docs/screenshots/catalogo.png)
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -41,7 +41,7 @@ O **CineCatalog.Web** é a SPA em React que consome a [CineCatalog API](https://
 
 Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link direto. No celular, um toque revela a ficha com o link **Ver filme**. Na home, **Ver em grade** alterna as duas seções entre rolagem horizontal e vertical.
 
-<img src="../docs/catalogo-mobile.png" width="225" alt="Ficha de um filme aberta por toque no celular" /> <img src="../docs/login.png" width="580" alt="Login com o fundo escuro do site" />
+<img src="../docs/screenshots/catalogo-mobile.png" width="225" alt="Ficha de um filme aberta por toque no celular" /> <img src="../docs/screenshots/login.png" width="580" alt="Login com o fundo escuro do site" />
 
 ## Funcionalidades
 
@@ -50,7 +50,7 @@ Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link dir
 - **Página de detalhes** com sinopse, elenco, trailer, avaliações da comunidade e "onde assistir" — carregado sob demanda apenas quando o modal é aberto, sem atrasar o carregamento inicial do filme.
 - **Avaliações**: o usuário autenticado escreve, edita e remove sua própria crítica; o card do filme exibe um badge **Avaliado** quando aplicável.
 - **Listas**: favoritos podem ser compartilhados por opção; Quero assistir é sempre particular.
-- **Perfil**: edição de nome, e-mail, avatar e troca de senha, com as mesmas regras de validação usadas no backend.
+- **Perfil**: cartazes avaliados em ordem recente, filtro de estrelas e leitura de comentários ao abrir o cartaz. Configurações pessoais e saída ficam no menu lateral.
 - **Cards com dimensões reservadas** antes das imagens carregarem (evita *layout shift* enquanto os pôsteres carregam).
 - **Renovação automática de sessão**: um interceptor do Axios troca o `accessToken` expirado pelo `refreshToken` de forma transparente, sem deslogar o usuário no meio do uso.
 - **Rotas com carregamento sob demanda** (`React.lazy`), reduzindo o tamanho do bundle inicial.
@@ -71,6 +71,10 @@ Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link dir
 | `/perfil` | `SocialProfile` | **Privada** | Abre o próprio perfil |
 | `/perfil/:id` | `SocialProfile` | Pública | Identidade, avaliações e favoritos compartilhados |
 | `/configuracoes` | Configurações da conta | **Privada** | Dados, senha, privacidade e exclusão |
+| `/perfil/atividade` | `ReviewActivity` | **Privada** | Histórico pessoal |
+| `/termos` | `Legal` | Pública | Termos de uso |
+| `/privacidade` | `Legal` | Pública | Política de privacidade |
+| `/cookies` | `Legal` | Pública | Permitir ou bloquear mídia externa |
 | `*` | `NotFound` | Pública | Página 404 |
 
 ```mermaid
@@ -228,3 +232,7 @@ Projeto pessoal de portfólio. Nenhuma licença formal definida até o momento �
 Use a branch correspondente da [API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API) em uma pasta irmã. No diretório da API execute `docker compose --profile web up --build` e abra `http://localhost:8088`. O build usa apenas arquivos do projeto e a imagem final serve apenas o conteúdo de `dist`. Mantenha chaves do TMDb, JWT e banco no backend. Toda variável `VITE_*` é pública.
 
 O rodapé e os formulários dão acesso a `/privacidade` e `/termos`. Configure `VITE_PRIVACY_EMAIL` com um e-mail de atendimento antes de publicar. O responsável pela instalação deve identificar o controlador, documentar bases legais e prazos de retenção e atender pedidos dos titulares.
+
+### Organização dos arquivos
+
+`public/brand`, `public/icons` e `public/images` separam marca, ícones e imagens estáticas. O build gera `dist/assets/js` e `dist/assets/css`; os arquivos de `public` mantêm os mesmos caminhos no site. As capturas de tela estão em `docs/screenshots` na raiz do repositório.

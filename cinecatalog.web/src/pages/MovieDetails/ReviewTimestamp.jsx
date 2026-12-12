@@ -1,3 +1,4 @@
+/** Distingue a data de publicação da última edição de uma avaliação. */
 const dateFormat = new Intl.DateTimeFormat('pt-BR');
 const dateTimeFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 

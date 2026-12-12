@@ -1,3 +1,4 @@
+/** Inclui ou remove um filme da lista Quero assistir da conta autenticada. */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bookmark } from 'lucide-react';
 import { toast } from 'react-hot-toast';

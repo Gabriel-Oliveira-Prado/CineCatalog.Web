@@ -1,3 +1,4 @@
+/** Distingue telas com ponteiro preciso de telas de toque sem depender só da largura. */
 import { useSyncExternalStore } from 'react';
 
 const query = '(min-width: 701px) and (hover: hover) and (pointer: fine)';

@@ -1,3 +1,4 @@
+/** Converte um título em um trecho legível de URL. O identificador do filme continua sendo o ID. */
 export const slugify = (text) => {
   if (!text) return '';
   return text

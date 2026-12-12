@@ -1,3 +1,5 @@
+/** Exibe os cartazes da coleção escolhida e trata carregamento, falha e lista vazia. */
+import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { Link, NavLink } from 'react-router-dom';
 import { Heart, Bookmark, AlertCircle } from 'lucide-react';
 import { useWatchlist } from '../../hooks/useWatchlist';
@@ -19,13 +21,14 @@ function FavoriteMovies() {
 
 function Collection({query, watchlist}) {
   const { data: movies = [], isLoading, isError, error, refetch } = query;
+  const directory=useScreenDirectory();
   const Icon = watchlist ? Bookmark : Heart;
 
   return (
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
         <nav className={styles.listNav} aria-label="Coleções de filmes">
-          <NavLink to="/favoritos">Favoritos</NavLink><NavLink to="/quero-assistir">Quero assistir</NavLink>
+          {(!directory || directory.visible('/favoritos')) && <NavLink to="/favoritos">Favoritos</NavLink>}{(!directory || directory.visible('/quero-assistir')) && <NavLink to="/quero-assistir">Quero assistir</NavLink>}
         </nav>
         <h1 className={styles.title}>{watchlist ? 'Quero assistir' : 'Seus Favoritos'}</h1>
         <p className={styles.subtitle}>{watchlist ? 'Filmes que você guardou para ver depois.' : 'Os filmes que você marcou com um coração.'}</p>

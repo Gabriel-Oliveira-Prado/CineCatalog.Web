@@ -133,18 +133,18 @@
 .header { background:var(--bg-color); backdrop-filter:none; }
 .logo { font-family:Georgia,serif; font-weight:bold; letter-spacing:-.06em; }
 .homeMain { flex:1; min-width:0; }
-.header.homeHeader { position:absolute; inset:0 0 auto; background:transparent; border:0; }
+.header.homeHeader { background:transparent; border:0; }
 .homeHeader .navLink { color:var(--text-main); }
 .logo span { color:var(--primary-color); font-style:italic; }
 .authMain {
   flex:1;
   display:grid;
   align-content:center;
-  background:#8991a2 url('/cinema-cc.webp') center / cover no-repeat;
+  background:#8991a2 url('/images/auth/cinema-cc.webp') center / cover no-repeat;
   background-blend-mode:multiply;
 }
 @media (orientation:portrait) {
-  .authMain { background-image:url('/cinema-cc-portrait.webp'); background-position:center top; }
+  .authMain { background-image:url('/images/auth/cinema-cc-portrait.webp'); background-position:center top; }
 }
 @media(max-width:700px) {
   .header { height:auto; min-height:64px; }
@@ -153,3 +153,14 @@
   .nav { flex-wrap:wrap;gap:12px; }
   .navLink,.loginBtn { font-size:.85rem; }
 }
+/* O cabeçalho acompanha o sentido da rolagem, inclusive sobre o rodapé. */
+.header { position:fixed; inset:0 0 auto; transition:transform .18s ease; }
+.hiddenHeader:not(:has(:focus-visible,dialog[open])) { transform:translateY(-105%); }
+.appContainer:not(.edge) { padding-top:80px; }
+.edge { padding-top:0; }
+.footer { position:relative; padding-top:50px; }
+.footerMark { position:absolute; top:0; left:50%; transform:translate(-50%,-50%); background:var(--bg-color); padding:5px 8px; width:70px; height:auto; }
+.about { color:var(--text-muted); max-width:48ch; font-size:.9rem; margin-top:.35rem; }
+@media(max-width:768px){.about {margin-inline:auto;}}
+@media(max-width:700px){.appContainer:not(.edge){padding-top:64px;}}
+@media(prefers-reduced-motion:reduce){.header {transition:none;}}

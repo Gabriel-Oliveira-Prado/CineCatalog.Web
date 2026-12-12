@@ -1,3 +1,4 @@
+/** Controla o carrossel e a revelação da ficha do destaque por mouse, toque ou teclado. */
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { slugify } from '../../utils/slugify';

@@ -1,3 +1,4 @@
+/** Apresenta um filme como cartaz com ações adequadas ao dispositivo. */
 import { memo, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { slugify } from '../../utils/slugify';

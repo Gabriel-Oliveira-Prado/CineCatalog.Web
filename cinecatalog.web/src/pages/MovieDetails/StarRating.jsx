@@ -1,3 +1,4 @@
+/** Oferece cinco notas acionáveis por toque, teclado e leitor de tela. */
 import { Star } from 'lucide-react';
 import styles from './MovieDetails.module.css';
 

@@ -1,3 +1,5 @@
+/** Carrega a ficha do filme e integra listas pessoais, avaliações, streaming e trailer. */
+import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -11,9 +13,13 @@ import { Button, Modal, Spinner, Skeleton } from '../../components/ui';
 import styles from './MovieDetails.module.css';
 import ReviewTimestamp from './ReviewTimestamp';
 import WatchlistButton from './WatchlistButton';
+import {useMediaConsent,setMediaAllowed} from '../../hooks/useMediaConsent';
 import StarRating from './StarRating';
 
 const MovieDetails = () => {
+  const directory=useScreenDirectory();
+  const canLog=!directory || directory.find("/perfil/atividade")?.allowed;
+  const allowMedia=useMediaConsent();
   const { id } = useParams();
   const queryClient = useQueryClient();
   const { user, isAuthenticated } = useAuth();
@@ -41,12 +47,12 @@ const MovieDetails = () => {
   const lastOpen = useRef(null);
   useEffect(() => {
     const key = user?.id && movie?.id === id ? user.id + ':' + id : null;
-    if (!key || lastOpen.current === key) return;
+    if (!canLog || !key || lastOpen.current === key) return;
     lastOpen.current = key;
     api.post(`/api/me/activity/opened/${id}`).catch(() => {
       if (lastOpen.current === key) lastOpen.current = null;
     });
-  }, [id, movie?.id, user?.id]);
+  }, [id, movie?.id, user?.id, canLog]);
   const { data: favorites = [] } = useFavorites();
 
   // 3. Busca a disponibilidade de streaming sob demanda quando o modal for aberto
@@ -144,14 +150,14 @@ const MovieDetails = () => {
       const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
       const match = url.match(regExp);
 
-      if (match && match[2].length === 11) {
+      if (match && /^[\w-]{11}$/.test(match[2])) {
         videoId = match[2];
       }
     } catch (e) {
       console.error('Erro ao extrair ID do trailer:', e);
     }
 
-    return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+    return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : null;
   };
 
   // Verifica se o usuário logado já avaliou este filme
@@ -349,7 +355,7 @@ const MovieDetails = () => {
             {/* Favorito Button */}
             {isAuthenticated && (
               <div className={styles.saveActions}>
-              <Button
+              {(!directory || directory.visible("/favoritos")) && <Button
                 variant={isFavorited ? 'primary' : 'secondary'}
                 onClick={() => {
                   setHeartPulse((n) => n + 1);
@@ -366,8 +372,8 @@ const MovieDetails = () => {
                 isLoading={toggleFavoriteMutation.isPending}
               >
                 {isFavorited ? 'Favoritado' : 'Adicionar aos Favoritos'}
-              </Button>
-              <WatchlistButton movieId={id} />
+              </Button>}
+              {(!directory || directory.visible("/quero-assistir")) && <WatchlistButton movieId={id} />}
               </div>
             )}
 
@@ -416,7 +422,7 @@ const MovieDetails = () => {
           {embedTrailerUrl && (
             <div>
               <h3 className={styles.sectionTitle}>Trailer Oficial</h3>
-              <div className={styles.trailerWrapper}>
+              {allowMedia ? <div className={styles.trailerWrapper}>
                 <iframe
                   className={styles.trailerIframe}
                   src={embedTrailerUrl}
@@ -424,7 +430,7 @@ const MovieDetails = () => {
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 ></iframe>
-              </div>
+              </div> : <div><p>O player do YouTube só se conecta se você permitir mídia externa neste navegador.</p><Button onClick={()=>setMediaAllowed(true)}>Permitir e carregar trailer</Button> <Link to="/cookies">Preferências de cookies</Link></div>}
             </div>
           )}
 
@@ -500,10 +506,10 @@ const MovieDetails = () => {
                       <div className={styles.reviewHeader}>
                         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                           <img
-                            src={review.userAvatarUrl || '/default-avatar.png'}
+                            src={review.userAvatarUrl || '/images/avatars/default-avatar.png'}
                             alt={`Avatar de ${review.userName}`}
                             className={styles.reviewAvatar}
-                            onError={(e) => { e.target.src = '/default-avatar.png'; }}
+                            onError={(e) => { e.target.src = '/images/avatars/default-avatar.png'; }}
                           />
                           <div>
                             <p className={styles.reviewUser}>

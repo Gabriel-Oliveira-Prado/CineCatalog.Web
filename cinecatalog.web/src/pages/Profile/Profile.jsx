@@ -1,3 +1,5 @@
+/** Reúne as configurações pessoais, de segurança e de privacidade da conta. */
+import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -51,6 +53,7 @@ export const passwordSchema = z
   });
 
 const Profile = () => {
+  const directory=useScreenDirectory();
   const { user, loading, updateProfileState, logout } = useAuth();
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -307,7 +310,7 @@ const Profile = () => {
   return (
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
-        <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao meu perfil</Link>
+        {(!directory || directory.visible('/perfil')) && <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao meu perfil</Link>}
         <h1 className={styles.title}>Configurações da conta</h1>
         <p className={styles.subtitle}>Gerencie suas informações pessoais.</p>
       </header>
@@ -325,7 +328,7 @@ const Profile = () => {
             />
             <div className={styles.avatar}>
               <img
-                src={avatarUrlPreview && !avatarImgError ? avatarUrlPreview : '/default-avatar.png'}
+                src={avatarUrlPreview && !avatarImgError ? avatarUrlPreview : '/images/avatars/default-avatar.png'}
                 alt={`Foto de perfil de ${user?.name || 'usuário'}`}
                 className={styles.avatarImg}
                 onError={() => setAvatarImgError(true)}
@@ -410,7 +413,7 @@ const Profile = () => {
       <section className={styles.passwordCard} aria-labelledby="activity-title">
         <h2 id="activity-title" className={styles.formTitle}>Minha atividade</h2>
         <p className={styles.passwordHint}>Consulte seu histórico privado de visitas, favoritos, lista para assistir e avaliações.</p>
-        <Link to="/perfil/atividade" className={styles.activityLink}>Ver atividade</Link>
+        {(!directory || directory.visible('/perfil/atividade')) && <Link to="/perfil/atividade" className={styles.activityLink}>Ver atividade</Link>}
       </section>
       <div className={styles.passwordCard}>
         <h3 className={styles.formTitle}>Alterar Senha</h3>

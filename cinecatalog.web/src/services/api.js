@@ -1,3 +1,4 @@
+/** Centraliza chamadas HTTP e compartilha uma única renovação entre requisições concorrentes. */
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || '';

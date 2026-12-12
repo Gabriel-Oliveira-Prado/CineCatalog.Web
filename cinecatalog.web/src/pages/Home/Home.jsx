@@ -1,3 +1,5 @@
+/** Combina destaques, novidades, filmes em alta e favoritos disponíveis na sessão. */
+import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
@@ -12,6 +14,7 @@ const HIGHLIGHTS_PAGE_SIZE = 12;
 
 const Home = () => {
   const { user, loading } = useAuth();
+  const directory=useScreenDirectory();
   const { data: favorites } = useFavorites();
 
   // Busca os filmes populares em alta (trending) do TMDb para a seção Hero/Destaque
@@ -58,7 +61,7 @@ const Home = () => {
         message={isError ? error?.message || 'Não foi possível carregar os filmes.' : 'Nenhum filme cadastrado ainda.'} />
       <MovieShelf title="Em alta" movies={trendingData ?? []} loading={trendingLoading} grid={grid}
         message={trendingError ? 'Não foi possível carregar os filmes em alta.' : 'Nenhum filme em alta no momento.'} />
-      {user && favorites?.length > 0 && (
+      {user && (!directory || directory.visible("/favoritos")) && favorites?.length > 0 && (
         <MovieShelf title="Seus favoritos" movies={favorites} grid={grid} />
       )}
     </div>

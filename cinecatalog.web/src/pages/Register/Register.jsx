@@ -1,3 +1,4 @@
+/** Valida os dados do cadastro antes de enviá-los à API. */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';

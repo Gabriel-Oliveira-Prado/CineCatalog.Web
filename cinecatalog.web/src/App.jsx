@@ -1,5 +1,7 @@
+/** Declara as rotas públicas e autenticadas e carrega cada página sob demanda. */
 import { lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { ScreenDirectoryProvider } from './context/ScreenDirectory';
 import Layout from './components/Layout/Layout';
 import PrivateRoute from './routes/PrivateRoute';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
@@ -20,11 +22,13 @@ const NotFound = lazy(() => import('./pages/NotFound/NotFound'));
 function App() {
   return (
     <BrowserRouter>
+      <ScreenDirectoryProvider>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Layout />}>
           {/* Rotas Públicas */}
           <Route index element={<Home />} />
+          <Route path="cookies" element={<Legal cookies />} />
           <Route path="termos" element={<Legal />} />
           <Route path="privacidade" element={<Legal privacy />} />
           <Route path="login" element={<Login />} />
@@ -58,6 +62,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+    </ScreenDirectoryProvider>
     </BrowserRouter>
   );
 }

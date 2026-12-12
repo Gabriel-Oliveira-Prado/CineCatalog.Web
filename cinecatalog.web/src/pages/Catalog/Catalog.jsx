@@ -1,3 +1,4 @@
+/** Sincroniza os filtros e a pesquisa do catálogo com os resultados paginados. */
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';

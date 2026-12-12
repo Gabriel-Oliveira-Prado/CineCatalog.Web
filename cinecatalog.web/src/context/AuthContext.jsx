@@ -1,3 +1,4 @@
+/** Compartilha a sessão atual; tokens ficam em cookies e não no armazenamento do navegador. */
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import api from '../services/api';

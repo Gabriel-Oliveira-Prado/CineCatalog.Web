@@ -1,3 +1,5 @@
+/** Apresenta o histórico privado por página, com filtro de avaliações. */
+import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -11,6 +13,7 @@ import styles from './Profile.module.css';
 const action = {opened:'Abriu o filme',favorited:'Marcou como favorito',unfavorited:'Removeu dos favoritos',saved:'Salvou em Quero assistir',unsaved:'Removeu de Quero assistir',reviewed:'Avaliou o filme',reviewEdited:'Editou a avaliação',reviewRemoved:'Removeu a avaliação'};
 
 export default function ReviewActivity() {
+  const directory=useScreenDirectory();
   const { user } = useAuth();
   const [page, setPage] = useState(1);
   const [reviewsOnly,setReviewsOnly] = useState(false);
@@ -20,7 +23,7 @@ export default function ReviewActivity() {
   });
 
   return <section className={styles.container} aria-labelledby="activity-title">
-    <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao perfil</Link>
+    {(!directory || directory.visible('/perfil')) && <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao perfil</Link>}
     <header className={styles.headerSection}>
       <h1 id="activity-title" className={styles.title}>Minha atividade</h1>
       <p className={styles.subtitle}>Só você vê este histórico de visitas, listas e avaliações. As ações mais recentes aparecem primeiro.</p>
