@@ -52,7 +52,7 @@ const Layout = () => {
           <div>
             <Link to="/" className={styles.logo}>Cine<span>Catalog</span></Link>
             <p className={styles.copy}>Seu catálogo de filmes, favoritos e avaliações.</p>
-            <p className={styles.about}>Um espaço para guardar o que você quer ver e lembrar o que achou depois dos créditos.</p>
+
             <small className={styles.copyright}>© {new Date().getFullYear()} CineCatalog</small>
             <small className={styles.copyright}>Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</small>
           </div>

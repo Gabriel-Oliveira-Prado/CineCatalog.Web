@@ -12,7 +12,7 @@ const terms = [
 ];
 const privacy = [
   ['Conta e autenticação', <>Usamos seu nome, e-mail e informações de autenticação para manter sua conta. O e-mail não é exibido no perfil público. Cookies essenciais identificam e renovam sua sessão.</>],
-  ['O que outras pessoas veem', <>Seu nome, avatar, notas e comentários aparecem no perfil público. Seus favoritos só são exibidos se essa opção estiver habilitada nas configurações. A lista Quero assistir e o histórico de atividade não são públicos.</>],
+  ['O que outras pessoas veem', <>Seu nome, foto, bio, notas e comentários aparecem no perfil público. Seus favoritos só são exibidos se essa opção estiver habilitada nas configurações. A lista Quero assistir e o histórico de atividade não são públicos.</>],
   ['Histórico e listas', <>Ao usar uma conta, registramos os filmes que você abre, as alterações nas listas e as avaliações para compor Minha atividade. Não inclua dados sensíveis em comentários públicos.</>],
   ['Serviços externos', <>O navegador busca capas nos servidores de imagens e fontes no Google Fonts. Esses serviços recebem dados técnicos da conexão, como o endereço IP. O player de trailer só é carregado após você permitir mídia externa nas <Link to="/cookies">preferências de cookies</Link>.</>],
   ['Seus controles', <>Nas configurações é possível corrigir seus dados, alterar a publicidade dos favoritos e excluir a conta. Você pode editar ou excluir comentários na ficha do filme. Consulte também os <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares">direitos dos titulares na ANPD</a>.</>],

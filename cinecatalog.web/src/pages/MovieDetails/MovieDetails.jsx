@@ -10,6 +10,7 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../hooks/useFavorites';
 import { Button, Modal, Spinner, Skeleton } from '../../components/ui';
+import {avatarSource} from '../../utils/avatarSource';
 import styles from './MovieDetails.module.css';
 import ReviewTimestamp from './ReviewTimestamp';
 import WatchlistButton from './WatchlistButton';
@@ -506,7 +507,7 @@ const MovieDetails = () => {
                       <div className={styles.reviewHeader}>
                         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                           <img
-                            src={review.userAvatarUrl || '/images/avatars/default-avatar.png'}
+                            src={avatarSource(review.userAvatarUrl)}
                             alt={`Avatar de ${review.userName}`}
                             className={styles.reviewAvatar}
                             onError={(e) => { e.target.src = '/images/avatars/default-avatar.png'; }}

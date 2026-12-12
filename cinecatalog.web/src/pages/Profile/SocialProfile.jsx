@@ -1,10 +1,14 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useId } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { Button } from '../../components/ui';
 import { slugify } from '../../utils/slugify';
+import RatingBadge from '../../components/MovieCard/RatingBadge';
+import {useScreenDirectory} from '../../context/ScreenDirectory';
+import ProfileEditor from './ProfileEditor';
+import {avatarSource} from '../../utils/avatarSource';
 import styles from './SocialProfile.module.css';
 
 
@@ -17,11 +21,13 @@ function Pages({result, page, setPage, label}) {
   </nav>;
 }
 
-// O cartaz mantém o perfil visual; nota e comentário ficam na ficha aberta por clique, toque ou teclado.
+// A nota acompanha o cartaz; a ficha guarda o comentário completo.
 function ReviewPoster({review:r}) {
   const dialog=useRef(null);
+  const ratingId=useId();
   return <>
-    <button className={styles.posterButton} aria-label={'Ler avaliação: '+r.movieTitle} aria-haspopup="dialog" onClick={()=>dialog.current.showModal()}>
+    <button className={styles.posterButton} aria-label={'Ler avaliação: '+r.movieTitle} aria-haspopup="dialog" aria-describedby={ratingId} onClick={()=>dialog.current.showModal()}>
+      <RatingBadge value={r.rating} personal id={ratingId}/>
       {r.imageUrl?<img src={r.imageUrl} alt="" loading="lazy"/>:r.movieTitle}
     </button>
     <dialog ref={dialog} className={styles.reviewDialog} aria-label={'Avaliação de '+r.movieTitle}>
@@ -33,6 +39,7 @@ function ReviewPoster({review:r}) {
 }
 
 function ProfileView({id, user}) {
+  const directory=useScreenDirectory();
   const [favoritesPage, setFavoritesPage] = useState(1);
   const [reviewsPage, setReviewsPage] = useState(1);
   const [stars,setStars] = useState('');
@@ -47,8 +54,10 @@ function ProfileView({id, user}) {
   const own = user?.id===person.id;
   return <div className={styles.profile}>
     <header className={styles.identity}>
-      <img src={person.avatarUrl || '/images/avatars/default-avatar.png'} referrerPolicy="no-referrer" alt="" width="72" height="72" />
-      <div><h1>{person.name}</h1><p>{own?'Meu perfil':'Perfil público'}</p></div>
+      <img src={avatarSource(person.avatarUrl)} referrerPolicy="no-referrer" alt="" width="72" height="72" />
+      <div className={styles.identityText}><h1>{person.name}</h1><p>{own?'Meu perfil':'Perfil público'}</p>
+        {person.bio && <p className={styles.bio}>{person.bio}</p>}</div>
+      {own && (!directory || directory.find('/perfil')?.allowed) && <ProfileEditor person={person}/>}
     </header>
     <section className={styles.section} aria-labelledby="rated-heading">
       <div className={styles.sectionHead}><div><h2 id="rated-heading">Filmes avaliados</h2><p>Mais recentes primeiro. Selecione um cartaz para ler a avaliação.</p></div>
@@ -67,7 +76,7 @@ function ProfileView({id, user}) {
       {!favorites ? <p>{own ? <>Seus favoritos estão privados.</> : 'Esta pessoa não compartilha seus favoritos.'}</p> :
         <>{favorites.items.length===0 && <p>Nenhum favorito nesta página.</p>}
         <ul className={styles.posters}>{favorites.items.map(m=><li key={m.id}><Link to={`/filme/${m.id}/${slugify(m.title)}`}>
-          <img src={m.imageUrl} alt="" loading="lazy" /><strong>{m.title}</strong><small>{m.releaseYear}</small></Link></li>)}</ul>
+          <span className={styles.favoriteArt}><img src={m.imageUrl} alt="" loading="lazy" /><RatingBadge value={m.averageRating}/></span><strong>{m.title}</strong><small>{m.releaseYear}</small></Link></li>)}</ul>
         <Pages result={favorites} page={favoritesPage} setPage={setFavoritesPage} label="Páginas de favoritos" /></>}
     </section>
 

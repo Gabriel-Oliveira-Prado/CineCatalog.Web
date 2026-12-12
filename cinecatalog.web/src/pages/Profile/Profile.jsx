@@ -1,17 +1,18 @@
 /** Reúne as configurações pessoais, de segurança e de privacidade da conta. */
 import { useScreenDirectory } from '../../context/ScreenDirectory';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, User, Mail, Calendar, Save, KeyRound, Camera, Trash2 } from 'lucide-react';
+import { ArrowLeft, User, Mail, Calendar, Save, KeyRound, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Input, Skeleton } from '../../components/ui';
+import {avatarSource} from '../../utils/avatarSource';
 import styles from './Profile.module.css';
 
 // Schema de validação Zod para atualização cadastral
@@ -64,15 +65,13 @@ const Profile = () => {
     register,
     handleSubmit,
     reset,
-    watch,
-    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       name: user?.name || '',
       email: user?.email || '',
-      avatarUrl: user?.avatarUrl || '',
+
       shareFavorites: user?.shareFavorites ?? false,
     },
   });
@@ -84,46 +83,7 @@ const Profile = () => {
     formState: { errors: passwordErrors },
   } = useForm({ resolver: zodResolver(passwordSchema) });
 
-  const avatarUrlPreview = watch('avatarUrl');
-  
-  const fileInputRef = useRef(null);
-
-  const handleAvatarClick = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
-
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validar tamanho (max 2MB)
-    const maxSize = 2 * 1024 * 1024;
-    if (file.size > maxSize) {
-      toast.error('Por favor, selecione uma imagem de até 2MB.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64String = reader.result;
-      setValue('avatarUrl', base64String);
-      updateProfileMutation.mutate({
-        name: watch('name'),
-        email: watch('email'),
-        avatarUrl: base64String || null,
-      });
-    };
-    reader.onerror = () => {
-      toast.error('Erro ao ler o arquivo.');
-    };
-    reader.readAsDataURL(file);
-  };
-
-  useEffect(() => {
-    setAvatarImgError(false);
-  }, [avatarUrlPreview]);
+  useEffect(()=>setAvatarImgError(false),[user?.avatarUrl]);
 
   // Mantém o formulário sincronizado se o usuário carregar de forma assíncrona
   useEffect(() => {
@@ -131,7 +91,7 @@ const Profile = () => {
       reset({
         name: user.name,
         email: user.email,
-        avatarUrl: user.avatarUrl || '',
+
         shareFavorites: user.shareFavorites ?? false,
       });
     }
@@ -232,10 +192,7 @@ const Profile = () => {
   };
 
   const onSubmit = (data) => {
-    updateProfileMutation.mutate({
-      ...data,
-      avatarUrl: data.avatarUrl || null,
-    });
+    updateProfileMutation.mutate({name:data.name,email:data.email,shareFavorites:data.shareFavorites});
   };
 
   const onPasswordSubmit = (data) => {
@@ -318,27 +275,9 @@ const Profile = () => {
       <div className={styles.profileGrid}>
         {/* Sidebar com Avatar e Data de Ingresso */}
         <div className={styles.sidebarCard}>
-          <div className={styles.avatarContainer} onClick={handleAvatarClick} title="Clique para alterar a foto de perfil">
-            <input
-              type="file"
-              ref={fileInputRef}
-              style={{ display: 'none' }}
-              accept="image/*"
-              onChange={handleFileChange}
-            />
-            <div className={styles.avatar}>
-              <img
-                src={avatarUrlPreview && !avatarImgError ? avatarUrlPreview : '/images/avatars/default-avatar.png'}
-                alt={`Foto de perfil de ${user?.name || 'usuário'}`}
-                className={styles.avatarImg}
-                onError={() => setAvatarImgError(true)}
-              />
-              <div className={styles.avatarOverlay}>
-                <Camera size={18} />
-                <span>Alterar</span>
-              </div>
-            </div>
-          </div>
+          <div className={styles.avatar}><img className={styles.avatarImg} src={avatarSource(avatarImgError?null:user?.avatarUrl)}
+            alt="Foto de perfil" onError={()=>setAvatarImgError(true)}/></div>
+          {(!directory || directory.visible('/perfil')) && <Link className={styles.backLink} to="/perfil">Personalizar no perfil</Link>}
           <h3 className={styles.userName}>{user?.name || 'Carregando...'}</h3>
           <p className={styles.userEmail}>{user?.email || ''}</p>
 
