@@ -30,11 +30,12 @@ const Catalog = () => {
   const [releaseYear, setReleaseYear] = useState('');
   const [minRating, setMinRating] = useState('');
   const [minDuration, setMinDuration] = useState('');
-  const [sortBy, setSortBy] = useState('createdat');
+  const [sortChoice, setSortChoice] = useState('');
   const [isDescending, setIsDescending] = useState(true);
 
   // Debounce para o input de busca (evita requests repetitivos)
   const debouncedSearch = useDebounce(searchInput.trim(), 350);
+  const sortBy = sortChoice || (debouncedSearch ? 'relevance' : 'createdat');
 
   // Reseta para a página 1 sempre que um filtro mudar
   useEffect(() => {
@@ -107,7 +108,7 @@ const Catalog = () => {
     setReleaseYear('');
     setMinRating('');
     setMinDuration('');
-    setSortBy('createdat');
+    setSortChoice('');
     setIsDescending(true);
   };
 
@@ -122,7 +123,12 @@ const Catalog = () => {
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
         <h1 className={styles.title}>Catálogo de Filmes</h1>
-        <p className={styles.subtitle}>Encontre produções clássicas e grandes novidades da sétima arte</p>
+        <p className={styles.subtitle} role="status">
+          {!searchInput.trim() ? 'Encontre produções clássicas e grandes novidades da sétima arte'
+            : loading || isLoading || debouncedSearch !== searchInput.trim() ? 'Buscando filmes...'
+            : isError ? 'Não foi possível concluir a busca.'
+            : `${totalCount} ${totalCount === 1 ? 'resultado' : 'resultados'} para “${debouncedSearch}”`}
+        </p>
       </header>
 
       {/* Barra de Controles (Busca + Filtro Expand) */}
@@ -212,12 +218,14 @@ const Catalog = () => {
           </div>
 
           <div className={styles.filterGroup}>
-            <label className={styles.filterLabel}>Ordenar por</label>
+            <label className={styles.filterLabel} htmlFor="catalog-sort">Ordenar por</label>
             <select
+              id="catalog-sort"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              onChange={(e) => setSortChoice(e.target.value === 'relevance' ? '' : e.target.value)}
               className={styles.selectInput}
             >
+              {debouncedSearch && <option value="relevance">Relevância</option>}
               <option value="createdat">Adicionado recente</option>
               <option value="title">Título</option>
               <option value="releaseyear">Ano de lançamento</option>
@@ -226,17 +234,20 @@ const Catalog = () => {
             </select>
           </div>
 
-          <div className={styles.filterGroup}>
-            <label className={styles.filterLabel}>Ordem</label>
-            <select
-              value={isDescending ? 'true' : 'false'}
-              onChange={(e) => setIsDescending(e.target.value === 'true')}
-              className={styles.selectInput}
-            >
-              <option value="true">Decrescente</option>
-              <option value="false">Crescente</option>
-            </select>
-          </div>
+          {sortBy !== 'relevance' && (
+            <div className={styles.filterGroup}>
+              <label className={styles.filterLabel} htmlFor="catalog-direction">Ordem</label>
+              <select
+                id="catalog-direction"
+                value={isDescending ? 'true' : 'false'}
+                onChange={(e) => setIsDescending(e.target.value === 'true')}
+                className={styles.selectInput}
+              >
+                <option value="true">Decrescente</option>
+                <option value="false">Crescente</option>
+              </select>
+            </div>
+          )}
 
           {hasActiveFilters && (
             <div className={styles.clearFiltersRow}>
@@ -283,9 +294,13 @@ const Catalog = () => {
       ) : (
         <>
           <div className={styles.grid}>
-            {movies.map((movie) => (
-              <MovieCard key={movie.id} movie={movie} />
-            ))}
+            {movies.map((movie) => debouncedSearch ? (
+              <div key={movie.id} className={styles.searchResult}>
+                <MovieCard movie={movie} />
+                <p className={styles.resultTitle} title={movie.title}>{movie.title}</p>
+                {movie.releaseYear > 0 && <p className={styles.resultYear}>{movie.releaseYear}</p>}
+              </div>
+            ) : <MovieCard key={movie.id} movie={movie} />)}
           </div>
 
           {/* Paginação */}

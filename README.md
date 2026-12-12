@@ -18,6 +18,10 @@ Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para ab
 
 Login e cadastro compartilham um [fundo de cinema original](docs/design/fundo-cinema.md), com um enquadramento próprio para telas em pé.
 
+Busque um filme na barra superior ou no catálogo. Em uma pesquisa, o título e o ano ficam abaixo do cartaz. A ordenação **Relevância** considera título, continuações, popularidade e volume de votos. Em **Filtros**, é possível escolher outra ordem. Sem busca, o catálogo começa pelos adicionados recentemente.
+
+O atalho **Meu perfil** abre `/perfil` usando a sessão atual. Links em comentários continuam abrindo o perfil público por ID.
+
 Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, execute `npm ci` e `npm run dev`. Acesse [o catálogo local](http://localhost:52011/).
 
 [Configuração, testes, Docker e privacidade](cinecatalog.web/README.md) · [Repositório da API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API)

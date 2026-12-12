@@ -15,6 +15,7 @@
 }
 
 .subtitle {
+  overflow-wrap: anywhere;
   font-family: var(--font-body);
   font-size: 1rem;
   color: var(--text-muted);
@@ -118,6 +119,24 @@
 }
 
 /* Grid de Exibição */
+.searchResult {
+  min-width: 0;
+  padding-bottom: 10px;
+}
+
+.resultTitle {
+  margin: 9px 0 2px;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.resultYear {
+  font-size: .85rem;
+  color: var(--text-muted);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(clamp(160px, 13vw, 225px), 1fr));
