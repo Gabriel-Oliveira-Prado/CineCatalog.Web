@@ -7,6 +7,7 @@ import { Button } from '../../components/ui';
 import { slugify } from '../../utils/slugify';
 import RatingBadge from '../../components/MovieCard/RatingBadge';
 import {useScreenDirectory} from '../../context/ScreenDirectory';
+import ProfileCover from './ProfileCover';
 import ProfileEditor from './ProfileEditor';
 import {avatarSource} from '../../utils/avatarSource';
 import styles from './SocialProfile.module.css';
@@ -53,10 +54,11 @@ function ProfileView({id, user}) {
   const {person, favorites, reviews} = data;
   const own = user?.id===person.id;
   return <div className={styles.profile}>
+    <ProfileCover person={person} editable={own && (!directory || directory.find('/perfil')?.allowed)}/>
     <header className={styles.identity}>
       {own && (!directory || directory.find('/perfil')?.allowed) ? <ProfileEditor person={person}/> : <>
       <img src={avatarSource(person.avatarUrl)} referrerPolicy="no-referrer" alt="" width="72" height="72" />
-      <div className={styles.identityText}><h1>{person.name}</h1><p>{own?'Meu perfil':'Perfil público'}</p>
+      <div className={styles.identityText}><h1>{person.name}</h1>
         {person.bio && <p className={styles.bio}>{person.bio}</p>}</div>
       </>}
     </header>

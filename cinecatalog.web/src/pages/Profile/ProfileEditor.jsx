@@ -49,7 +49,7 @@ export default function ProfileEditor({person}) {
     try {
       const {data}=await api.put('/api/profiles/me/appearance',{bio:mode==='photo'?(person.bio??''):bio.trim(),photoRgb:photo?.rgb??null,removePhoto:remove});
       updateProfileState(prev=>prev?.id===person.id?{...prev,avatarUrl:data.avatarUrl}:prev);
-      cache.setQueriesData({queryKey:['social-profile',person.id]},old=>old?{...old,person:data}:old);
+      cache.setQueriesData({queryKey:['social-profile',person.id]},old=>old?{...old,person:{...data,coverVersion:old.person.coverVersion}}:old);
       cache.invalidateQueries({queryKey:['movie']});
       finish();toast.success('Perfil atualizado.');
     } catch(err){setError(err.message||'Não foi possível salvar o perfil.');}
@@ -59,7 +59,7 @@ export default function ProfileEditor({person}) {
     <button type="button" className={styles.avatarAction} aria-label="Alterar foto de perfil" onClick={()=>open('photo')} disabled={busy || mode==='bio'}>
       <img src={avatarSource(person.avatarUrl)} width="88" height="88" alt=""/><span><Camera size={16} aria-hidden="true"/> Alterar</span>
     </button>
-    <div className={styles.identityText}><p className={styles.eyebrow}>Meu perfil</p><h1>{person.name}</h1>
+    <div className={styles.identityText}><h1>{person.name}</h1>
       {mode==='bio' ? <form className={styles.inlineBio} onSubmit={save}>
         <label htmlFor={bioId+'-inline'}>Bio pública</label>
         <textarea id={bioId+'-inline'} ref={bioInput} maxLength={160} rows={2} value={bio} disabled={busy} onChange={e=>setBio(e.target.value)} onKeyDown={e=>{if(e.key==='Escape' && !busy) finish();}}/>

@@ -15,6 +15,7 @@ import styles from './MovieDetails.module.css';
 import ReviewTimestamp from './ReviewTimestamp';
 import WatchlistButton from './WatchlistButton';
 import {useMediaConsent,setMediaAllowed} from '../../hooks/useMediaConsent';
+import CastPanel from './CastPanel';
 import StarRating from './StarRating';
 
 const MovieDetails = () => {
@@ -410,14 +411,7 @@ const MovieDetails = () => {
           </div>
 
           {/* Elenco */}
-          {movie.cast && (
-            <div>
-              <h3 className={styles.sectionTitle}>Elenco Principal</h3>
-              <p className={styles.synopsis} style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>
-                {movie.cast}
-              </p>
-            </div>
-          )}
+          {movie.cast && <CastPanel key={movie.id} movie={movie}/>}
 
           {/* Trailer (Vídeo Embed) */}
           {embedTrailerUrl && (

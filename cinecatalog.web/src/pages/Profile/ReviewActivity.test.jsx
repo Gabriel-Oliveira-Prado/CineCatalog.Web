@@ -16,8 +16,10 @@ it('abre o histórico diretamente, pagina os resultados e permite voltar ao perf
     render(<MemoryRouter><QueryClientProvider client={client}><ReviewActivity /></QueryClientProvider></MemoryRouter>);
     expect(screen.getByRole('heading',{level:1,name:'Minha atividade'})).toBeVisible();
     expect(screen.getByRole('link',{name:'Voltar ao perfil'})).toHaveAttribute('href','/perfil');
+    expect(get).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button',{name:'Filmes abertos'}));
     expect(await screen.findByRole('link',{name:'Horizonte'})).toHaveAttribute('href','/filme/filme-1/horizonte');
-    expect(get).toHaveBeenCalledWith('/api/me/activity', expect.objectContaining({params:{page:1}}));
+    expect(get).toHaveBeenCalledWith('/api/me/activity', expect.objectContaining({params:{page:1,group:'films'}}));
     expect(screen.getByText(/Abriu o filme/)).toBeVisible();
     fireEvent.click(screen.getByRole('button',{name:'Próxima'}));
     expect(await screen.findByText('Não há mais atividades nesta página.')).toBeVisible();
@@ -32,8 +34,9 @@ it('também permite reler a nota e o comentário na atividade privada', async ()
   const client = new QueryClient({defaultOptions:{queries:{retry:false}}});
   try {
     render(<MemoryRouter><QueryClientProvider client={client}><ReviewActivity /></QueryClientProvider></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button',{name:'Filmes abertos'}));
     await screen.findByText('Nenhuma atividade registrada ainda.');
-    fireEvent.change(screen.getByLabelText('Mostrar'),{target:{value:'reviews'}});
+    fireEvent.click(screen.getByRole('button',{name:'Comentários e notas'}));
     expect(await screen.findByText('Boa fotografia')).toBeVisible();
     expect(get).toHaveBeenCalledWith('/api/Movies/me/reviews',expect.objectContaining({params:{page:1}}));
   } finally {get.mockRestore(); client.clear();}

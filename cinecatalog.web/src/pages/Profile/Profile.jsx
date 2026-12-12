@@ -17,7 +17,7 @@ import styles from './Profile.module.css';
 
 // Schema de validação Zod para atualização cadastral
 export const profileSchema = z.object({
-  shareFavorites: z.boolean().optional(),
+
   name: z
     .string()
     .min(1, 'O nome de usuário é obrigatório.')
@@ -72,7 +72,6 @@ const Profile = () => {
       name: user?.name || '',
       email: user?.email || '',
 
-      shareFavorites: user?.shareFavorites ?? false,
     },
   });
 
@@ -92,7 +91,6 @@ const Profile = () => {
         name: user.name,
         email: user.email,
 
-        shareFavorites: user.shareFavorites ?? false,
       });
     }
   }, [user, reset]);
@@ -192,7 +190,7 @@ const Profile = () => {
   };
 
   const onSubmit = (data) => {
-    updateProfileMutation.mutate({name:data.name,email:data.email,shareFavorites:data.shareFavorites});
+    updateProfileMutation.mutate({name:data.name,email:data.email});
   };
 
   const onPasswordSubmit = (data) => {
@@ -330,7 +328,7 @@ const Profile = () => {
               error={errors.email?.message}
               {...register('email')}
             />
-            <label><input type="checkbox" {...register('shareFavorites')} /> Mostrar meus favoritos no perfil público</label>
+
 
 
 
@@ -348,7 +346,10 @@ const Profile = () => {
         </div>
       </div>
 
-      {/* Card de Alteração de Senha */}
+      {(!directory || directory.visible('/preferencias')) && <section className={styles.activitySummary}>
+        <div><h2>Preferências</h2><p>Escolha quem pode ver seus favoritos no perfil.</p></div>
+        <Link to="/preferencias" className={styles.activityLink}>Abrir preferências</Link>
+      </section>}
       {(!directory || directory.visible('/perfil/atividade')) && <section className={styles.activitySummary} aria-labelledby="activity-title">
         <div><h2 id="activity-title">Minha atividade</h2>
         <p>Relembre os filmes que abriu, salvou e avaliou.</p></div>
@@ -409,7 +410,7 @@ const Profile = () => {
         <p className={styles.dangerText}>
           A exclusão de conta é permanente. Todos os seus dados, incluindo reviews e favoritos, serão removidos imediatamente de nossos servidores.
         </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+        <div className={styles.dangerActions}>
           <Button
             type="button"
             variant="danger"

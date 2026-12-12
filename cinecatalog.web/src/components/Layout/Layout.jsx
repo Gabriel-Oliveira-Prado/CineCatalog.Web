@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useHeaderScroll } from '../../hooks/useHeaderScroll';
 import { useScreenDirectory } from '../../context/ScreenDirectory';
+import {useBehavior} from '../../hooks/useBehavior';
+import {useAuth} from '../../context/AuthContext';
 import SiteNavigation from './SiteNavigation';
 import { Spinner } from '../ui';
 import styles from './Layout.module.css';
@@ -10,11 +12,14 @@ import styles from './Layout.module.css';
 const Layout = () => {
   const location = useLocation();
 
+  const {loading,user,isAuthenticated}=useAuth();
+  useBehavior(location.pathname+location.search,!loading && !user && !isAuthenticated);
   const {hidden,scrolled}=useHeaderScroll(location.key);
   const directory=useScreenDirectory();
   const footerLink=(to,label)=>(!directory || directory.visible(to)) && <Link to={to}>{label}</Link>;
   const isActive = (path) => location.pathname === path;
   const home = isActive('/');
+  const fullProfile=/^\/perfil(?:\/[^/]+)?\/?$/.test(location.pathname) && !/^\/perfil\/atividade\/?$/.test(location.pathname);
   const authPage = ['/login', '/cadastro'].includes(location.pathname);
 
 
@@ -34,7 +39,7 @@ const Layout = () => {
       </div>}
 
       <main className={home ? styles.homeMain : authPage ? styles.authMain : styles.main}>
-        <div className={isActive('/catalogo') ? styles.wide : home || authPage || location.pathname.startsWith('/filme/') ? undefined : 'container'}>
+        <div className={(isActive('/catalogo') || ['/termos','/privacidade','/cookies'].includes(location.pathname)) ? styles.wide : home || authPage || fullProfile || location.pathname.startsWith('/filme/') ? undefined : 'container'}>
           <Suspense fallback={
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
               <Spinner size="lg" color="primary" />
@@ -50,7 +55,7 @@ const Layout = () => {
         <img className={styles.footerMark} alt="" src="/brand/cine-initial.svg" width="64" height="64" />
         <div className={`container ${styles.footerContent}`}>
           <div>
-            <Link to="/" className={styles.logo}>Cine<span>Catalog</span></Link>
+            <Link to="/" className={styles.logo}><img src="/brand/cinecatalog.svg" alt="CineCatalog" width="168" height="38"/></Link>
             <p className={styles.copy}>Seu catálogo de filmes, favoritos e avaliações.</p>
 
             <small className={styles.copyright}>© {new Date().getFullYear()} CineCatalog</small>

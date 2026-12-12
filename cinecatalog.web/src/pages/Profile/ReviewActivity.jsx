@@ -19,10 +19,12 @@ export default function ReviewActivity() {
   const directory=useScreenDirectory();
   const { user } = useAuth();
   const [page, setPage] = useState(1);
-  const [reviewsOnly,setReviewsOnly] = useState(false);
+  const [group,setGroup]=useState(null);
+  const reviewsOnly=group==='comments';
+  const groups=[['films','Filmes abertos'],['comments','Comentários e notas'],['favorites','Favoritos'],['watchlist','Quero assistir'],['reviews','Alterações nas avaliações']];
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['review-activity', user.id, page, reviewsOnly],
-    queryFn: async ({ signal }) => (await api.get(reviewsOnly ? '/api/Movies/me/reviews' : '/api/me/activity', { params: { page }, signal })).data,
+    queryKey: ['review-activity', user.id, page, group], enabled:!!group,
+    queryFn: async ({ signal }) => (await api.get(reviewsOnly ? '/api/Movies/me/reviews' : '/api/me/activity', { params: reviewsOnly?{page}:{page,group}, signal })).data,
   });
 
   return <section className={`${styles.container} ${styles.activityPage}`} aria-labelledby="activity-title">
@@ -31,10 +33,8 @@ export default function ReviewActivity() {
       <h1 id="activity-title" className={styles.title}>Minha atividade</h1>
       <p className={styles.subtitle}>Só você vê este histórico de visitas, listas e avaliações. As ações mais recentes aparecem primeiro.</p>
     </header>
-    <div className={styles.activityToolbar}><strong>Histórico pessoal</strong><label>Mostrar <select value={reviewsOnly?'reviews':'all'} onChange={e=>{setReviewsOnly(e.target.value==='reviews');setPage(1);}}>
-      <option value="all">Toda a atividade</option><option value="reviews">Notas e comentários atuais</option>
-    </select></label></div>
-    <div className={styles.activityFeed}>
+    {groups.map(([key,label])=><div key={key}><button className={styles.groupToggle} aria-expanded={group===key} aria-controls={'activity-'+key} onClick={()=>{setGroup(group===key?null:key);setPage(1);}}>{label}<span aria-hidden="true">{group===key?'−':'+'}</span></button>
+    {group===key &&     <div id={'activity-'+key} className={styles.activityFeed}>
       {isLoading ? <p role="status">Carregando atividade…</p> : isError ?
         <p role="alert">Não foi possível carregar sua atividade. <button type="button" onClick={() => refetch()}>Tentar novamente</button></p>
         : data?.items.length ? <ul className={styles.activityList}>{data.items.map(item =>
@@ -48,6 +48,6 @@ export default function ReviewActivity() {
         <span>Página {page}</span>
         <Button variant="secondary" disabled={!data?.hasNextPage} onClick={() => setPage(page + 1)}>Próxima</Button>
       </nav>}
-    </div>
+    </div>}</div>)}
   </section>;
 }

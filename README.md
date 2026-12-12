@@ -8,7 +8,7 @@ Na home, a navegação transparente fica sobre a imagem. Explore **Recém-chegad
 
 Quando você entra na conta e favorita o primeiro filme, a seção **Seus favoritos** aparece logo abaixo de **Em alta**. Remover o último favorito oculta a seção novamente.
 
-Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver depois. **Favoritos** é uma lista independente, privada por padrão. Para compartilhá-la, abra o menu lateral → **Configurações da conta** → **Mostrar meus favoritos no perfil público** → **Salvar Alterações**.
+Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver depois. **Favoritos** é uma lista independente, privada por padrão. Para compartilhá-la, abra o menu lateral → **Configurações da conta** → **Preferências → Quem pode ver meus favoritos no perfil? → Todos → Salvar preferências**.
 
 ![Catálogo com um cartaz em foco](docs/screenshots/catalogo.png)
 
@@ -31,3 +31,5 @@ Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, 
 Em [Preferências de cookies](http://localhost:52011/cookies), a pessoa pode autorizar ou bloquear os players externos. O padrão é bloqueado; a escolha é guardada em um cookie de preferência por até 180 dias. Os cookies HTTP-only de autenticação são independentes. Antes de publicar, configure um contato real em `VITE_PRIVACY_EMAIL` durante o build e revise as políticas para o ambiente de hospedagem.
 
 No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou use o lápis **Editar perfil** para editar as duas juntas. Nos filmes avaliados, a estrela no cartaz mostra a nota dada por aquele perfil; nos favoritos, mostra a média do filme.
+
+A capa horizontal (4:1) pode ser trocada pelo titular no perfil. Em **Configurações → Preferências**, defina a visibilidade dos favoritos. A atividade só carrega a categoria aberta; os retratos do elenco são buscados ao expandir a ficha do filme. A análise opcional de comportamento é própria, sem dependência do Clarity: o relatório administrativo de cliques e sequências está documentado no README da API.

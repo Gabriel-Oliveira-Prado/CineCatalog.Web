@@ -1,5 +1,6 @@
-import {Link} from 'react-router-dom';
+import {Link,NavLink} from 'react-router-dom';
 import {useMediaConsent,setMediaAllowed} from '../hooks/useMediaConsent';
+import {useBehaviorConsent,chooseBehavior} from '../hooks/useBehavior';
 import styles from './Legal.module.css';
 
 // Documentos próprios do CineCatalog: cada seção tem endereço direto e descreve recursos disponíveis.
@@ -12,27 +13,33 @@ const terms = [
 ];
 const privacy = [
   ['Conta e autenticação', <>Usamos seu nome, e-mail e informações de autenticação para manter sua conta. O e-mail não é exibido no perfil público. Cookies essenciais identificam e renovam sua sessão.</>],
-  ['O que outras pessoas veem', <>Seu nome, foto, bio, notas e comentários aparecem no perfil público. Seus favoritos só são exibidos se essa opção estiver habilitada nas configurações. A lista Quero assistir e o histórico de atividade não são públicos.</>],
+  ['O que outras pessoas veem', <>Seu nome, foto, capa, bio, notas e comentários aparecem no perfil público. Seus favoritos só são exibidos se essa opção estiver habilitada em Preferências. A lista Quero assistir e o histórico de atividade não são públicos.</>],
   ['Histórico e listas', <>Ao usar uma conta, registramos os filmes que você abre, as alterações nas listas e as avaliações para compor Minha atividade. Não inclua dados sensíveis em comentários públicos.</>],
   ['Serviços externos', <>O navegador busca capas nos servidores de imagens e fontes no Google Fonts. Esses serviços recebem dados técnicos da conexão, como o endereço IP. O player de trailer só é carregado após você permitir mídia externa nas <Link to="/cookies">preferências de cookies</Link>.</>],
-  ['Seus controles', <>Nas configurações é possível corrigir seus dados, alterar a publicidade dos favoritos e excluir a conta. Você pode editar ou excluir comentários na ficha do filme. Consulte também os <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares">direitos dos titulares na ANPD</a>.</>],
+  ['Análise opcional de navegação', <>Com autorização neste navegador, o CineCatalog registra cliques e faixas de rolagem de visitantes na página inicial e no catálogo sem busca. O relatório agrupa posições em uma grade e reproduz a sequência de ações, sem capturar a tela. As amostras não incluem nome, conta, endereço de página, IP, campos digitados ou comentários. São excluídas após sete dias na próxima limpeza horária. Você pode interromper a coleta em <Link to="/cookies">Preferências de cookies</Link>.</>],
+  ['Seus controles', <>Nas configurações é possível corrigir seus dados, excluir a conta e abrir Preferências para escolher a visibilidade dos favoritos. Você pode editar ou excluir comentários na ficha do filme. Consulte também os <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares">direitos dos titulares na ANPD</a>.</>],
 ];
 function Preferences(){
-  const allowed=useMediaConsent();
+  const allowed=useMediaConsent(),analytics=useBehaviorConsent();
   return <><p>Você pode usar o catálogo sem permitir trailers incorporados.</p>
     <section><h2>Sessão da conta</h2><p>Os cookies essenciais de acesso e renovação são enviados ao servidor para manter o login. O JavaScript não pode lê-los. Sair da conta encerra a sessão neste navegador.</p></section>
     <section><h2>Trailers do YouTube</h2><p>Permitir mídia externa conecta seu navegador ao YouTube quando a página contém um trailer. A preferência vale por até 180 dias neste navegador. Você pode alterá-la aqui a qualquer momento.</p>
     <fieldset><legend>Permitir o carregamento de mídia externa?</legend>
       <label><input type="radio" name="media" checked={!allowed} onChange={()=>setMediaAllowed(false)}/> Não permitir</label>
       <label><input type="radio" name="media" checked={allowed} onChange={()=>setMediaAllowed(true)}/> Permitir</label>
-    </fieldset><p role="status">{allowed?'Mídia externa permitida.':'Mídia externa bloqueada.'}</p></section></>;
+    </fieldset><p role="status">{allowed?'Mídia externa permitida.':'Mídia externa bloqueada.'}</p></section>
+    <section><h2>Mapa de cliques e rolagem</h2><p>Opcional e desligado por padrão. A escolha fica no armazenamento local deste navegador. Nenhuma imagem da tela é gravada. Sinais de não rastrear do navegador têm prioridade.</p>
+      <fieldset><legend>Permitir análise de navegação como visitante?</legend>
+      <label><input type="radio" name="analytics" checked={!analytics} onChange={()=>chooseBehavior(false)}/>Não permitir</label>
+      <label><input type="radio" name="analytics" checked={analytics} onChange={()=>chooseBehavior(true)}/>Permitir análise</label></fieldset></section></>;
 }
 export default function Legal({privacy:privatePage=false,cookies=false}){
   const sections=privatePage?privacy:terms;
-  return <article className={styles.legal}><header><p>CineCatalog · Informações</p><h1>{cookies?'Preferências de cookies':privatePage?'Política de privacidade':'Termos de uso'}</h1></header>
+  return <div className={styles.frame}><nav className={styles.documents} aria-label="Documentos do CineCatalog"><strong>Informações</strong>
+      <NavLink to="/termos">Termos de uso</NavLink><NavLink to="/privacidade">Privacidade</NavLink><NavLink to="/cookies">Preferências de cookies</NavLink></nav>
+    <article className={styles.legal}><header><p>CineCatalog · Informações</p><h1>{cookies?'Preferências de cookies':privatePage?'Política de privacidade':'Termos de uso'}</h1><small>Atualizado em 12 de dezembro de 2026</small></header>
     {cookies?<Preferences/>:<><nav aria-label="Nesta página"><strong>Nesta página</strong><ol>{sections.map(([title],i)=><li key={title}><a href={'#sec-'+(i+1)}>{title}</a></li>)}</ol></nav>
-      {sections.map(([title,body],i)=><section key={title} id={'sec-'+(i+1)}><h2>{title}</h2><p>{body}</p></section>)}</>}
+      {sections.map(([title,body],i)=><section key={title} id={'sec-'+(i+1)}><h2>{i+1}. {title}</h2><p>{body}</p></section>)}</>}
     {privatePage && import.meta.env.VITE_PRIVACY_EMAIL && <p>Contato sobre dados pessoais: <a href={'mailto:'+import.meta.env.VITE_PRIVACY_EMAIL}>{import.meta.env.VITE_PRIVACY_EMAIL}</a>.</p>}
-    <aside><Link to="/termos">Termos de uso</Link><Link to="/privacidade">Privacidade</Link><Link to="/cookies">Cookies</Link></aside>
-  </article>;
+  </article></div>;
 }

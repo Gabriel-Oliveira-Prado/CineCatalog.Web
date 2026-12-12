@@ -195,3 +195,9 @@
 .activityList small {font-size:.9rem;}
 .activityNav {margin-top:16px;}
 @media(max-width:600px){.sidebarCard {display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;text-align:left;align-items:center;} .sidebarCard .avatar {grid-column:1;grid-row:1/4;width:64px;height:64px;margin:0;} .sidebarCard .userName,.sidebarCard .userEmail,.personalize {grid-column:2; margin:0;} .sidebarCard .divider {grid-column:1/-1;margin:10px 0;} .metaItem {grid-column:1/-1;flex-direction:row;gap:8px; flex-wrap:wrap;} .metaLabel {font-size:.7rem;} .metaValue {font-size:.9rem;} .activityToolbar label {flex-wrap:wrap;} }
+.visibility {border:0;display:grid;gap:12px;margin:0 0 20px;}
+.visibility legend {font-weight:700;margin-bottom:12px;}
+.visibility input {accent-color:var(--primary-color);}
+@media(max-width:600px){.activitySummary {flex-direction:column;align-items:stretch;} .activitySummary .activityLink {align-self:center;} .passwordCard .actions,.deleteCard .actions {justify-content:center;} .deleteCard > button {display:flex;margin-inline:auto;}}
+.dangerActions {display:flex;} @media(max-width:600px){.dangerActions {justify-content:center;}}
+.groupToggle {width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--surface-color);color:var(--text-main);border:0;border-bottom:1px solid var(--surface-hover);font:600 1rem var(--font-body);cursor:pointer;}

@@ -4,6 +4,7 @@ import { Menu, X, Search, Film, Bookmark, Heart, User, Settings, History, Home, 
 import { useAuth } from '../../context/AuthContext';
 import styles from './SiteNavigation.module.css';
 
+import {avatarSource} from '../../utils/avatarSource';
 import SignOutButton from '../../pages/Profile/SignOutButton';
 import { useScreenDirectory } from '../../context/ScreenDirectory';
 
@@ -12,7 +13,7 @@ const links = [['/', 'Início', Home], ['/catalogo','Catálogo', Film]];
 const account = [['/perfil','Meu perfil',User],['/favoritos','Favoritos',Heart],['/quero-assistir','Quero assistir',Bookmark],
   ['/perfil/atividade','Minha atividade',History]];
 export default function SiteNavigation() {
-  const {isAuthenticated} = useAuth();
+  const {isAuthenticated,user} = useAuth();
   const directory=useScreenDirectory();
   const visible=path=>!directory || directory.visible(path);
   const drawer = useRef(null);
@@ -47,7 +48,7 @@ export default function SiteNavigation() {
   },[]);
   return <div className={styles.bar}>
     <button type="button" className={styles.icon} aria-label="Abrir menu" aria-haspopup="dialog" onClick={()=>drawer.current.showModal()}><Menu /></button>
-    <Link className={styles.brand} to="/" aria-label="CineCatalog, início"><span>Cine<i>Catalog</i></span></Link>
+    <Link className={styles.brand} to="/" aria-label="CineCatalog, início"><img src="/brand/cinecatalog.svg" alt="CineCatalog" width="148" height="34"/></Link>
     <div className={styles.tools}>
       <form role="search" aria-label="Pesquisa de filmes" className={`${styles.search} ${mobileSearch?styles.openSearch:''}`}
         onKeyDown={e=>{if(e.key==='Escape'&&mobileSearch){setMobileSearch(false);searchToggle.current?.focus();}}}
@@ -60,10 +61,10 @@ export default function SiteNavigation() {
     </div>
     <dialog ref={drawer} className={styles.drawer} aria-label="Menu principal" onClick={e=>{if(e.target===drawer.current)drawer.current.close();}}>
       <div className={styles.panel}>
-        <div className={styles.drawerHead}><strong>CineCatalog</strong><button className={styles.icon} aria-label="Fechar menu" onClick={()=>drawer.current.close()}><X/></button></div>
+        <div className={styles.drawerHead}><img src="/brand/cinecatalog.svg" alt="CineCatalog" width="145" height="33"/><button className={styles.icon} aria-label="Fechar menu" onClick={()=>drawer.current.close()}><X/></button></div>
         <nav aria-label="Navegação principal">{[...links,...(isAuthenticated?account:[['/login','Entrar',LogIn]])].filter(([path])=>visible(path)).map(([path,label,Icon])=>
           <NavLink key={path} end to={path} onClick={()=>drawer.current.close()}><Icon size={18} aria-hidden="true"/>{label}</NavLink>)}</nav>
-        {isAuthenticated && <div className={styles.bottom}>{visible("/configuracoes") && <NavLink to="/configuracoes" onClick={()=>drawer.current.close()}><Settings size={18}/>Configurações da conta</NavLink>}<SignOutButton beforeConfirm={()=>drawer.current.close()}/></div>}
+        {isAuthenticated && <div className={styles.bottom}><div className={styles.accountId}><img src={avatarSource(user?.avatarUrl)} alt="" width="40" height="40"/><strong>{user?.name}</strong></div>{visible("/configuracoes") && <NavLink to="/configuracoes" onClick={()=>drawer.current.close()}><Settings size={18}/>Configurações da conta</NavLink>}<SignOutButton beforeConfirm={()=>drawer.current.close()}/></div>}
       </div>
     </dialog>
   </div>;

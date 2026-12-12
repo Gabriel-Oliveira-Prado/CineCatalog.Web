@@ -7,7 +7,7 @@
 }
 
 .header {
-  height: 80px;
+  height: 60px;
   background-color: rgba(10, 13, 20, 0.8);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.02);
@@ -147,7 +147,7 @@
   .authMain { background-image:url('/images/auth/cinema-cc-portrait.webp'); background-position:center top; }
 }
 @media(max-width:700px) {
-  .header { height:auto; min-height:64px; }
+  .header { height:auto; min-height:54px; }
   .headerContent { flex-wrap:wrap; padding-block:8px; gap:6px; }
   .logo { font-size:1.55rem; }
   .nav { flex-wrap:wrap;gap:12px; }
@@ -156,11 +156,11 @@
 /* O cabeçalho acompanha o sentido da rolagem, inclusive sobre o rodapé. */
 .header { position:fixed; inset:0 0 auto; transition:transform .18s ease; }
 .hiddenHeader:not(:has(:focus-visible,dialog[open])) { transform:translateY(-105%); }
-.appContainer:not(.edge) { padding-top:80px; }
+.appContainer:not(.edge) { padding-top:60px; }
 .edge { padding-top:0; }
 .footer { position:relative; padding-top:50px; }
 .footerMark { position:absolute; top:0; left:50%; transform:translate(-50%,-50%); background:var(--bg-color); padding:5px 8px; width:70px; height:auto; }
 .about { color:var(--text-muted); max-width:48ch; font-size:.9rem; margin-top:.35rem; }
 @media(max-width:768px){.about {margin-inline:auto;}}
-@media(max-width:700px){.appContainer:not(.edge){padding-top:64px;}}
+@media(max-width:700px){.appContainer:not(.edge){padding-top:54px;}}
 @media(prefers-reduced-motion:reduce){.header {transition:none;}}
