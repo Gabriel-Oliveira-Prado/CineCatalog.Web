@@ -1,6 +1,6 @@
 /** Carrega a ficha do filme e integra listas pessoais, avaliações, streaming e trailer. */
 import { useScreenDirectory } from '../../context/ScreenDirectory';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useId } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Star, Clock, Calendar, Film, AlertCircle, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
@@ -17,6 +17,30 @@ import WatchlistButton from './WatchlistButton';
 import {useMediaConsent,setMediaAllowed} from '../../hooks/useMediaConsent';
 import CastPanel from './CastPanel';
 import StarRating from './StarRating';
+
+const commentLimit = 2000;
+
+function CommentField({ value, onChange, placeholder }) {
+  const id = useId();
+  return <>
+    <textarea aria-label="Comentário" aria-describedby={id} placeholder={placeholder}
+      value={value} onChange={e => onChange(e.target.value)}
+      className={styles.commentTextarea} maxLength={commentLimit} required />
+    <small className={styles.counter} id={id}>{value.length}/{commentLimit} caracteres</small>
+  </>;
+}
+
+function validComment(value) {
+  if (!/[^\s\p{Cf}]/u.test(value)) {
+    toast.error('Escreva um comentário antes de enviar.');
+    return false;
+  }
+  if (value.length > commentLimit || /\p{Cc}/u.test(value.replace(/[\t\r\n]/g, ''))) {
+    toast.error('Use até 2.000 caracteres, sem caracteres de controle.');
+    return false;
+  }
+  return true;
+}
 
 const MovieDetails = () => {
   const directory=useScreenDirectory();
@@ -171,6 +195,7 @@ const MovieDetails = () => {
       toast.error('Selecione uma nota de 1 a 5.');
       return;
     }
+    if (!validComment(commentInput)) return;
     addReviewMutation.mutate({
       rating: ratingInput,
       comment: commentInput.trim(),
@@ -186,6 +211,7 @@ const MovieDetails = () => {
 
   const handleEditSubmit = (e) => {
     e.preventDefault();
+    if (!validComment(editComment)) return;
     updateReviewMutation.mutate({
       reviewId: editingReview.id,
       updatedFields: {
@@ -441,14 +467,8 @@ const MovieDetails = () => {
                   <form onSubmit={handleAddReviewSubmit}>
                     <StarRating value={ratingInput} onChange={setRatingInput} />
 
-                    <textarea
-                      placeholder="Deixe sua opinião sincera sobre o filme..."
-                      value={commentInput}
-                      onChange={(e) => setCommentInput(e.target.value)}
-                      className={styles.commentTextarea}
-                      maxLength={2000}
-                      required
-                    ></textarea>
+                    <CommentField value={commentInput} onChange={setCommentInput}
+                      placeholder="Deixe sua opinião sincera sobre o filme..." />
 
                     <Button
                       type="submit"
@@ -601,14 +621,7 @@ const MovieDetails = () => {
           <form onSubmit={handleEditSubmit}>
             <StarRating value={editRating} onChange={setEditRating} />
 
-            <textarea
-              placeholder="Edite seu comentário..."
-              value={editComment}
-              onChange={(e) => setEditComment(e.target.value)}
-              className={styles.commentTextarea}
-              maxLength={2000}
-              required
-            ></textarea>
+            <CommentField value={editComment} onChange={setEditComment} placeholder="Edite seu comentário..." />
 
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <Button

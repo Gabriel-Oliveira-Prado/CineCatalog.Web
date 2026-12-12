@@ -17,7 +17,7 @@ it.each([
   client.setQueryData(['movie', 'filme-1'], {
     id: 'filme-1', title: 'Horizonte', averageRating: 4, reviewsCount: 1,
     reviews: [{ id: 'avaliacao-1', userId: 'usuario-1', userName: 'Visitante', rating: 4,
-      comment: 'Gostei do filme.', createdAt: '2026-12-06T12:00:00Z', updatedAt }],
+      comment: "D'Artagnan <em>excelente</em>", createdAt: '2026-12-06T12:00:00Z', updatedAt }],
   });
 
   try {
@@ -27,6 +27,8 @@ it.each([
       </QueryClientProvider>
     </MemoryRouter>);
 
+    const comment = screen.getByText("D'Artagnan <em>excelente</em>", { selector: 'p' });
+    expect(comment.childElementCount).toBe(0);
     const date = screen.getByText('06/12/2026', { selector: 'time' });
     expect(date).toHaveAttribute('dateTime', '2026-12-06T12:00:00Z');
     const times = date.parentElement.querySelectorAll('time');

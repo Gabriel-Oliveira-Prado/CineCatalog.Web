@@ -1,5 +1,6 @@
 import { useState, useRef, useId } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { Settings } from 'lucide-react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
@@ -34,7 +35,7 @@ function ReviewPoster({review:r}) {
     <dialog ref={dialog} className={styles.reviewDialog} aria-label={'Avaliação de '+r.movieTitle}>
       <p className={styles.score}>{r.rating} de 5 estrelas · {new Date(r.activityAt).toLocaleDateString('pt-BR')}</p>
       <h2>{r.movieTitle}</h2><p className={styles.comment}>{r.comment || 'Avaliação sem comentário.'}</p>
-      <div className={styles.actions}><Link to={'/filme/'+r.movieId+'/'+slugify(r.movieTitle)}>Abrir filme</Link><button type="button" autoFocus onClick={()=>dialog.current.close()}>Fechar</button></div>
+      <div className={styles.actions}><Link to={'/filme/'+r.movieId+'/'+slugify(r.movieTitle)}>Abrir filme</Link><Button autoFocus onClick={()=>dialog.current.close()}>Fechar</Button></div>
     </dialog>
   </>;
 }
@@ -53,17 +54,25 @@ function ProfileView({id, user}) {
     </section>;
   const {person, favorites, reviews} = data;
   const own = user?.id===person.id;
+  const editable = own && (!directory || directory.find('/perfil')?.allowed);
   return <div className={styles.profile}>
-    <ProfileCover person={person} editable={own && (!directory || directory.find('/perfil')?.allowed)}/>
-    <header className={styles.identity}>
-      {own && (!directory || directory.find('/perfil')?.allowed) ? <ProfileEditor person={person}/> : <>
-      <img src={avatarSource(person.avatarUrl)} referrerPolicy="no-referrer" alt="" width="72" height="72" />
-      <div className={styles.identityText}><h1>{person.name}</h1>
-        {person.bio && <p className={styles.bio}>{person.bio}</p>}</div>
-      </>}
+    <header className={styles.masthead}>
+      <ProfileCover person={person} editable={editable}/>
+      <div className={styles.identity}>
+        {editable ? <ProfileEditor person={person}/> : <>
+          <img src={avatarSource(person.avatarUrl)} referrerPolicy="no-referrer" alt="" width="120" height="120" />
+          <div className={styles.identityText}><h1>{person.name}</h1>
+            {person.bio && <p className={styles.bio}>{person.bio}</p>}</div>
+        </>}
+        {own && (!directory || (directory.visible('/configuracoes') && directory.find('/configuracoes')?.allowed)) &&
+          <Link className={styles.settings} to="/configuracoes" aria-label="Configurações da conta" title="Configurações da conta">
+            <Settings size={23} aria-hidden="true" />
+          </Link>}
+      </div>
     </header>
     <section className={styles.section} aria-labelledby="rated-heading">
-      <div className={styles.sectionHead}><div><h2 id="rated-heading">Filmes avaliados</h2><p>Mais recentes primeiro. Selecione um cartaz para ler a avaliação.</p></div>
+      <div className={styles.sectionHead}>
+        <h2 id="rated-heading">Filmes avaliados <span>{reviews.totalCount}</span></h2>
         <label className={styles.filter}>Filtrar por nota
           <select value={stars} onChange={e=>{setStars(e.target.value);setReviewsPage(1);}}>
             <option value="">Todas as notas</option>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} {n===1?'estrela':'estrelas'}</option>)}
@@ -75,7 +84,7 @@ function ProfileView({id, user}) {
       <ul className={styles.reviewGrid}>{reviews.items.map(r=><li key={r.movieId}><ReviewPoster review={r}/></li>)}</ul></div>
       <Pages result={reviews} page={reviewsPage} setPage={setReviewsPage} label="Páginas de avaliações" />
     </section>
-    <section className={styles.section}><h2>Favoritos</h2>
+    <section className={styles.section}><h2>Favoritos {favorites && <span>{favorites.totalCount}</span>}</h2>
       {!favorites ? <p>{own ? <>Seus favoritos estão privados.</> : 'Esta pessoa não compartilha seus favoritos.'}</p> :
         <>{favorites.items.length===0 && <p>Nenhum favorito nesta página.</p>}
         <ul className={styles.posters}>{favorites.items.map(m=><li key={m.id}><Link to={`/filme/${m.id}/${slugify(m.title)}`}>

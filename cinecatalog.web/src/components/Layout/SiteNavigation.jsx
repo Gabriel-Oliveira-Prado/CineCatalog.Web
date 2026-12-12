@@ -64,7 +64,19 @@ export default function SiteNavigation() {
         <div className={styles.drawerHead}><img src="/brand/cinecatalog.svg" alt="CineCatalog" width="145" height="33"/><button className={styles.icon} aria-label="Fechar menu" onClick={()=>drawer.current.close()}><X/></button></div>
         <nav aria-label="Navegação principal">{[...links,...(isAuthenticated?account:[['/login','Entrar',LogIn]])].filter(([path])=>visible(path)).map(([path,label,Icon])=>
           <NavLink key={path} end to={path} onClick={()=>drawer.current.close()}><Icon size={18} aria-hidden="true"/>{label}</NavLink>)}</nav>
-        {isAuthenticated && <div className={styles.bottom}><div className={styles.accountId}><img src={avatarSource(user?.avatarUrl)} alt="" width="40" height="40"/><strong>{user?.name}</strong></div>{visible("/configuracoes") && <NavLink to="/configuracoes" onClick={()=>drawer.current.close()}><Settings size={18}/>Configurações da conta</NavLink>}<SignOutButton beforeConfirm={()=>drawer.current.close()}/></div>}
+        {isAuthenticated && <div className={styles.bottom}>
+          <div className={styles.accountId}>
+            <img src={avatarSource(user?.avatarUrl)} alt="" width="44" height="44" />
+            <div>
+              <strong>{user?.name}</strong>
+              {visible('/configuracoes') &&
+                <NavLink to="/configuracoes" onClick={() => drawer.current.close()}>
+                  Configurações da conta <Settings size={19} aria-hidden="true" />
+                </NavLink>}
+            </div>
+          </div>
+          <SignOutButton beforeConfirm={() => drawer.current.close()} />
+        </div>}
       </div>
     </dialog>
   </div>;

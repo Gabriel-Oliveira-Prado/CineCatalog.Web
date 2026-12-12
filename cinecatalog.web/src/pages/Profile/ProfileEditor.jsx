@@ -1,5 +1,6 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {Camera,Pencil} from 'lucide-react';
+import {Button} from '../../components/ui';
 import {useQueryClient} from '@tanstack/react-query';
 import {toast} from 'react-hot-toast';
 import {useAuth} from '../../context/AuthContext';
@@ -67,19 +68,18 @@ export default function ProfileEditor({person}) {
         <div><button type="submit" disabled={busy}>{busy?'Salvando…':'Salvar bio'}</button><button type="button" onClick={finish} disabled={busy}>Cancelar</button></div>
       </form> : <button ref={bioTrigger} type="button" className={styles.bioTrigger} aria-label="Editar bio" aria-describedby={person.bio?bioId+'-text':undefined} onClick={()=>open('bio')}><span id={bioId+'-text'}>{person.bio || 'Adicionar bio'}</span> <Pencil size={14} aria-hidden="true"/></button>}
     </div>
-    <button type="button" className={styles.edit} onClick={()=>open('all')} disabled={busy || mode==='bio'} aria-label="Editar perfil" title="Editar perfil"><Pencil size={18} aria-hidden="true"/></button>
-    <dialog ref={dialog} aria-label={mode==='photo'?'Alterar foto de perfil':'Editar perfil'} className={styles.reviewDialog} onClose={()=>{attempt.current++;setMode(null);}} onCancel={e=>{if(busy)e.preventDefault();}}>
+    <dialog ref={dialog} aria-label="Alterar foto de perfil" className={styles.reviewDialog} onClose={()=>{attempt.current++;setMode(null);}} onCancel={e=>{if(busy)e.preventDefault();}}>
       <form onSubmit={save} className={styles.editor}>
-        <h2>{mode==='photo'?'Alterar foto de perfil':'Editar perfil'}</h2><p>A foto e a bio aparecem no seu perfil público.</p>
+        <h2>Alterar foto de perfil</h2><p>A foto aparece no seu perfil público.</p>
         <img src={photo?.preview||avatarSource(remove?null:person.avatarUrl)} width="80" height="80" alt="Prévia da foto de perfil"/>
         <label htmlFor={fileId}>Trocar foto</label><input id={fileId} type="file" accept="image/jpeg,image/png,image/webp" onChange={select} disabled={busy}/>
         <small>JPG, PNG ou WebP, até 5 MB. O recorte é quadrado e centralizado.</small>
-        {(!remove && (photo || person.avatarUrl)) && <button type="button" disabled={busy||reading} onClick={()=>{setPhoto(null);setRemove(true);}}>Remover foto</button>}
-        {mode!=='photo' && <><label htmlFor={bioId}>Bio</label><textarea id={bioId} value={bio} maxLength={160} rows="3" onChange={e=>setBio(e.target.value)} disabled={busy}/>
-        <small>{bio.length}/160 caracteres</small></>}
+        {(!remove && (photo || person.avatarUrl)) && <Button variant="secondary" disabled={busy||reading} onClick={()=>{setPhoto(null);setRemove(true);}}>Remover foto</Button>}
         {error && <p role="alert">{error}</p>}
-        <div className={styles.actions}><button type="button" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</button>
-          <button disabled={busy||reading} type="submit">{busy?'Salvando…':reading?'Preparando foto…':'Salvar alterações'}</button></div>
+        <div className={styles.dialogActions}>
+          <Button disabled={busy||reading} type="submit">{busy?'Salvando…':reading?'Preparando foto…':'Salvar alterações'}</Button>
+          <Button variant="danger" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</Button>
+        </div>
       </form>
     </dialog>
   </>;

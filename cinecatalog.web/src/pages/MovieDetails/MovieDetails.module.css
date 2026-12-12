@@ -288,8 +288,16 @@
   font-size: 0.95rem;
   outline: none;
   resize: vertical;
-  margin-bottom: 16px;
+  display: block;
   transition: border-color var(--transition-fast);
+}
+
+.counter {
+  display: block;
+  color: var(--text-muted);
+  text-align: right;
+  margin: 4px 0 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .commentTextarea:focus {
@@ -402,6 +410,7 @@
 }
 
 .reviewComment {
+  overflow-wrap: anywhere;
   color: var(--text-main);
   font-size: 0.95rem;
   line-height: 1.6;

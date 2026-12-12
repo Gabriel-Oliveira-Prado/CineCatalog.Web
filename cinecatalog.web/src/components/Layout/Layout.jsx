@@ -30,7 +30,7 @@ const Layout = () => {
       </header>
     <div className={`${styles.appContainer} ${home ? styles.edge : ''}`}>
 
-      {!home && <div className="sprocket-divider" aria-hidden="true">
+      {!home && !fullProfile && <div className="sprocket-divider" aria-hidden="true">
         <div className="sprocket-holes">
           {[...Array(12)].map((_, i) => (
             <div key={i} className="sprocket-hole"></div>
@@ -38,7 +38,7 @@ const Layout = () => {
         </div>
       </div>}
 
-      <main className={home ? styles.homeMain : authPage ? styles.authMain : styles.main}>
+      <main className={home || fullProfile ? styles.homeMain : authPage ? styles.authMain : styles.main}>
         <div className={(isActive('/catalogo') || ['/termos','/privacidade','/cookies'].includes(location.pathname)) ? styles.wide : home || authPage || fullProfile || location.pathname.startsWith('/filme/') ? undefined : 'container'}>
           <Suspense fallback={
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>

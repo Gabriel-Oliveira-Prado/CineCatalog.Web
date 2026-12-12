@@ -22,9 +22,17 @@ body:has(.drawer[open]) { overflow:hidden; }
 .panel nav a { padding:12px; color:var(--text-main); }
 .panel nav a:hover,.panel nav a[aria-current=page] { background:rgb(76 95 213 / 20%); }
 .search:focus-within,.openSearch { background:var(--bg-color); }
-.bottom { margin-top:auto; display:grid; gap:8px; padding-top:24px; }
-.bottom > button { justify-self:start; min-height:44px; padding:6px 14px; margin-inline-start:4px; font-size:.875rem; }
-.bottom a { display:flex; align-items:center; gap:12px; padding:12px; color:var(--text-main); }
+.panel nav {margin-bottom:20px;}
+.bottom {margin-top:auto; border:1px solid var(--surface-hover); border-radius:12px; background:var(--surface-color); padding:12px; display:grid; gap:14px;}
+.bottom > button {width:100%; border-radius:8px; min-height:42px; padding:8px; font-size:.9rem;}
+.accountId {position:relative; display:flex; align-items:center; gap:10px; line-height:1.4;}
+.accountId:has(a) {padding-right:26px;}
+.accountId img {border-radius:50%; object-fit:cover; flex:none;}
+.accountId strong {overflow-wrap:anywhere;}
+.accountId a {display:block; font-size:.8rem; color:var(--text-muted);}
+.accountId a::after {content:''; position:absolute; inset:0;}
+.accountId a svg {position:absolute; right:0; top:50%; transform:translateY(-50%);}
+.accountId a:is(:hover,:focus-visible,[aria-current=page]) {color:var(--text-main);}
 .drawer[open] { animation:enter .22s ease-out; }
 @keyframes enter { from { transform:translateX(-100%); } to { transform:translateX(0); } }
 @media(prefers-reduced-motion:reduce) { .drawer[open] { animation:none; } }
@@ -38,8 +46,3 @@ body:has(.drawer[open]) { overflow:hidden; }
   .openSearch input { flex:1; width:0; }
 }
 .search input {font-size:.875rem;padding:.35rem .65rem;}
-.bottom {border:1px solid var(--surface-hover);background:var(--surface-color);padding:12px;gap:3px;}
-.accountId {display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--surface-hover);}
-.accountId img {border-radius:50%;object-fit:cover;flex:none;}
-.accountId strong {overflow-wrap:anywhere;}
-.bottom a {padding:8px 4px;}

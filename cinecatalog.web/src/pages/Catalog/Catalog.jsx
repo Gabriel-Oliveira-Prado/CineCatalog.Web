@@ -34,7 +34,7 @@ const Catalog = () => {
   const [isDescending, setIsDescending] = useState(true);
 
   // Debounce para o input de busca (evita requests repetitivos)
-  const debouncedSearch = useDebounce(searchInput, 500);
+  const debouncedSearch = useDebounce(searchInput.trim(), 350);
 
   // Reseta para a página 1 sempre que um filtro mudar
   useEffect(() => {
@@ -77,7 +77,7 @@ const Catalog = () => {
       page,
       pageSize
     ],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const params = {
         PageNumber: page,
         PageSize: pageSize,
@@ -92,11 +92,12 @@ const Catalog = () => {
       if (minRating) params.MinRating = parseFloat(minRating);
       if (minDuration) params.MinDuration = parseInt(minDuration, 10);
 
-      const response = await api.get('/api/Movies', { params });
+      const response = await api.get('/api/Movies', { params, signal });
       return response.data;
     },
     enabled: !loading,
-    placeholderData: (previous, query) => query?.queryKey[1] === user?.id ? previous : undefined,
+    placeholderData: (previous, query) =>
+      query?.queryKey[1] === user?.id && query?.queryKey[2] === debouncedSearch ? previous : undefined,
   });
 
   const clearFilters = () => {
@@ -110,8 +111,7 @@ const Catalog = () => {
     setIsDescending(true);
   };
 
-  const hasActiveFilters =
-    searchInput || genre || director || releaseYear || minRating || minDuration;
+  const hasActiveFilters = genre || director || releaseYear || minRating || minDuration;
 
   // Cálculos de paginação
   const movies = moviesData?.items || [];
@@ -130,7 +130,8 @@ const Catalog = () => {
         <div className={styles.searchWrapper}>
           <Input
             placeholder="Buscar por título, diretor, palavra-chave..."
-
+            aria-label="Buscar no catálogo"
+            maxLength={200}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
           />
@@ -252,8 +253,8 @@ const Catalog = () => {
       )}
 
       {/* Grid de Exibição ou Estados */}
-      {isLoading ? (
-        <div className={styles.grid}>
+      {loading || isLoading || debouncedSearch !== searchInput.trim() ? (
+        <div className={styles.grid} aria-busy="true" aria-label="Buscando filmes">
           {[...Array(pageSize)].map((_, i) => (
             <MovieCardSkeleton key={i} />
           ))}
@@ -269,9 +270,14 @@ const Catalog = () => {
         <div className={styles.statusContainer}>
 
           <h3 className={styles.statusTitle}>Nenhum filme encontrado</h3>
-          <p className={styles.statusText}>Não encontramos produções com os filtros informados. Experimente ajustar sua busca.</p>
+          <p className={styles.statusText}>
+            {hasActiveFilters ? 'Experimente alterar os filtros ou buscar outro título.' : 'Experimente buscar por outra parte do título ou pelo diretor.'}
+          </p>
           {hasActiveFilters && (
             <Button variant="outline" onClick={clearFilters}>Limpar Filtros</Button>
+          )}
+          {!hasActiveFilters && searchInput && (
+            <Button variant="outline" onClick={() => setSearchInput('')}>Limpar busca</Button>
           )}
         </div>
       ) : (
