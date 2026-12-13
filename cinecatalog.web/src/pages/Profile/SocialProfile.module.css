@@ -92,6 +92,28 @@
 .insights { margin:24px var(--gutter) 0; }
 .insights dl { display:flex; gap:clamp(24px,5vw,96px); flex-wrap:wrap; margin-bottom:10px; }
 .insights dt,.insights small { color:var(--text-muted); font-size:.83rem; }
+.insights dl > div { position:relative; min-width:0; }
+.insights button { padding:0; border:0; background:none; color:inherit; text-align:left; font:inherit; cursor:help; }
+/* O valor e o rótulo compartilham a mesma área de toque. */
+.insights button::after { content:""; position:absolute; inset:0; }
+.insights button[aria-describedby] { color:var(--text-main); }
+.hint {
+  position:absolute;
+  z-index:3;
+  bottom:100%;
+  left:0;
+  width:min(15rem, calc(100vw - 40px));
+  padding:10px 13px;
+  border:1px solid var(--surface-hover);
+  border-radius:6px;
+  background:var(--surface-color);
+  color:var(--text-main);
+  font:400 .86rem/1.5 var(--font-body);
+}
+@media(min-width:701px) {
+  .insights dl > div:last-child { min-width:15rem; }
+  .insights dl > div:last-child .hint { left:auto; right:0; }
+}
 .insights dd { font-size:1.3rem; line-height:1.4; font-weight:750; margin:4px 0 0; }
 .insights dl div:last-child dd { font-size:1rem; line-height:1.8; }
 .comments { list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 5%; }
@@ -108,6 +130,7 @@
 @media(max-width:700px) {
   .comments { grid-template-columns:1fr; }
   .insights dl { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .insights dl > div:nth-child(even) .hint { left:auto; right:0; }
   .insights dd { font-size:1.15rem; }
   .insights dl div:last-child dd { font-size:.9rem; line-height:1.4; }
 }

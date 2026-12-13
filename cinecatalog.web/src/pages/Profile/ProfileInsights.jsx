@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ReviewText from '../../components/ReviewText';
 import ReviewTimestamp from '../MovieDetails/ReviewTimestamp';
@@ -5,18 +6,52 @@ import { slugify } from '../../utils/slugify';
 import styles from './SocialProfile.module.css';
 
 export function Stats({ stats }) {
+  const [active, setActive] = useState(null);
+  const group = useRef(null);
+  const id = useId();
+  useEffect(() => {
+    if (active === null) return;
+    const dismiss = event => {
+      if (event.key === 'Escape' || !group.current?.contains(event.target)) setActive(null);
+    };
+    document.addEventListener('keydown', dismiss);
+    document.addEventListener('pointerdown', dismiss);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      document.removeEventListener('pointerdown', dismiss);
+    };
+  }, [active]);
+
   if (!stats?.rated) return null;
   const hours = Math.floor(stats.minutes / 60);
   const minutes = stats.minutes % 60;
   const time = [hours && hours + 'h', minutes && minutes + 'min'].filter(Boolean).join(' ');
+  const metrics = [
+    ['Filmes avaliados', stats.rated, 'Cada filme com nota conta uma vez, mesmo que a avaliação seja editada.'],
+    ['Nota média', <>{stats.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <small>/ 5</small></>,
+      'Média de todas as notas dadas por este perfil, de 1 a 5 estrelas.'],
+    ['Tempo assistido estimado', time || 'Sem duração', stats.knownDurations < stats.rated
+      ? 'Soma a duração dos filmes avaliados. Filmes sem duração conhecida ficam de fora.'
+      : 'Soma a duração de todos os filmes avaliados por este perfil.'],
+    ['Gêneros favoritos', stats.genres.length ? stats.genres.join(' · ') : 'Sem notas de 4 ou 5 estrelas',
+      'Os três gêneros mais frequentes entre os filmes que receberam 4 ou 5 estrelas.'],
+  ];
   return <section className={styles.insights} aria-label="Estatísticas do perfil">
-    <dl>
-      <div><dt>Filmes avaliados</dt><dd>{stats.rated}</dd></div>
-      <div><dt>Nota média</dt><dd>{stats.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <small>/ 5</small></dd></div>
-      <div><dt>Tempo assistido estimado</dt><dd>{time || 'Sem duração'}</dd></div>
-      <div><dt>Gêneros favoritos</dt><dd>{stats.genres.length ? stats.genres.join(' · ') : 'Sem notas de 4 ou 5 estrelas'}</dd></div>
+    <dl ref={group}>
+      {metrics.map(([label, value, hint], index) => {
+        const open = active === index;
+        const hintId = id + '-' + index;
+        return <div key={label}
+          onPointerEnter={e => { if (e.pointerType !== 'touch') setActive(index); }}
+          onPointerLeave={e => { if (e.pointerType !== 'touch') setActive(null); }}>
+          <dt><button type="button" aria-describedby={open ? hintId : undefined}
+            onFocus={e => { if (e.target.matches(':focus-visible')) setActive(index); }}
+            onBlur={() => setActive(null)}
+            onClick={() => setActive(open ? null : index)}>{label}</button></dt>
+          <dd>{value}{open && <span role="tooltip" id={hintId} className={styles.hint}>{hint}</span>}</dd>
+        </div>;
+      })}
     </dl>
-    <small>O tempo soma a duração dos filmes avaliados{stats.knownDurations < stats.rated && ' com duração conhecida'}. Os gêneros são os que mais receberam 4 ou 5 estrelas.</small>
   </section>;
 }
 
