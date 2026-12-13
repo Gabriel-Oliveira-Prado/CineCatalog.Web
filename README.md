@@ -20,7 +20,9 @@ Login e cadastro compartilham um [fundo de cinema original](docs/design/fundo-ci
 
 Busque um filme na barra superior ou no catálogo. Em uma pesquisa, o título e o ano ficam abaixo do cartaz. A ordenação **Relevância** considera título, continuações, popularidade e volume de votos. Em **Filtros**, é possível escolher outra ordem. Sem busca, o catálogo começa pelos adicionados recentemente.
 
-O atalho **Meu perfil** abre `/perfil` usando a sessão atual. Links em comentários continuam abrindo o perfil público por ID.
+Na barra de pesquisa, digite ao menos dois caracteres para ver sugestões com cartaz e ano. Selecione com as setas e Enter, clique ou toque. Enter sem seleção abre o catálogo. Use **Filtros → Plataforma de streaming** para consultar as ofertas regionais, incluindo aluguel e compra. Nas fichas com coleção, os filmes da franquia aparecem em ordem de lançamento.
+
+**Para você** usa avaliações e favoritos da conta conectada quando há filmes compatíveis no catálogo. O atalho **Meu perfil** abre `/perfil` usando a sessão atual. O perfil mostra os comentários mais recentes, os gêneros mais bem avaliados e uma estimativa do tempo assistido com base nas durações conhecidas dos filmes avaliados. A edição da capa permite ajustar o recorte 4:1 por arraste, setas e zoom antes do envio.
 
 Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, execute `npm ci` e `npm run dev`. Acesse [o catálogo local](http://localhost:52011/).
 

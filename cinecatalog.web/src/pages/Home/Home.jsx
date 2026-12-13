@@ -16,6 +16,12 @@ const Home = () => {
   const { user, loading } = useAuth();
   const directory=useScreenDirectory();
   const { data: favorites } = useFavorites();
+  const { data: picks } = useQuery({
+    queryKey: ['recommendations', user?.id],
+    enabled: !loading && Boolean(user?.id),
+    queryFn: async ({ signal }) => (await api.get('/api/Movies/recommendations', { signal })).data,
+    gcTime: 0, retry: false,
+  });
 
   // Busca os filmes populares em alta (trending) do TMDb para a seção Hero/Destaque
   const { data: trendingData, isLoading: trendingLoading, isError: trendingError } = useQuery({
@@ -63,6 +69,9 @@ const Home = () => {
         message={trendingError ? 'Não foi possível carregar os filmes em alta.' : 'Nenhum filme em alta no momento.'} />
       {user && (!directory || directory.visible("/favoritos")) && favorites?.length > 0 && (
         <MovieShelf title="Seus favoritos" movies={favorites} grid={grid} />
+      )}
+      {user && Array.isArray(picks) && picks.length > 0 && (
+        <MovieShelf title="Para você" movies={picks} grid={grid} />
       )}
     </div>
   );

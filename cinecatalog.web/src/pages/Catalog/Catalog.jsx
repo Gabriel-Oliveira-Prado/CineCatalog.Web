@@ -26,6 +26,13 @@ const Catalog = () => {
 
   // Estados de filtros
   const [genre, setGenre] = useState('');
+  const [provider, setProvider] = useState('');
+  const platforms = useQuery({
+    queryKey: ['streaming-providers'],
+    enabled: showFilters,
+    staleTime: 3600000,
+    queryFn: async ({ signal }) => (await api.get('/api/Movies/platforms', { signal })).data,
+  });
   const [director, setDirector] = useState('');
   const [releaseYear, setReleaseYear] = useState('');
   const [minRating, setMinRating] = useState('');
@@ -40,7 +47,7 @@ const Catalog = () => {
   // Reseta para a página 1 sempre que um filtro mudar
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, genre, director, releaseYear, minRating, minDuration, sortBy, isDescending]);
+  }, [debouncedSearch, genre, provider, director, releaseYear, minRating, minDuration, sortBy, isDescending]);
 
   // Rola para o topo da página suavemente quando a página muda
   useEffect(() => {
@@ -68,6 +75,7 @@ const Catalog = () => {
       'movies',
       user?.id,
       debouncedSearch,
+      provider,
       genre,
       director,
       releaseYear,
@@ -88,6 +96,7 @@ const Catalog = () => {
 
       if (debouncedSearch) params.Search = debouncedSearch;
       if (genre) params.Genre = genre;
+      if (provider) params.ProviderId = Number(provider);
       if (director) params.Director = director;
       if (releaseYear) params.ReleaseYear = parseInt(releaseYear, 10);
       if (minRating) params.MinRating = parseFloat(minRating);
@@ -98,12 +107,13 @@ const Catalog = () => {
     },
     enabled: !loading,
     placeholderData: (previous, query) =>
-      query?.queryKey[1] === user?.id && query?.queryKey[2] === debouncedSearch ? previous : undefined,
+      query?.queryKey[1] === user?.id && query?.queryKey[2] === debouncedSearch && query?.queryKey[3] === provider ? previous : undefined,
   });
 
   const clearFilters = () => {
     setSearchInput('');
     setGenre('');
+    setProvider('');
     setDirector('');
     setReleaseYear('');
     setMinRating('');
@@ -112,7 +122,7 @@ const Catalog = () => {
     setIsDescending(true);
   };
 
-  const hasActiveFilters = genre || director || releaseYear || minRating || minDuration;
+  const hasActiveFilters = genre || provider || director || releaseYear || minRating || minDuration;
 
   // Cálculos de paginação
   const movies = moviesData?.items || [];
@@ -155,6 +165,17 @@ const Catalog = () => {
       {/* Painel de Filtros Avançado */}
       {showFilters && (
         <div className={styles.filtersPanel}>
+          <div className={styles.filterGroup}>
+            <label htmlFor="platform" className={styles.filterLabel}>Plataforma de streaming</label>
+            <select id="platform" className={styles.selectInput} value={provider}
+              disabled={platforms.isLoading} onChange={e => setProvider(e.target.value)}>
+              <option value="">{platforms.isLoading ? 'Carregando…' : 'Todas as plataformas'}</option>
+              {Array.isArray(platforms.data) && platforms.data.map(item =>
+                <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+            {platforms.isError ? <button type="button" className={styles.toggleFiltersBtn} onClick={() => platforms.refetch()}>Recarregar plataformas</button>
+              : <small className={styles.filterLabel}>Inclui aluguel e compra · JustWatch via TMDB</small>}
+          </div>
           <div className={styles.filterGroup}>
             <label className={styles.filterLabel}>Gênero</label>
             <select

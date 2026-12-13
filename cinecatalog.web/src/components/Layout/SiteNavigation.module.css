@@ -5,7 +5,12 @@
 .brand img { display:block; }
 .brand span { display:inline; }
 .tools { display:flex; gap:1rem; align-items:center; justify-self:end; }
-.search { display:flex; align-items:center; background:rgb(10 13 20 / 28%); border:1px solid rgb(190 200 220 / 40%); }
+.search { position:relative; display:flex; align-items:center; background:rgb(10 13 20 / 28%); border:1px solid rgb(190 200 220 / 40%); }
+.suggestions { position:absolute; inset:calc(100% + 6px) 0 auto auto; width:min(385px,100vw - 28px); max-height:min(65dvh,490px); overflow-y:auto; overscroll-behavior:contain; list-style:none; padding:4px; background:var(--surface-color); border:1px solid var(--surface-hover); color:var(--text-main); }
+.suggestions li { display:grid; grid-template-columns:42px 1fr; align-items:center; gap:12px; min-height:70px; padding:6px 10px; cursor:pointer; font-size:.92rem; overflow-wrap:anywhere; }
+.suggestions li:is(:hover,[aria-selected=true]) { background:var(--surface-hover); }
+.suggestions img { display:block; object-fit:cover; }
+.suggestions small { display:block; color:var(--text-muted); margin-top:4px; }
 .search input { width:clamp(7rem,11vw,12rem); min-width:0; border:0; background:none; color:var(--text-main); padding:.55rem .75rem; }
 .search button { width:32px; height:31px; }
 .catalog { color:var(--text-main); }
@@ -44,5 +49,9 @@ body:has(.drawer[open]) { overflow:hidden; }
   .catalog,.search { display:none; }
   .openSearch { display:flex; position:absolute; inset:calc(100% + 10px) 12px auto; padding:3px; }
   .openSearch input { flex:1; width:0; }
+  .openSearch input[type=search] { font-size:16px; }
+  .suggestions { width:100%; max-height:calc(100dvh - 125px); }
+  .suggestions li { min-height:60px; grid-template-columns:32px 1fr; }
+  .suggestions img { width:32px; height:48px; }
 }
 .search input {font-size:.875rem;padding:.35rem .65rem;}

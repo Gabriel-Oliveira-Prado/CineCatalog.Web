@@ -13,6 +13,7 @@ const Login = lazy(() => import('./pages/Login/Login'));
 const Register = lazy(() => import('./pages/Register/Register'));
 const Catalog = lazy(() => import('./pages/Catalog/Catalog'));
 const MovieDetails = lazy(() => import('./pages/MovieDetails/MovieDetails'));
+const ExternalMovie = lazy(() => import('./pages/MovieDetails/ExternalMovie'));
 const Favorites = lazy(() => import('./pages/Favorites/Favorites'));
 const Preferences=lazy(()=>import('./pages/Profile/Preferences'));
 const AccountSettings = lazy(() => import('./pages/Profile/Profile'));
@@ -36,6 +37,7 @@ function App() {
           <Route path="cadastro" element={<Register />} />
           <Route path="catalogo" element={<Catalog />} />
           <Route path="filme/:id/:slug?" element={<MovieDetails />} />
+          <Route path="filme/externo/:externalId/:slug?" element={<ExternalMovie />} />
           <Route path="perfil/:id" element={<SocialProfile />} />
           <Route path="preferencias" element={<PrivateRoute><Preferences/></PrivateRoute>}/>
           <Route path="configuracoes" element={<PrivateRoute><AccountSettings /></PrivateRoute>} />

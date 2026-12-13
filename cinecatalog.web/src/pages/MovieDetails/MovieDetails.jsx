@@ -3,6 +3,7 @@ import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState, useEffect, useRef, useId } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import FilmSeries from './FilmSeries';
 import { Star, Clock, Calendar, Film, AlertCircle, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
@@ -104,6 +105,7 @@ const MovieDetails = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      queryClient.invalidateQueries({ queryKey: ['recommendations', user?.id] });
       toast.success(isFavorited ? 'Removido dos favoritos!' : 'Adicionado aos favoritos!');
     },
     onError: (err) => {
@@ -112,6 +114,8 @@ const MovieDetails = () => {
   });
 
   function refreshReviewData() {
+    queryClient.invalidateQueries({ queryKey: ['recommendations', user?.id] });
+    queryClient.invalidateQueries({ queryKey: ['social-profile', user?.id] });
     queryClient.invalidateQueries({ queryKey: ['watchlist', user?.id] });
     queryClient.invalidateQueries({ queryKey: ['movie', id] });
     queryClient.invalidateQueries({ queryKey: ['movies'] });
@@ -438,6 +442,7 @@ const MovieDetails = () => {
 
           {/* Elenco */}
           {movie.cast && <CastPanel key={movie.id} movie={movie}/>}
+          <FilmSeries key={'series-' + movie.id} id={movie.id} />
 
           {/* Trailer (Vídeo Embed) */}
           {embedTrailerUrl && (
