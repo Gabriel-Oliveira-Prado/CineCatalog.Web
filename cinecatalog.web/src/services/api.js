@@ -48,7 +48,8 @@ api.interceptors.response.use(
         await refreshSession();
         return api(originalRequest);
       } catch (refreshError) {
-        if (!originalRequest.suppressAuthLogoutEvent) {
+        // Rede instável, limite temporário e falhas 5xx não invalidam a sessão.
+        if (refreshError.response?.status === 401 && !originalRequest.suppressAuthLogoutEvent) {
           window.dispatchEvent(new Event('auth:logout'));
         }
         return Promise.reject(parseError(refreshError));

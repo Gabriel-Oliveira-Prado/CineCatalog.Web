@@ -4,6 +4,19 @@ import { Link } from 'react-router-dom';
 import { slugify } from '../../utils/slugify';
 import { useDesktopPointer } from '../../hooks/useDesktopPointer';
 import styles from './Home.module.css';
+import { ArtPlaceholder } from './FeaturedSkeleton';
+
+function FeaturedArt({ art, poster, onFailure }) {
+  const [ready, setReady] = useState(false);
+  return <>
+    {!ready && <ArtPlaceholder/>}
+    <picture>
+      {poster && <source media="(max-width: 700px) and (orientation: portrait)" srcSet={poster} />}
+      <img className={styles.featuredBackground} src={art} alt="" decoding="async"
+        onLoad={() => setReady(true)} onError={onFailure}/>
+    </picture>
+  </>;
+}
 
 export default function Featured({ movies }) {
   const [index, setIndex] = useState(0);
@@ -48,14 +61,13 @@ export default function Featured({ movies }) {
         onFocus={() => setFocused(true)}
         onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) { setFocused(false); setOpen(false); } }}
         onKeyDown={e => { if (e.key === 'Escape' && visible) { reveal.current.focus(); setHover(false); setOpen(false); } }}>
-        {art && <picture>
-          {poster && <source media="(max-width: 700px) and (orientation: portrait)" srcSet={poster} />}
-          <img className={styles.featuredBackground} src={art} alt="" decoding="async"
-            onError={e => {
-              const failedUrl = [poster, backdrop].find(url => url && new URL(url, document.baseURI).href === e.currentTarget.currentSrc);
-              if (failedUrl) setFailed(previous => ({...previous, [failedUrl]: true}));
-            }} />
-        </picture>}
+        {art && <FeaturedArt key={JSON.stringify([art,poster])} art={art} poster={poster}
+          onFailure={e => {
+            const current = e.currentTarget.currentSrc || e.currentTarget.src;
+            const failedUrl = [poster, backdrop].find(url => url && new URL(url, document.baseURI).href === current);
+            setFailed(previous => ({...previous, [failedUrl || art]: true}));
+          }}/>}
+
         <div className={styles.shade} />
         {desktop ? <Link ref={reveal} to={target} className={styles.reveal} onFocus={() => setOpen(true)} aria-label={`Ver ${movie.title}`} /> :
         <button ref={reveal} type="button" className={styles.reveal} aria-expanded={visible} aria-controls={panel}

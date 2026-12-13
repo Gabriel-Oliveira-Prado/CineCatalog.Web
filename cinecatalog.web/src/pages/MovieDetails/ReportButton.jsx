@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Flag } from 'lucide-react';
 import { Button, Modal } from '../../components/ui';
 import api from '../../services/api';
-import styles from './Discussion.module.css';
+import styles from './ReportButton.module.css';
 
 export function ReportButton({ reviewId }) {
   const [open, setOpen] = useState(false);
@@ -33,34 +33,4 @@ export function ReportButton({ reviewId }) {
       </form>
     </Modal>
   </>;
-}
-
-// A discussão é independente da avaliação. Não enviamos identidade ou credenciais do CineCatalog.
-const host = import.meta.env.VITE_COMENTARIO_URL?.replace(/\/$/, '');
-let scriptReady;
-function loadComments() {
-  if (customElements.get('comentario-comments')) return Promise.resolve();
-  if (!scriptReady) scriptReady = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = host + '/comentario.js';
-    script.referrerPolicy = 'no-referrer';
-    script.onload = () => resolve();
-    script.onerror = () => { script.remove(); scriptReady = null; reject(new Error()); };
-    document.head.append(script);
-  });
-  return scriptReady;
-}
-
-export default function Discussion({ filmId }) {
-  const [status, setStatus] = useState('idle');
-  if (!host) return null;
-  return <section className={styles.discussion} aria-label="Discussão do filme">
-    <h3>Discussão do filme</h3>
-    <p>Responda a outros cinéfilos no Comentario. Essa conversa é separada das notas e pode conter spoilers.</p>
-    {status === 'ready' ? <comentario-comments page-id={'/filme/' + filmId} theme="dark" />
-      : <Button isLoading={status === 'loading'} onClick={async () => {
-        setStatus('loading');
-        try { await loadComments(); setStatus('ready'); } catch { setStatus('failed'); }
-      }}>{status === 'failed' ? 'Tentar abrir novamente' : 'Abrir discussão'}</Button>}
-  </section>;
 }

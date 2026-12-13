@@ -1,7 +1,12 @@
-.spoiler { margin-block:8px; }
-.spoiler button, .more { min-height:34px; max-width:100%; }
-.spoiler button span { line-height:1.35; }
-.spoiler p, .more { margin-top:8px; }
-.text { white-space:pre-line; overflow-wrap:anywhere; }
+.block { min-width:0; font-size:.95rem; line-height:1.55; }
+.block .text { margin:0; line-height:inherit; font-size:inherit; white-space:pre-line; overflow-wrap:anywhere; }
+.preview, .hidden { height:3lh; }
 .preview { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
-@media (pointer:coarse) { .spoiler button, .more { min-height:44px; } }
+.hidden { display:flex; align-items:center; }
+.tools { display:flex; align-items:center; min-height:44px; flex-wrap:wrap; column-gap:14px; }
+.block .more {
+  font:600 .9rem/1.35 var(--font-body); color:#a7b5ff; padding:0;
+  background:none; border:0; min-height:44px; cursor:pointer; text-align:left;
+}
+.block .more:hover, .block .more:focus-visible { text-decoration:underline; text-underline-offset:3px; }
+.hidden .more { color:var(--accent-color); }

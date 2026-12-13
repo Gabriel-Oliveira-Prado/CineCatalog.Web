@@ -3,9 +3,8 @@ import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
-import { Skeleton } from '../../components/ui';
+import FeaturedSkeleton from './FeaturedSkeleton';
 import MovieShelf from './MovieShelf';
-import styles from './Home.module.css';
 import Featured from './Featured';
 import ErrorPage from '../NotFound/NotFound';
 import { useAuth } from '../../context/AuthContext';
@@ -59,9 +58,7 @@ const Home = () => {
   return (
     <div>
       {featuredMovies.length > 0 ? <Featured movies={featuredMovies} /> : (isLoading || loading || trendingLoading) && (
-        <section className={styles.featured} aria-label="Carregando destaques">
-          <div className={styles.featuredCard}><Skeleton variant="text" width="35%" height="24px" /></div>
-        </section>
+        <FeaturedSkeleton/>
       )}
 
       <MovieShelf title="Recém-chegados" movies={movies} loading={isLoading || loading} grid={grid}

@@ -17,7 +17,7 @@ const privacy = [
   ['O que fica privado', <>Só você pode consultar suas listas personalizadas, Quero assistir, o histórico de atividade e a relação de perfis que segue. Você pode deixar de seguir alguém pelo perfil dessa pessoa.</>],
   ['Histórico e listas', <>Ao usar uma conta, registramos os filmes que você abre, as alterações nas listas e as avaliações para compor Minha atividade. Não inclua dados sensíveis em comentários públicos.</>],
   ['Serviços externos', <>O navegador busca capas nos servidores de imagens e fontes no Google Fonts. Esses serviços recebem dados técnicos da conexão, como o endereço IP. O player de trailer só é carregado após você permitir mídia externa nas <Link to="/cookies">preferências de cookies</Link>.</>],
-  ['Discussões e moderação', <>Ao abrir uma discussão, você se conecta ao servidor Comentario. A conta e as mensagens dessa área são independentes das avaliações do CineCatalog. Denúncias nas avaliações ficam disponíveis à equipe de moderação.</>],
+  ['Avaliações e moderação', <>O comentário da sua avaliação é público. Participantes podem denunciá-lo à moderação, que pode remover o texto sem apagar sua nota.</>],
   ['Diagnóstico opcional', <>Com a análise autorizada, o PostHog pode receber eventos de visita e o Sentry, falhas de exibição na página inicial e no catálogo sem busca. Os eventos não incluem sua avaliação ou termos pesquisados. Esses provedores recebem dados técnicos da conexão e têm retenção própria.</>],
   ['Análise opcional de navegação', <>Com autorização neste navegador, o CineCatalog registra cliques e faixas de rolagem de visitantes na página inicial e no catálogo sem busca. O relatório agrupa posições em uma grade e reproduz a sequência de ações, sem capturar a tela. As amostras não incluem nome, conta, endereço de página, IP, campos digitados ou comentários. São excluídas após sete dias na próxima limpeza horária. Você pode interromper a coleta em <Link to="/cookies">Preferências de cookies</Link>.</>],
   ['Seus controles', <>Nas configurações é possível corrigir seus dados, excluir a conta e abrir Preferências para escolher a visibilidade dos favoritos. Você pode editar ou excluir comentários na ficha do filme. Consulte também os <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares">direitos dos titulares na ANPD</a>.</>],
@@ -25,7 +25,7 @@ const privacy = [
 function Preferences(){
   const allowed=useMediaConsent(),analytics=useBehaviorConsent();
   return <><p>Você pode usar o catálogo sem permitir trailers incorporados.</p>
-    <section><h2>Sessão da conta</h2><p>Os cookies essenciais de acesso e renovação são enviados ao servidor para manter o login. O JavaScript não pode lê-los. Sair da conta encerra a sessão neste navegador.</p></section>
+    <section><h2>Sessão da conta</h2><p>Os cookies essenciais de acesso e renovação são enviados ao servidor para manter o login. O JavaScript não pode lê-los. A sessão pode ser renovada por até 30 dias após o login ou a última renovação. Sair da conta encerra a sessão neste navegador.</p></section>
     <section><h2>Trailers do YouTube</h2><p>Permitir mídia externa conecta seu navegador ao YouTube quando a página contém um trailer. A preferência vale por até 180 dias neste navegador. Você pode alterá-la aqui a qualquer momento.</p>
     <fieldset><legend>Permitir o carregamento de mídia externa?</legend>
       <label><input type="radio" name="media" checked={!allowed} onChange={()=>setMediaAllowed(false)}/> Não permitir</label>

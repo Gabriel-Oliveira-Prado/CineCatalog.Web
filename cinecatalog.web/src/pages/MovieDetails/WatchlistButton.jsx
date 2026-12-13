@@ -21,7 +21,7 @@ export default function WatchlistButton({movieId}) {
     onError: () => toast.error('Não foi possível atualizar Quero assistir. Tente novamente.'),
   });
   if (list.isError) return <Button variant="secondary" onClick={() => list.refetch()}>Recarregar Quero assistir</Button>;
-  return <Button variant={saved ? 'danger' : 'primary'} disabled={!list.isSuccess}
+  return <Button variant={saved ? 'accent' : 'primary'} disabled={!list.isSuccess}
     isLoading={toggle.isPending} onClick={() => toggle.mutate()} aria-label={saved ? 'Na lista: Quero assistir' : 'Quero assistir'} aria-pressed={saved}
     leftIcon={<Bookmark size={16} aria-hidden="true" fill={saved ? 'currentColor' : 'none'} />}>
     {saved ? 'Na lista' : 'Quero assistir'}

@@ -57,3 +57,26 @@
   .featuredBackground { object-fit:contain; object-position:center; }
   source + .featuredBackground { object-fit:cover; object-position:center top; }
 }
+
+.artPlaceholder {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-2;
+  background:var(--surface-color);
+}
+.artPlaceholder::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(100deg,transparent 25%,rgb(138 162 217 / 8%) 50%,transparent 75%);
+  transform:translateX(-100%); animation:pass 2s ease-in-out infinite;
+}
+.ghostCopy {
+  position:absolute; inset:auto auto clamp(80px,11%,120px) clamp(16px,4vw,74px);
+  display:grid; gap:12px; width:min(77%,34rem);
+}
+.ghostCopy span,.ghostControls {display:block;background:#293347;height:12px;border-radius:3px;}
+.ghostCopy span:first-child {width:34%;}
+.ghostCopy span:nth-child(2) {width:75%;height:clamp(32px,4vw,52px);margin:2px 0 9px;}
+.ghostCopy span:nth-child(4) {width:65%;}
+.ghostCopy span:last-child {width:clamp(130px,13vw,180px);height:44px;margin-top:10px;}
+.ghostControls {width:144px;height:36px;}
+.revealed .ghostCopy {display:none;}
+@keyframes pass {to {transform:translateX(100%);}}
+@media(prefers-reduced-motion:reduce){.artPlaceholder::after {animation:none;}}

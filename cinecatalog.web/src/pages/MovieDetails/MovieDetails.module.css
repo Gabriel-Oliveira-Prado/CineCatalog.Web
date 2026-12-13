@@ -347,18 +347,26 @@
   background-color: rgba(255, 255, 255, 0.03);
 }
 
+.author { display:flex; align-items:center; gap:12px; width:100%; }
+.author > div { min-width:0; }
+.author img { flex:none; }
 .reviewUser {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   font-weight: 700;
   color: var(--text-main);
   margin-bottom: 2px;
 }
 
 .reviewMeta {
+  display:block;
+  line-height:1.4;
+  min-height:1lh;
   font-size: 0.8rem;
   color: var(--text-muted);
 }
 
 .reviewActions {
+  margin-left:auto;
   display: flex;
   gap: 12px;
 }
@@ -388,6 +396,13 @@
   background-color: #c93b40;
 }
 
+@media(max-width:680px) {
+  .reviewMeta { min-height:2lh; }
+  .reviewCard { padding:16px 16px 8px; }
+  .reviewActions {gap:6px;}
+  .actionBtn {width:44px;height:44px;justify-content:center;}
+  .actionBtn span {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;}
+}
 .reviewStars {
   display: flex;
   gap: 4px;

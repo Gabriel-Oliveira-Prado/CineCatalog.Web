@@ -1,5 +1,5 @@
 import TextareaAutosize from 'react-textarea-autosize';
-import Discussion, { ReportButton } from './Discussion';
+import { ReportButton } from './ReportButton';
 /** Carrega a ficha do filme e integra listas pessoais, avaliações, streaming e trailer. */
 import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState, useEffect, useRef, useId } from 'react';
@@ -557,7 +557,7 @@ const MovieDetails = () => {
                 return (
                   <div key={review.id} className={styles.reviewCard}>
                     <div className={styles.reviewHeader}>
-                      <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                      <div className={styles.author}>
                         <img
                           src={avatarSource(review.userAvatarUrl)}
                           alt={`Avatar de ${review.userName}`}
@@ -574,8 +574,21 @@ const MovieDetails = () => {
                           </span>
                         </div>
                       </div>
+                    </div>
 
-                      {isOwner && (
+                    {/* Estrelas do comentário */}
+                    <div className={styles.reviewStars}>
+                      {[...Array(5)].map((_, idx) => (
+                        <Star
+                          key={idx}
+                          size={16}
+                          fill={idx < review.rating ? 'currentColor' : 'none'}
+                        />
+                      ))}
+                    </div>
+
+                    <ReviewText key={review.updatedAt || review.id} review={review} className={styles.reviewComment}
+                      actions={isOwner ? (
                         <div className={styles.reviewActions}>
                           <button
                             onClick={() => handleEditClick(review)}
@@ -594,22 +607,7 @@ const MovieDetails = () => {
                             <span>Excluir</span>
                           </button>
                         </div>
-                      )}
-                    </div>
-
-                    {/* Estrelas do comentário */}
-                    <div className={styles.reviewStars}>
-                      {[...Array(5)].map((_, idx) => (
-                        <Star
-                          key={idx}
-                          size={16}
-                          fill={idx < review.rating ? 'currentColor' : 'none'}
-                        />
-                      ))}
-                    </div>
-
-                    <ReviewText key={review.updatedAt || review.id} review={review} className={styles.reviewComment}/>
-                    {!isOwner && isAuthenticated && review.comment && <ReportButton reviewId={review.id}/>}
+                      ) : isAuthenticated && review.comment ? <ReportButton reviewId={review.id}/> : null} />
                   </div>
                 );
               })
@@ -618,7 +616,6 @@ const MovieDetails = () => {
           {comments.isError ? <Button onClick={() => comments.refetch()}>Tentar carregar avaliações novamente</Button>
             : comments.hasNextPage && <Button isLoading={comments.isFetchingNextPage}
               onClick={() => comments.fetchNextPage()}>Mostrar mais avaliações</Button>}
-          <Discussion key={id} filmId={id} />
         </div>
       </div>
 

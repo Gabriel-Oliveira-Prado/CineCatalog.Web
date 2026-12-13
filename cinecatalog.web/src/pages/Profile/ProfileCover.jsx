@@ -13,7 +13,7 @@ import styles from './SocialProfile.module.css';
 // Nenhum arquivo original é enviado: só o recorte horizontal escolhido e confirmado.
 export default function ProfileCover({person,editable}) {
   const dialog=useRef(null), seq=useRef(0);
-  const canvas=useRef(null);
+  const canvas=useRef(null), coverRef=useRef(null);
   const [draft,setDraft]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[reading,setReading]=useState(false);
   const client=useQueryClient();
   const src=person.coverVersion && avatarSource('/api/profiles/'+person.id+'/cover/'+person.coverVersion);
@@ -32,7 +32,7 @@ export default function ProfileCover({person,editable}) {
       toast.success(pixels ? 'Capa atualizada.' : 'Capa removida.');
     } catch(err){setError(err.message||'Não foi possível salvar a capa.');}finally{setBusy(false);}
   }
-  return <div className={styles.cover}>
+  return <div ref={coverRef} className={styles.cover}>
     {src && <img src={src} alt="Capa do perfil"/>}
     {editable && <><button aria-label={src?'Alterar capa':'Adicionar capa'} onClick={()=>{setDraft(null);setError('');setReading(false);dialog.current.showModal();}}>
       <Camera size={17} aria-hidden="true"/> <span>{src?'Alterar capa':'Adicionar capa'}</span>
@@ -41,9 +41,9 @@ export default function ProfileCover({person,editable}) {
       onClose={e=>{seq.current++;setDraft(null);e.currentTarget.querySelector('input[type=file]').value='';}}
       onCancel={e=>{if(busy)e.preventDefault();}}>
       <h2>Editar capa</h2><p>Imagem pública em formato 4:1. JPG, PNG ou WebP, até 5 MB.</p>
-      {draft ? <CoverCrop image={draft} canvas={canvas} /> :
+      {draft ? <CoverCrop image={draft} canvas={canvas} coverRef={coverRef} /> :
         src && <img className={styles.coverPreview} src={src} alt="Prévia da capa"/>}
-      <label className={styles.fileLabel}>Selecionar imagem<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
+      <label className={styles.fileLabel}>{reading ? 'Preparando imagem…' : draft ? 'Trocar imagem' : 'Selecionar imagem'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
         onClick={e=>{e.currentTarget.value='';}} onChange={choose}/></label>
       {error && <p role="alert">{error}</p>}
       {src && <Button size="sm" variant="danger" disabled={busy||reading} onClick={async () => {

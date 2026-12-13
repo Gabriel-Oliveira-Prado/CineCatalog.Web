@@ -38,6 +38,18 @@ afterEach(() => {
 afterAll(() => server.close());
 
 describe('api cookie session interceptors', () => {
+  it.each([429, 503, 401])('só encerra a sessão se a renovação for recusada (HTTP %i)', async status => {
+    server.use(http.post('*/api/Auth/refresh', () => new HttpResponse(null, { status })));
+    const logout = vi.fn();
+    window.addEventListener('auth:logout', logout);
+    try {
+      await expect(api.get('/api/test-protected')).rejects.toMatchObject({status});
+      expect(logout).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
+    } finally {
+      window.removeEventListener('auth:logout', logout);
+    }
+  });
+
   it('sends credentials and never injects legacy localStorage tokens', async () => {
     localStorage.setItem('@CineCatalog:accessToken', 'xss-readable-token');
     sessionRefreshed = true;
