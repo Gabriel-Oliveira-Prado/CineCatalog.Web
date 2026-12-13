@@ -1,0 +1,8 @@
+.flag {display:flex; align-items:center; gap:7px; min-height:44px; margin:4px 0 0 auto; border:0; background:none; color:var(--text-muted);}
+.flag:hover {color:var(--text-main);}
+.form, .form label, .discussion {display:grid; gap:14px;}
+.form select {font:inherit; color:var(--text-main); background:var(--bg-color); border:1px solid var(--text-muted); padding:10px;}
+.form > div {display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px;}
+.discussion {border-top:1px solid var(--surface-color); margin-top:28px; padding-top:24px;}
+.discussion p {color:var(--text-muted);}
+.discussion > button {justify-self:start;}

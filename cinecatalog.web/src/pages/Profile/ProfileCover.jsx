@@ -52,7 +52,7 @@ export default function ProfileCover({person,editable}) {
       }}>Remover capa</Button>}
       <div className={styles.dialogActions}>
         <Button disabled={!draft||busy||reading} onClick={()=>save(encodePhoto(canvas.current))}>Salvar capa</Button>
-        <Button variant="danger" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</Button>
+        <Button variant="cancel" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</Button>
       </div>
     </dialog></>}</div>;
 }

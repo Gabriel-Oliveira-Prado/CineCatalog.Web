@@ -263,10 +263,12 @@
   margin-bottom: 20px;
 }
 .starOptions { display:flex; gap:2px; }
-.starOptions button { min-width:36px; min-height:44px; }
+.starOptions button { min-width:min(44px,11vw); min-height:44px; }
 .starOptions button:focus-visible { outline:2px solid var(--accent-color); outline-offset:-2px; }
 
 .starBtn {
+  min-height:44px;
+  min-width:44px;
   background: none;
   border: none;
   color: var(--text-muted);
@@ -284,8 +286,9 @@
 }
 
 .commentTextarea {
+  resize:none;
   width: 100%;
-  min-height: 100px;
+  min-height: 92px;
   background-color: var(--bg-color);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: var(--border-radius-md);
@@ -294,11 +297,12 @@
   font-family: var(--font-body);
   font-size: 0.95rem;
   outline: none;
-  resize: vertical;
   display: block;
   transition: border-color var(--transition-fast);
 }
 
+.progress {height:4px; width:100%; display:block; accent-color:var(--primary-color); margin:8px 0 0;}
+@media(max-width:600px){.commentTextarea {font-size:16px;}}
 .counter {
   display: block;
   color: var(--text-muted);

@@ -4,6 +4,10 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 ARG VITE_PRIVACY_EMAIL
+ARG VITE_COMENTARIO_URL
+ARG VITE_POSTHOG_KEY
+ARG VITE_POSTHOG_HOST
+ARG VITE_SENTRY_DSN
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine

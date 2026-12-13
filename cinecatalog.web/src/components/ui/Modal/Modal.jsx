@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import styles from './Modal.module.css';
@@ -13,26 +13,18 @@ const Modal = ({
 }) => {
   const modalRef = useRef(null);
 
+  const titleId = useId();
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-      
-      // Focus trap básico: foca no modal ao abrir
-      if (modalRef.current) {
-        modalRef.current.focus();
-      }
-    }
-
+    if (!isOpen) return;
+    const dialog = modalRef.current;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal?.();
     return () => {
-      document.body.style.overflow = 'unset';
-      window.removeEventListener('keydown', handleKeyDown);
+      dialog.close?.();
+      document.body.style.overflow = previous;
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -43,21 +35,14 @@ const Modal = ({
   };
 
   return createPortal(
-    <div 
-      className={styles.overlay} 
-      onClick={handleOverlayClick}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-    >
-      <div 
-        ref={modalRef}
-        tabIndex={-1}
+    <dialog ref={modalRef} className={styles.overlay} onClick={handleOverlayClick}
+      onCancel={event => {event.preventDefault(); onClose();}} aria-labelledby={titleId}>
+      <div
         className={`${styles.modal} ${styles[size]}`}
       >
         <header className={styles.header}>
           {title && (
-            <h3 id="modal-title" className={styles.title}>
+            <h3 id={titleId} className={styles.title}>
               {title}
             </h3>
           )}
@@ -72,7 +57,7 @@ const Modal = ({
         </header>
         <div className={styles.body}>{children}</div>
       </div>
-    </div>,
+    </dialog>,
     document.body
   );
 };

@@ -8,6 +8,7 @@ import PrivateRoute from './routes/PrivateRoute';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
 
 // Lazy loading das páginas para reduzir o bundle inicial do JS
+const Admin = lazy(() => import('./pages/Admin/Admin'));
 const Legal = lazy(() => import('./pages/Legal'));
 const Home = lazy(() => import('./pages/Home/Home'));
 const Login = lazy(() => import('./pages/Login/Login'));
@@ -41,6 +42,7 @@ function App() {
           <Route path="filme/:id/:slug?" element={<MovieDetails />} />
           <Route path="filme/externo/:externalId/:slug?" element={<ExternalMovie />} />
           <Route path="perfil/:id" element={<SocialProfile />} />
+          <Route path="admin" element={<PrivateRoute><Admin /></PrivateRoute>} />
           <Route path="preferencias" element={<PrivateRoute><Preferences/></PrivateRoute>}/>
           <Route path="configuracoes" element={<PrivateRoute><AccountSettings /></PrivateRoute>} />
           

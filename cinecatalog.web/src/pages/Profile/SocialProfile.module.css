@@ -239,8 +239,6 @@
 .inlineBio label,.inlineBio small {font-size:.85rem; color:var(--text-muted);}
 .inlineBio textarea {width:100%; padding:8px; font:inherit; resize:vertical; background:var(--bg-color); color:var(--text-main); border:1px solid var(--text-muted);}
 .inlineBio div {display:flex; gap:6px; flex-wrap:wrap;}
-.inlineBio button {min-height:40px; padding:5px 10px; font:inherit; color:var(--text-main); border:0; background:var(--primary-color); cursor:pointer;}
-.inlineBio button[type=button] {background:var(--color-error);}
 
 @media(max-width:650px) {
   .profile { --avatar: 88px; }

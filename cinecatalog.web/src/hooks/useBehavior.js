@@ -1,5 +1,6 @@
 import {useEffect,useSyncExternalStore} from 'react';
-const key='cinecatalog:behavior:v1',event='cinecatalog:behavior-change';
+import { observePublicPage } from '../services/observability';
+const key='cinecatalog:behavior:v2',event='cinecatalog:behavior-change';
 export function allowed(){
   try{return localStorage.getItem(key)==='on' && navigator.doNotTrack!=='1' && navigator.globalPrivacyControl!==true;}catch{return false;}
 }
@@ -27,11 +28,12 @@ export function useBehavior(path,guest){
   const consent=useBehaviorConsent();
   useEffect(()=>{
     if(!consent||!guest)return;
+    const stopObserving = observePublicPage(path, allowed);
     const abort=new AbortController();
     const stop=startSampling(path,p=>{
       fetch((import.meta.env.VITE_API_URL||'')+'/api/behavior',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal,
         headers:{'Content-Type':'application/json','X-Cine-Consent':'behavior-v1'},body:JSON.stringify(p)}).catch(()=>{});
     });
-    return()=>{stop();abort.abort();};
+    return()=>{stopObserving?.();stop();abort.abort();};
   },[path,guest,consent]);
 }

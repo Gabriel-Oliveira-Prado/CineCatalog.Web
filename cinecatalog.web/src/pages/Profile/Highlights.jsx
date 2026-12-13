@@ -40,7 +40,7 @@ function Choose({ films, close }) {
       </div>}
     <div className={styles.line}>
       <Button disabled={!favorites.data?.length || save.isPending} onClick={() => save.mutate()}>Salvar destaques</Button>
-      <Button variant="danger" onClick={close}>Cancelar</Button>
+      <Button variant="cancel" onClick={close}>Cancelar</Button>
     </div>
   </>;
 }

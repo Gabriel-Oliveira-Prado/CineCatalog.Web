@@ -1,8 +1,10 @@
+import TextareaAutosize from 'react-textarea-autosize';
+import Discussion, { ReportButton } from './Discussion';
 /** Carrega a ficha do filme e integra listas pessoais, avaliações, streaming e trailer. */
 import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState, useEffect, useRef, useId } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FilmSeries from './FilmSeries';
 import ErrorPage from '../NotFound/NotFound';
 import ReviewText from '../../components/ReviewText';
@@ -27,16 +29,18 @@ const commentLimit = 2000;
 function CommentField({ value, onChange, placeholder }) {
   const id = useId();
   return <>
-    <textarea aria-label="Comentário" aria-describedby={id} placeholder={placeholder}
+    <TextareaAutosize minRows={3} maxRows={9} aria-label="Comentário" aria-describedby={id} placeholder={placeholder}
       value={value} onChange={e => onChange(e.target.value)}
-      className={styles.commentTextarea} maxLength={commentLimit} required />
+      className={styles.commentTextarea} maxLength={commentLimit} />
+    {value.length > 0 && <progress className={styles.progress} aria-label="Caracteres usados" value={value.length} max={commentLimit}/>}
     <small className={styles.counter} id={id}>{value.length}/{commentLimit} caracteres</small>
   </>;
 }
 
 function validComment(value) {
   if (!/[^\s\p{Cf}]/u.test(value)) {
-    toast.error('Escreva um comentário antes de enviar.');
+    if (!value.trim()) return true;
+    toast.error('Use texto visível ou envie somente a nota.');
     return false;
   }
   if (value.length > commentLimit || /\p{Cc}/u.test(value.replace(/[\t\r\n]/g, ''))) {
@@ -55,10 +59,8 @@ const MovieDetails = () => {
   const { user, isAuthenticated } = useAuth();
 
   // Estados locais
-  const [ratingInput, setRatingInput] = useState(5);
+  const [ratingInput, setRatingInput] = useState(0);
   const [commentInput, setCommentInput] = useState('');
-  const [visibleReviews, setVisibleReviews] = useState({ id, count: 4 });
-  const reviewLimit = visibleReviews.id === id ? visibleReviews.count : 4;
   const [spoiler, setSpoiler] = useState(false);
   const [editSpoiler, setEditSpoiler] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -68,13 +70,23 @@ const MovieDetails = () => {
   const [heartPulse, setHeartPulse] = useState(0);
   const [isPlayModalOpen, setIsPlayModalOpen] = useState(false);
 
-  // 1. Busca os detalhes do filme (incluindo reviews e gêneros)
+  // A ficha não precisa aguardar os comentários.
   const { data: movie, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['movie', id],
     queryFn: async () => {
-      const response = await api.get(`/api/Movies/${id}`);
+      const response = await api.get(`/api/films/${id}`);
       return response.data;
     },
+  });
+
+  const comments = useInfiniteQuery({
+    queryKey: ['film-reviews', id, user?.id ?? 'guest'],
+    enabled: !!movie && movie.reviewsCount > 0 && !movie.reviews?.length,
+    initialPageParam: 1,
+    queryFn: async ({ pageParam, signal }) => (await api.get('/api/films/' + id + '/reviews',
+      { params: { number: pageParam }, signal })).data,
+    getNextPageParam: (last, pages) => last.length === 4 && pages.length * 4 < movie.reviewsCount
+      ? pages.length + 1 : undefined,
   });
 
   // 2. Busca lista de favoritos do usuário para saber se este filme está favoritado
@@ -122,6 +134,7 @@ const MovieDetails = () => {
   });
 
   function refreshReviewData() {
+    queryClient.resetQueries({ queryKey: ['film-reviews', id] });
     queryClient.invalidateQueries({ queryKey: ['recommendations', user?.id] });
     queryClient.invalidateQueries({ queryKey: ['social-profile', user?.id] });
     queryClient.invalidateQueries({ queryKey: ['watchlist', user?.id] });
@@ -141,7 +154,7 @@ const MovieDetails = () => {
       refreshReviewData();
       setCommentInput('');
       setSpoiler(false);
-      setRatingInput(5);
+      setRatingInput(0);
       toast.success('Avaliação enviada com sucesso!');
     },
     onError: (err) => {
@@ -200,9 +213,9 @@ const MovieDetails = () => {
   };
 
   // Verifica se o usuário logado já avaliou este filme
-  const userReview = movie?.reviews?.find((r) => r.userId === user?.id);
-  // A avaliação do titular fica acessível para edição mesmo com o restante recolhido.
-  const reviews = userReview ? [userReview, ...movie.reviews.filter(r => r.id !== userReview.id)] : movie?.reviews;
+  const reviews = movie?.reviews?.length ? movie.reviews : comments.data?.pages.flat() ?? [];
+  const userReview = reviews.find(r => r.userId === user?.id);
+  const waitingReviews = !movie?.reviews?.length && movie?.reviewsCount > 0 && comments.isPending;
 
   const handleAddReviewSubmit = (e) => {
     e.preventDefault();
@@ -483,20 +496,21 @@ const MovieDetails = () => {
 
           {/* Formulário para adicionar nova review */}
           {isAuthenticated ? (
-            !userReview ? (
+            waitingReviews ? <p role="status">Consultando sua nota…</p> : comments.isError && !comments.data ? null : !userReview ? (
               <div className={styles.reviewFormCard}>
-                <h4 style={{ marginBottom: '16px' }}>Escrever Avaliação</h4>
+                <h4 style={{ marginBottom: '16px' }}>Sua avaliação</h4>
                 <form onSubmit={handleAddReviewSubmit}>
                   <StarRating value={ratingInput} onChange={setRatingInput} />
 
                   <CommentField value={commentInput} onChange={setCommentInput}
-                    placeholder="Deixe sua opinião sincera sobre o filme..." />
+                    placeholder="Comentário opcional. O que achou do filme?" />
                   <label className={styles.spoilerCheck}><input type="checkbox" checked={spoiler}
                     onChange={event => setSpoiler(event.target.checked)}/>Este comentário contém spoiler</label>
 
                   <Button
                     type="submit"
                     variant="primary"
+                    disabled={!ratingInput}
                     isLoading={addReviewMutation.isPending}
                   >
                     {addReviewMutation.isPending ? 'Enviando Avaliação' : 'Enviar Avaliação'}
@@ -532,12 +546,12 @@ const MovieDetails = () => {
 
           {/* Lista de Reviews */}
           <div className={styles.reviewList}>
-            {movie.reviews?.length === 0 ? (
+            {waitingReviews ? <Skeleton height="84px" /> : comments.isError && !comments.data ? null : reviews.length === 0 ? (
               <p style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
                 Nenhuma avaliação escrita. Seja o primeiro a opinar!
               </p>
             ) : (
-              reviews?.slice(0, reviewLimit).map((review) => {
+              reviews.map((review) => {
                 const isOwner = review.userId === user?.id;
 
                 return (
@@ -595,14 +609,16 @@ const MovieDetails = () => {
                     </div>
 
                     <ReviewText key={review.updatedAt || review.id} review={review} className={styles.reviewComment}/>
+                    {!isOwner && isAuthenticated && review.comment && <ReportButton reviewId={review.id}/>}
                   </div>
                 );
               })
             )}
           </div>
-          {movie.reviews?.length > reviewLimit && <Button onClick={() => setVisibleReviews({ id, count:reviewLimit + 4 })}>
-            Mostrar mais
-          </Button>}
+          {comments.isError ? <Button onClick={() => comments.refetch()}>Tentar carregar avaliações novamente</Button>
+            : comments.hasNextPage && <Button isLoading={comments.isFetchingNextPage}
+              onClick={() => comments.fetchNextPage()}>Mostrar mais avaliações</Button>}
+          <Discussion key={id} filmId={id} />
         </div>
       </div>
 
@@ -626,7 +642,7 @@ const MovieDetails = () => {
 
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <Button
-                variant="danger"
+                variant="cancel"
                 onClick={() => {
                   setIsEditing(false);
                   setEditingReview(null);

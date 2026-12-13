@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Film, Bookmark, Heart, User, Settings, Home, LogIn, ListVideo } from 'lucide-react';
+import { Menu, X, Film, Bookmark, Heart, User, Settings, Home, LogIn, Shield, ListVideo } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import FilmSearch from './FilmSearch';
 import styles from './SiteNavigation.module.css';
@@ -12,11 +12,11 @@ import { useScreenDirectory } from '../../context/ScreenDirectory';
 // Navegação comum às telas: pesquisa, atalhos autorizados e gaveta lateral.
 const links = [['/', 'Início', Home], ['/catalogo','Catálogo', Film]];
 const account = [['/perfil','Meu perfil',User],['/favoritos','Favoritos',Heart],['/quero-assistir','Quero assistir',Bookmark],
-  ['/listas','Listas personalizadas',ListVideo],['/configuracoes','Configurações',Settings]];
+  ['/listas','Listas personalizadas',ListVideo],['/configuracoes','Configurações',Settings],['/admin','Administração',Shield]];
 export default function SiteNavigation() {
   const {isAuthenticated,user} = useAuth();
   const directory=useScreenDirectory();
-  const visible=path=>!directory || directory.visible(path);
+  const visible=path=>directory ? directory.visible(path) : path!=='/admin';
   const drawer = useRef(null);
   const location = useLocation();
   const currentQuery = new URLSearchParams(location.search).get('q') || '';

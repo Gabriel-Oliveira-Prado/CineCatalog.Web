@@ -17,7 +17,8 @@
   /* Cores Semânticas */
   --color-success: #3DBE78;
   --color-warning: #E8A33D;
-  --color-error: #E5484D;
+  --color-error: #BF3541;
+  --color-cancel: #4B5669;
   --color-info: #4C9FE8;
   
   /* Fontes */
@@ -200,4 +201,23 @@ button, input, select, textarea {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Controles comuns, alvos de toque e foco visível em todas as rotas. */
+:where(button, input, select, textarea) { font:inherit; }
+:where(button:not(:disabled), select, summary) { cursor:pointer; }
+:where(input, textarea, select) { accent-color:var(--primary-color); }
+:where(button, a, summary, input, textarea, select):focus-visible {
+  outline:2px solid var(--text-main); outline-offset:3px;
+}
+:where(dialog) { background:var(--surface-color); color:var(--text-main); max-width:calc(100vw - 24px); max-height:90dvh; }
+:where(dialog)::backdrop { background:rgb(4 7 13 / 80%); }
+:where(nav a, [role=menuitem], .swal2-actions button) { min-height:44px; }
+.swal2-popup .swal2-actions button { min-height:44px; font-weight:600; border-radius:var(--border-radius-md); }
+.swal2-popup .swal2-actions .swal2-cancel { background-color:var(--color-cancel); }
+@media (max-width:700px) {
+  form :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:16px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; transition-duration:0s!important; animation-duration:0.01ms!important; animation-iteration-count:1!important; }
 }

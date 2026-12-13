@@ -36,10 +36,12 @@
 .railActions { display:flex; align-items:center; gap:5px; }
 .seeAllLink { color:var(--text-main); font-size:.88rem; text-decoration:underline; text-underline-offset:4px; margin-right:.5rem; }
 .railActions .control { background:var(--surface-color); }
-.grid { display:grid; grid-auto-flow:column; grid-auto-columns:clamp(145px,15vw,238px); gap:clamp(8px,.8vw,15px); overflow-x:auto; scroll-snap-type:x proximity; padding:0 var(--rail-gutter) 8px; scroll-padding-inline:var(--rail-gutter); }
-.grid > * { scroll-snap-align:start; }
+.viewport {overflow:hidden; padding-inline:var(--rail-gutter);}
+.grid { display:grid; grid-auto-flow:column; grid-auto-columns:clamp(145px,15vw,238px); gap:clamp(8px,.8vw,15px); touch-action:pan-y pinch-zoom; cursor:grab; padding-bottom:8px; }
+.grid:active {cursor:grabbing;}
+.grid > * { min-width:0; }
 .verticalGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(44%,clamp(145px,15vw,238px)),1fr)); gap:clamp(8px,.8vw,15px); padding:0 var(--rail-gutter) 8px; }
-.viewToggle { border:1px solid var(--text-muted); color:var(--text-main); background:var(--surface-color); min-height:44px; padding:0 .75rem; font-weight:700; cursor:pointer; }
+.viewToggle { display:grid; place-items:center; border:1px solid var(--text-muted); color:var(--text-main); background:var(--surface-color); width:44px; height:44px; padding:0; cursor:pointer; }
 .highlightsHeader,.railActions { flex-wrap:wrap; }
 .statusContainer { padding:40px var(--rail-gutter); color:var(--text-muted); }
 @media (max-width:650px) {

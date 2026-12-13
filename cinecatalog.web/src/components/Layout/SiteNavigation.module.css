@@ -12,7 +12,9 @@
 .suggestions img { display:block; object-fit:cover; }
 .suggestions small { display:block; color:var(--text-muted); margin-top:4px; }
 .search input { width:clamp(7rem,11vw,12rem); min-width:0; border:0; background:none; color:var(--text-main); padding:.55rem .75rem; }
-.search button { width:32px; height:31px; }
+.search button { width:44px; height:40px; }
+.search .searchStatus {padding:14px; font-size:.9rem; line-height:1.5;}
+@media (pointer:coarse) { .search button { height:44px; } }
 .catalog { color:var(--text-main); }
 .mobile { display:none; }
 .drawer { position:fixed; inset:0 auto 0 0; margin:0; padding:0; width:min(84vw,330px); height:100%; max-height:none; max-width:none; border:0; color:var(--text-main); background:var(--bg-color); }

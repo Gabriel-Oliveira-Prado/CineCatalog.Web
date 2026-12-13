@@ -1,3 +1,4 @@
+import TextareaAutosize from 'react-textarea-autosize';
 import {useEffect,useId,useRef,useState} from 'react';
 import {Camera,Pencil} from 'lucide-react';
 import {Button} from '../../components/ui';
@@ -64,9 +65,9 @@ export default function ProfileEditor({person}) {
     <div className={styles.identityText}><h1>{person.name}</h1>
       {mode==='bio' ? <form className={styles.inlineBio} onSubmit={save}>
         <label htmlFor={bioId+'-inline'}>Bio pública</label>
-        <textarea id={bioId+'-inline'} ref={bioInput} maxLength={160} rows={2} value={bio} disabled={busy} onChange={e=>setBio(e.target.value)} onKeyDown={e=>{if(e.key==='Escape' && !busy) finish();}}/>
+        <TextareaAutosize id={bioId+'-inline'} ref={bioInput} maxLength={160} minRows={2} maxRows={6} value={bio} disabled={busy} onChange={e=>setBio(e.target.value)} onKeyDown={e=>{if(e.key==='Escape' && !busy) finish();}}/>
         <small>{bio.length}/160</small>{error && <p role="alert">{error}</p>}
-        <div><button type="submit" disabled={busy}>{busy?'Salvando…':'Salvar bio'}</button><button type="button" onClick={finish} disabled={busy}>Cancelar</button></div>
+        <div><Button type="submit" disabled={busy}>{busy?'Salvando…':'Salvar bio'}</Button><Button variant="cancel" onClick={finish} disabled={busy}>Cancelar</Button></div>
       </form> : <button ref={bioTrigger} type="button" className={styles.bioTrigger} aria-label="Editar bio" aria-describedby={person.bio?bioId+'-text':undefined} onClick={()=>open('bio')}><span id={bioId+'-text'}>{person.bio || 'Adicionar bio'}</span> <Pencil size={14} aria-hidden="true"/></button>}
     </div>
     <dialog ref={dialog} aria-label="Alterar foto de perfil" className={styles.reviewDialog} onClose={()=>{attempt.current++;setMode(null);}} onCancel={e=>{if(busy)e.preventDefault();}}>
@@ -83,7 +84,7 @@ export default function ProfileEditor({person}) {
         {error && <p role="alert">{error}</p>}
         <div className={styles.dialogActions}>
           <Button disabled={busy||reading} type="submit">{busy?'Salvando…':reading?'Preparando foto…':'Salvar alterações'}</Button>
-          <Button variant="danger" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</Button>
+          <Button variant="cancel" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</Button>
         </div>
       </form>
     </dialog>

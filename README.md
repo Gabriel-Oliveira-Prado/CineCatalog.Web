@@ -16,6 +16,21 @@ Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para ab
 
 <img src="docs/screenshots/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/screenshots/login.png" width="580" alt="Formulário de login centralizado sobre uma sala de cinema com o CC projetado na tela" />
 
+## Experiência e componentes
+
+A [matriz de UX](docs/ux.md) descreve as 20 decisões de interação e como conferi-las. A página inicial usa Embla Carousel nas fileiras e mantém a opção de grade. O formulário de avaliação aceita só uma nota; o texto opcional cresce conforme a digitação com React Textarea Autosize. TanStack Query busca quatro avaliações por vez e prioriza a do titular.
+
+- Dentro de `cinecatalog.web`, execute `npm ci`, `npm run dev`, `npm test` e `npm run build` conforme necessário. Use Node 22.13+ ou 24.
+- `npm run storybook` abre o servidor local na porta 6006. `npm run build-storybook` gera o catálogo estático. Há exemplos de formulário, confirmação visual de ações, spoiler e estrelas.
+- SweetAlert2 continua nas confirmações. Cancelar é cinza, ações destrutivas são vermelhas e as principais são azuis.
+- A rota `/admin` exige permissão específica na API. A fila de denúncias dos comentários das avaliações é separada da moderação do Comentario.
+
+### Integrações opcionais
+
+O [Compose da API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API/blob/main/compose.community.yml) inclui busca e discussões. Defina `VITE_COMENTARIO_URL` com a origem confiável do serviço, sem barra final, e registre o domínio da Web no painel do Comentario. O script é solicitado só ao clicar em **Abrir discussão**. Cada conversa usa o ID estável do filme. O login do serviço é independente.
+
+Para habilitar os SDKs, configure as variáveis públicas de build `VITE_POSTHOG_KEY` (chave de projeto), `VITE_POSTHOG_HOST` (origem de ingestão) e/ou `VITE_SENTRY_DSN`. Nunca use tokens de administração. Refaça o build. Sem configuração ou autorização em `/cookies`, os SDKs ficam inativos. Apenas visitantes em início e catálogo sem pesquisa são elegíveis. O PostHog recebe um evento manual de tela; o Sentry recebe falhas de renderização resumidas. Sem gravação de sessão. A amostragem local é independente desses provedores.
+
 ### A ficha no celular
 
 A página mostra a sinopse, o elenco e os materiais disponíveis antes da ficha técnica. Em telas estreitas, a ficha aparece antes das avaliações da comunidade; no computador, permanece na coluna direita.

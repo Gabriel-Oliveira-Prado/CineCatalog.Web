@@ -17,6 +17,8 @@ const privacy = [
   ['O que fica privado', <>Só você pode consultar suas listas personalizadas, Quero assistir, o histórico de atividade e a relação de perfis que segue. Você pode deixar de seguir alguém pelo perfil dessa pessoa.</>],
   ['Histórico e listas', <>Ao usar uma conta, registramos os filmes que você abre, as alterações nas listas e as avaliações para compor Minha atividade. Não inclua dados sensíveis em comentários públicos.</>],
   ['Serviços externos', <>O navegador busca capas nos servidores de imagens e fontes no Google Fonts. Esses serviços recebem dados técnicos da conexão, como o endereço IP. O player de trailer só é carregado após você permitir mídia externa nas <Link to="/cookies">preferências de cookies</Link>.</>],
+  ['Discussões e moderação', <>Ao abrir uma discussão, você se conecta ao servidor Comentario. A conta e as mensagens dessa área são independentes das avaliações do CineCatalog. Denúncias nas avaliações ficam disponíveis à equipe de moderação.</>],
+  ['Diagnóstico opcional', <>Com a análise autorizada, o PostHog pode receber eventos de visita e o Sentry, falhas de exibição na página inicial e no catálogo sem busca. Os eventos não incluem sua avaliação ou termos pesquisados. Esses provedores recebem dados técnicos da conexão e têm retenção própria.</>],
   ['Análise opcional de navegação', <>Com autorização neste navegador, o CineCatalog registra cliques e faixas de rolagem de visitantes na página inicial e no catálogo sem busca. O relatório agrupa posições em uma grade e reproduz a sequência de ações, sem capturar a tela. As amostras não incluem nome, conta, endereço de página, IP, campos digitados ou comentários. São excluídas após sete dias na próxima limpeza horária. Você pode interromper a coleta em <Link to="/cookies">Preferências de cookies</Link>.</>],
   ['Seus controles', <>Nas configurações é possível corrigir seus dados, excluir a conta e abrir Preferências para escolher a visibilidade dos favoritos. Você pode editar ou excluir comentários na ficha do filme. Consulte também os <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares">direitos dos titulares na ANPD</a>.</>],
 ];
@@ -29,7 +31,7 @@ function Preferences(){
       <label><input type="radio" name="media" checked={!allowed} onChange={()=>setMediaAllowed(false)}/> Não permitir</label>
       <label><input type="radio" name="media" checked={allowed} onChange={()=>setMediaAllowed(true)}/> Permitir</label>
     </fieldset><p role="status">{allowed?'Mídia externa permitida.':'Mídia externa bloqueada.'}</p></section>
-    <section><h2>Mapa de cliques e rolagem</h2><p>Opcional e desligado por padrão. A escolha fica no armazenamento local deste navegador. Nenhuma imagem da tela é gravada. Sinais de não rastrear do navegador têm prioridade.</p>
+    <section><h2>Mapa de cliques e rolagem</h2><p>Opcional e desligado por padrão. A escolha fica no armazenamento local deste navegador. Nenhuma imagem da tela é gravada. Sinais de não rastrear do navegador têm prioridade. Quando configurados, PostHog e Sentry também recebem eventos de acesso e falhas nas páginas públicas de início e catálogo, sem busca, após sua permissão.</p>
       <fieldset><legend>Permitir análise de navegação como visitante?</legend>
       <label><input type="radio" name="analytics" checked={!analytics} onChange={()=>chooseBehavior(false)}/>Não permitir</label>
       <label><input type="radio" name="analytics" checked={analytics} onChange={()=>chooseBehavior(true)}/>Permitir análise</label></fieldset></section></>;
@@ -38,7 +40,7 @@ export default function Legal({privacy:privatePage=false,cookies=false}){
   const sections=privatePage?privacy:terms;
   return <div className={styles.frame}><nav className={styles.documents} aria-label="Documentos do CineCatalog"><strong>Informações</strong>
       <NavLink to="/termos">Termos de uso</NavLink><NavLink to="/privacidade">Privacidade</NavLink><NavLink to="/cookies">Preferências de cookies</NavLink></nav>
-    <article className={styles.legal}><header><p>CineCatalog · Informações</p><h1>{cookies?'Preferências de cookies':privatePage?'Política de privacidade':'Termos de uso'}</h1><small>Atualizado em 12 de dezembro de 2026</small></header>
+    <article className={styles.legal}><header><p>CineCatalog · Informações</p><h1>{cookies?'Preferências de cookies':privatePage?'Política de privacidade':'Termos de uso'}</h1><small>Atualizado em 13 de dezembro de 2026</small></header>
     {cookies?<Preferences/>:<><nav aria-label="Nesta página"><strong>Nesta página</strong><ol>{sections.map(([title],i)=><li key={title}><a href={'#sec-'+(i+1)}>{title}</a></li>)}</ol></nav>
       {sections.map(([title,body],i)=><section key={title} id={'sec-'+(i+1)}><h2>{i+1}. {title}</h2><p>{body}</p></section>)}</>}
     {privatePage && import.meta.env.VITE_PRIVACY_EMAIL && <p>Contato sobre dados pessoais: <a href={'mailto:'+import.meta.env.VITE_PRIVACY_EMAIL}>{import.meta.env.VITE_PRIVACY_EMAIL}</a>.</p>}

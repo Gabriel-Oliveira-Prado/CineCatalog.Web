@@ -12,6 +12,7 @@ export default function FilmSearch({ initial }) {
   const [mobile, setMobile] = useState(false);
   const [editing, setEditing] = useState(false);
   const [items, setItems] = useState([]);
+  const [feedback, setFeedback] = useState('');
   const [active, setActive] = useState(-1);
   const input = useRef(null);
   const toggle = useRef(null);
@@ -25,8 +26,13 @@ export default function FilmSearch({ initial }) {
     if (!editing || query.length < 2 || query !== term.trim()) return;
     const controller = new AbortController();
     api.get('/api/Movies/suggestions', { params: { q: query }, signal: controller.signal })
-      .then(({ data }) => { if (!controller.signal.aborted) setItems(Array.isArray(data) ? data : []); })
-      .catch(() => { if (!controller.signal.aborted) setItems([]); });
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        const options = Array.isArray(data) ? data.slice(0, 6) : [];
+        setItems(options);
+        setFeedback(options.length ? '' : 'Sem sugestões. Busque no catálogo.');
+      })
+      .catch(() => { if (!controller.signal.aborted) setFeedback('Sugestões indisponíveis. Busque no catálogo.'); });
     return () => controller.abort();
   }, [editing, query, term]);
 
@@ -65,8 +71,12 @@ export default function FilmSearch({ initial }) {
         aria-autocomplete="list" aria-controls={open ? list : undefined} autoComplete="off" aria-expanded={open}
         aria-activedescendant={open && active >= 0 ? list + '-' + active : undefined}
         maxLength={200} value={term} onFocus={() => setEditing(true)}
-        onChange={e => { setTerm(e.target.value); setEditing(true); setActive(-1); setItems([]); }} />
+        onChange={e => {
+          setTerm(e.target.value); setEditing(true); setActive(-1); setItems([]);
+          setFeedback(e.target.value.trim().length >= 2 ? 'Buscando…' : '');
+        }} />
       <button aria-label="Buscar filmes"><Search size={18}/></button>
+      {editing && feedback && !open && <p className={styles.suggestions + ' ' + styles.searchStatus} role="status">{feedback}</p>}
       {open && <ul className={styles.suggestions} id={list} role="listbox" aria-label="Filmes sugeridos">
         {items.map((movie, index) => <li key={movie.id} id={list + '-' + index} role="option"
           aria-selected={active === index} onMouseDown={e => e.preventDefault()} onClick={() => choose(movie)}>

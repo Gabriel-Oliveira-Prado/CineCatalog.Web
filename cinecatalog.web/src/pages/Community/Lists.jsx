@@ -43,7 +43,7 @@ function ListName({ change, list, movieId, onSaved }) {
     <input value={name} maxLength={80} required aria-label={list ? 'Novo nome' : 'Nome da lista'}
       placeholder="Filmes para o fim de semana" onChange={e => setName(e.target.value)} />
     <Button type="submit" disabled={!name.trim() || change.isPending}>{list ? 'Salvar' : 'Criar lista'}</Button>
-    {list && <Button variant="danger" onClick={() => onSaved()}>Cancelar</Button>}
+    {list && <Button variant="cancel" onClick={() => onSaved()}>Cancelar</Button>}
   </form>;
 }
 

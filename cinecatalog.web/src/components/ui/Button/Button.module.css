@@ -1,4 +1,7 @@
 .button {
+  min-height:44px;
+  gap:0;
+  max-width:100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -56,6 +59,9 @@
   background-color: var(--accent-hover);
 }
 
+.cancel { background:var(--color-cancel); color:var(--text-main); }
+.cancel:hover:not(:disabled) { background:#56647B; }
+
 .danger {
   background-color: var(--color-error);
   color: var(--text-main);
@@ -84,5 +90,5 @@
 
 .content {
   display: inline-block;
-  line-height: 1;
+  line-height: 1.25;
 }
