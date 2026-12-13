@@ -6,7 +6,7 @@ Interface em React para descobrir, avaliar e favoritar filmes e consultar onde a
 
 Na home, a navegação transparente fica sobre a imagem. Explore **Recém-chegados** e **Em alta** em fileiras horizontais ou use **Ver em grade** para rolar para baixo. No celular em pé, o destaque prioriza o pôster do filme e preserva o enquadramento.
 
-Quando você entra na conta e favorita o primeiro filme, a seção **Seus favoritos** aparece logo abaixo de **Em alta**. Remover o último favorito oculta a seção novamente.
+Depois de **Em alta**, aparecem **Para você**, quando há recomendações, e **Seus favoritos**, a partir do primeiro filme favoritado. Cada fileira só aparece quando tem conteúdo.
 
 Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver depois. **Favoritos** é uma lista independente, privada por padrão. Para compartilhá-la, abra o menu lateral → **Configurações da conta** → **Preferências → Quem pode ver meus favoritos no perfil? → Todos → Salvar preferências**.
 
@@ -15,6 +15,14 @@ Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver d
 Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para abrir o filme. No toque, o primeiro toque revela a ficha e o link **Ver filme**. Clique no autor de uma avaliação para ver seu perfil. Os cartazes avaliados aparecem por atividade recente, com filtro de uma a cinco estrelas. Use a busca na navbar para encontrar filmes. Nas fileiras de filmes e do elenco, use a roda do mouse ou arraste os cartões. **Minha atividade** fica em Configurações e **Seguindo** fica no perfil. Configurações, e-mail, senha e histórico pessoal ficam separados da página pública.
 
 <img src="docs/screenshots/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/screenshots/login.png" width="580" alt="Formulário de login centralizado sobre uma sala de cinema com o CC projetado na tela" />
+
+### A ficha no celular
+
+A página mostra a sinopse, o elenco e os materiais disponíveis antes da ficha técnica. Em telas estreitas, a ficha aparece antes das avaliações da comunidade; no computador, permanece na coluna direita.
+
+<img src="docs/screenshots/filme-mobile.jpg" width="280" alt="Cartaz e dados de A Odisseia no celular" /> <img src="docs/screenshots/ficha-mobile.jpg" width="280" alt="Ficha técnica antes das avaliações da comunidade" />
+
+### Navegação e busca
 
 Login e cadastro compartilham um [fundo de cinema original](docs/design/fundo-cinema.md), com um enquadramento próprio para telas em pé.
 
@@ -34,6 +42,12 @@ Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, 
 - Em [Meu perfil](http://localhost:52011/perfil), use **Escolher destaques** para selecionar até quatro favoritos na ordem desejada. Eles seguem a visibilidade dos favoritos em Preferências. Desfavoritar um filme também tira seu destaque.
 - Abra o perfil de quem publicou uma avaliação e clique em **Seguir**. [Seguindo](http://localhost:52011/seguindo) reúne as avaliações mais recentes dessas pessoas. Para parar de acompanhar alguém, abra o perfil e use **Deixar de seguir**.
 - Em **Últimos comentários**, use **Ler mais** para expandir o texto e **Mostrar mais** para carregar mais quatro comentários. Ao escrever ou editar uma avaliação, marque **Este comentário contém spoiler**. O comentário continua público, mas só é exibido após o leitor pedir para vê-lo.
+
+### Quando uma página não abre
+
+A interface distingue uma página inexistente de falta de acesso, perda de conexão, limite de tentativas e falhas temporárias. A ação de tentar novamente repete a consulta sem expor detalhes internos do servidor.
+
+![Página 404 com fotograma do CineCatalog](docs/screenshots/erro-404.png)
 
 ### Organização dos arquivos
 

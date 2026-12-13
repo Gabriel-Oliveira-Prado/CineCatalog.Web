@@ -75,7 +75,7 @@ Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link dir
 | `/termos` | `Legal` | Pública | Termos de uso |
 | `/privacidade` | `Legal` | Pública | Política de privacidade |
 | `/cookies` | `Legal` | Pública | Permitir ou bloquear mídia externa |
-| `*` | `NotFound` | Pública | Página 404 |
+| `*` | `ErrorPage` | Pública | Página 404 com links para o catálogo e o início |
 
 ```mermaid
 flowchart LR
@@ -228,6 +228,10 @@ A API define cookies HttpOnly no login e na renovação da sessão. Em desenvolv
 Projeto pessoal de portfólio. Nenhuma licença formal definida até o momento — adicione uma (por exemplo, MIT) caso pretenda que terceiros reutilizem o código.
 
 ## Docker e privacidade
+
+![Página de erro personalizada do CineCatalog](../docs/screenshots/erro-404.png)
+
+Uma falha de rede não aparece como filme inexistente. A página oferece nova tentativa para falhas temporárias e mantém a navegação disponível em caso de erro de renderização. Em telas de até 992 px, a ficha técnica vem antes das avaliações.
 
 Use a branch correspondente da [API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API) em uma pasta irmã. No diretório da API execute `docker compose --profile web up --build` e abra `http://localhost:8088`. O build usa apenas arquivos do projeto e a imagem final serve apenas o conteúdo de `dist`. Mantenha chaves do TMDb, JWT e banco no backend. Toda variável `VITE_*` é pública.
 
