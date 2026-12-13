@@ -1,3 +1,4 @@
+import ErrorPage from '../NotFound/NotFound';
 import { useState, useRef, useId } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { GalleryHorizontalEnd, Grid2X2, Settings } from 'lucide-react';
@@ -65,10 +66,7 @@ function ProfileView({id, user, mine}) {
       return data;
     }});
   if (isLoading) return <p role="status">Carregando perfil…</p>;
-  if (error) return <section className={styles.profile}><h1>{!mine && error.status===404?'Perfil não encontrado':'Não foi possível abrir o perfil'}</h1>
-    {(mine || error.status!==404) && <Button onClick={()=>refetch()}>Tentar novamente</Button>}
-    {!mine && user && <Link to="/perfil">Ir ao meu perfil</Link>} <Link to="/catalogo">Voltar ao catálogo</Link>
-    </section>;
+  if (error) return <ErrorPage status={mine && error.status === 404 ? 401 : error.status ?? 500} resource="perfil" retry={refetch}/>;
   const {person, favorites, reviews} = data;
   const own = user?.id===person.id;
   const editable = own && (!directory || directory.find('/perfil')?.allowed);

@@ -4,9 +4,10 @@ import { useState, useEffect, useRef, useId } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FilmSeries from './FilmSeries';
+import ErrorPage from '../NotFound/NotFound';
 import ReviewText from '../../components/ReviewText';
 import { ListPicker } from '../Community/Lists';
-import { Star, Clock, Calendar, Film, AlertCircle, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
+import { Star, Clock, Calendar, Film, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
 import { confirmAction } from '../../utils/confirmAction';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
@@ -68,7 +69,7 @@ const MovieDetails = () => {
   const [isPlayModalOpen, setIsPlayModalOpen] = useState(false);
 
   // 1. Busca os detalhes do filme (incluindo reviews e gêneros)
-  const { data: movie, isLoading, isError, error } = useQuery({
+  const { data: movie, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['movie', id],
     queryFn: async () => {
       const response = await api.get(`/api/Movies/${id}`);
@@ -251,7 +252,7 @@ const MovieDetails = () => {
           <ArrowLeft size={16} />
           <span>Voltar para o Catálogo</span>
         </div>
-        
+
         <section className={styles.banner}>
           <div className={styles.bannerOverlay}></div>
           <div className={styles.headerContent}>
@@ -295,20 +296,7 @@ const MovieDetails = () => {
     );
   }
 
-  if (isError) {
-    return (
-      <div className="page-fade-in" style={{ padding: '80px 24px', textAlign: 'center' }}>
-        <AlertCircle size={48} style={{ color: 'var(--color-error)', marginBottom: '16px' }} />
-        <h2>Filme Não Encontrado</h2>
-        <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>
-          {error?.message || 'Erro ao carregar dados do filme.'}
-        </p>
-        <Link to="/catalogo">
-          <Button variant="primary">Voltar para o Catálogo</Button>
-        </Link>
-      </div>
-    );
-  }
+  if (isError || !movie) return <ErrorPage status={error?.status ?? 404} resource="filme" retry={refetch}/>;
 
   const embedTrailerUrl = getYouTubeEmbedUrl(movie.trailerUrl);
   const formattedRating = movie.averageRating > 0 ? movie.averageRating.toFixed(1) : 'N/A';
@@ -350,7 +338,7 @@ const MovieDetails = () => {
           <img src={movie.backdropUrl} alt="" className={styles.bannerBg} onError={e=>{e.currentTarget.hidden=true;}} key={movie.backdropUrl}/>
         )}
         <div className={styles.bannerOverlay}></div>
-        
+
         <div className={styles.headerContent}>
           <div className={styles.posterWrapper}>
             {movie.imageUrl ? (
@@ -365,7 +353,7 @@ const MovieDetails = () => {
 
           <div className={styles.mainInfo}>
             <h1 className={styles.title}>{movie.title}</h1>
-            
+
             <div className={styles.metaRow}>
               {movie.rating && (
                 <span className={styles.ratingBadge} style={getRatingStyle(movie.rating)}>{movie.rating}</span>
@@ -460,141 +448,13 @@ const MovieDetails = () => {
               </div> : <div><p>O player do YouTube só se conecta se você permitir mídia externa neste navegador.</p><Button onClick={()=>setMediaAllowed(true)}>Permitir e carregar trailer</Button> <Link to="/cookies">Preferências de cookies</Link></div>}
             </div>
           )}
-
-          {/* Seção de Comentários / Reviews */}
-          <div className={styles.reviewsSection}>
-            <h3 className={styles.sectionTitle}>Avaliações da Comunidade</h3>
-
-            {/* Formulário para adicionar nova review */}
-            {isAuthenticated ? (
-              !userReview ? (
-                <div className={styles.reviewFormCard}>
-                  <h4 style={{ marginBottom: '16px' }}>Escrever Avaliação</h4>
-                  <form onSubmit={handleAddReviewSubmit}>
-                    <StarRating value={ratingInput} onChange={setRatingInput} />
-
-                    <CommentField value={commentInput} onChange={setCommentInput}
-                      placeholder="Deixe sua opinião sincera sobre o filme..." />
-                    <label className={styles.spoilerCheck}><input type="checkbox" checked={spoiler}
-                      onChange={event => setSpoiler(event.target.checked)}/>Este comentário contém spoiler</label>
-
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      isLoading={addReviewMutation.isPending}
-                    >
-                      {addReviewMutation.isPending ? 'Enviando Avaliação' : 'Enviar Avaliação'}
-                    </Button>
-                  </form>
-                </div>
-              ) : (
-                <div style={{
-                  padding: '16px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid rgba(255, 255, 255, 0.05)',
-                  borderRadius: 'var(--border-radius-lg)',
-                  marginBottom: '32px',
-                  fontSize: '0.9rem',
-                  color: 'var(--text-muted)'
-                }}>
-                  Você já avaliou este filme. Você pode editar ou remover sua avaliação existente na lista abaixo.
-                </div>
-              )
-            ) : (
-              <div style={{
-                padding: '20px',
-                backgroundColor: 'rgba(76, 95, 213, 0.05)',
-                border: '1px dashed rgba(76, 95, 213, 0.2)',
-                borderRadius: 'var(--border-radius-lg)',
-                textAlign: 'center',
-                marginBottom: '32px'
-              }}>
-                <span style={{ marginRight: '8px', color: 'var(--text-muted)' }}>Quer deixar sua opinião?</span>
-                <Link to="/login" style={{ color: 'var(--primary-color)', fontWeight: 700 }}>Faça Login</Link>
-              </div>
-            )}
-
-            {/* Lista de Reviews */}
-            <div className={styles.reviewList}>
-              {movie.reviews?.length === 0 ? (
-                <p style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                  Nenhuma avaliação escrita. Seja o primeiro a opinar!
-                </p>
-              ) : (
-                reviews?.slice(0, reviewLimit).map((review) => {
-                  const isOwner = review.userId === user?.id;
-                  
-                  return (
-                    <div key={review.id} className={styles.reviewCard}>
-                      <div className={styles.reviewHeader}>
-                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                          <img
-                            src={avatarSource(review.userAvatarUrl)}
-                            alt={`Avatar de ${review.userName}`}
-                            className={styles.reviewAvatar}
-                            onError={(e) => { e.target.src = '/images/avatars/default-avatar.png'; }}
-                          />
-                          <div>
-                            <p className={styles.reviewUser}>
-                              <Link to={`/perfil/${review.userId}`}>{review.userName}</Link> {isOwner && <span style={{ fontSize: '0.75rem', color: 'var(--primary-color)', marginLeft: '4px', backgroundColor: 'rgba(76, 95, 213, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Você</span>}
-                            </p>
-                            <span className={styles.reviewMeta}>
-                              Publicada em <ReviewTimestamp value={review.createdAt} />
-                              {review.updatedAt && <> · Editada em <ReviewTimestamp value={review.updatedAt} withTime /></>}
-                            </span>
-                          </div>
-                        </div>
-
-                        {isOwner && (
-                          <div className={styles.reviewActions}>
-                            <button
-                              onClick={() => handleEditClick(review)}
-                              className={styles.actionBtn}
-                              title="Editar avaliação"
-                            >
-                              <Edit size={14} />
-                              <span>Editar</span>
-                            </button>
-                            <button
-                              onClick={() => handleDeleteClick(review.id)}
-                              className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
-                              title="Excluir avaliação"
-                            >
-                              <Trash2 size={14} />
-                              <span>Excluir</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Estrelas do comentário */}
-                      <div className={styles.reviewStars}>
-                        {[...Array(5)].map((_, idx) => (
-                          <Star
-                            key={idx}
-                            size={16}
-                            fill={idx < review.rating ? 'currentColor' : 'none'}
-                          />
-                        ))}
-                      </div>
-
-                      <ReviewText key={review.updatedAt || review.id} review={review} className={styles.reviewComment}/>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-            {movie.reviews?.length > reviewLimit && <Button onClick={() => setVisibleReviews({ id, count:reviewLimit + 4 })}>
-              Mostrar mais
-            </Button>}
-          </div>
         </div>
 
         {/* Ficha Técnica Lateral */}
         <div className={styles.rightCol}>
           <div className={styles.detailCard}>
             <h3 style={{ fontSize: '1.2rem', marginBottom: '20px', fontFamily: 'var(--font-body)' }}>Ficha Técnica</h3>
-            
+
             <div className={styles.technicalItem}>
               <p className={styles.techLabel}>Diretor</p>
               <p className={styles.techVal}>{movie.director || 'Não informado'}</p>
@@ -615,6 +475,134 @@ const MovieDetails = () => {
               <p className={styles.techVal}>{movie.rating || 'Livre'}</p>
             </div>
           </div>
+        </div>
+
+        {/* Seção de Comentários / Reviews */}
+        <div className={styles.reviewsSection}>
+          <h3 className={styles.sectionTitle}>Avaliações da Comunidade</h3>
+
+          {/* Formulário para adicionar nova review */}
+          {isAuthenticated ? (
+            !userReview ? (
+              <div className={styles.reviewFormCard}>
+                <h4 style={{ marginBottom: '16px' }}>Escrever Avaliação</h4>
+                <form onSubmit={handleAddReviewSubmit}>
+                  <StarRating value={ratingInput} onChange={setRatingInput} />
+
+                  <CommentField value={commentInput} onChange={setCommentInput}
+                    placeholder="Deixe sua opinião sincera sobre o filme..." />
+                  <label className={styles.spoilerCheck}><input type="checkbox" checked={spoiler}
+                    onChange={event => setSpoiler(event.target.checked)}/>Este comentário contém spoiler</label>
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    isLoading={addReviewMutation.isPending}
+                  >
+                    {addReviewMutation.isPending ? 'Enviando Avaliação' : 'Enviar Avaliação'}
+                  </Button>
+                </form>
+              </div>
+            ) : (
+              <div style={{
+                padding: '16px',
+                backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                border: '1px solid rgba(255, 255, 255, 0.05)',
+                borderRadius: 'var(--border-radius-lg)',
+                marginBottom: '32px',
+                fontSize: '0.9rem',
+                color: 'var(--text-muted)'
+              }}>
+                Você já avaliou este filme. Você pode editar ou remover sua avaliação existente na lista abaixo.
+              </div>
+            )
+          ) : (
+            <div style={{
+              padding: '20px',
+              backgroundColor: 'rgba(76, 95, 213, 0.05)',
+              border: '1px dashed rgba(76, 95, 213, 0.2)',
+              borderRadius: 'var(--border-radius-lg)',
+              textAlign: 'center',
+              marginBottom: '32px'
+            }}>
+              <span style={{ marginRight: '8px', color: 'var(--text-muted)' }}>Quer deixar sua opinião?</span>
+              <Link to="/login" style={{ color: 'var(--primary-color)', fontWeight: 700 }}>Faça Login</Link>
+            </div>
+          )}
+
+          {/* Lista de Reviews */}
+          <div className={styles.reviewList}>
+            {movie.reviews?.length === 0 ? (
+              <p style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                Nenhuma avaliação escrita. Seja o primeiro a opinar!
+              </p>
+            ) : (
+              reviews?.slice(0, reviewLimit).map((review) => {
+                const isOwner = review.userId === user?.id;
+
+                return (
+                  <div key={review.id} className={styles.reviewCard}>
+                    <div className={styles.reviewHeader}>
+                      <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                        <img
+                          src={avatarSource(review.userAvatarUrl)}
+                          alt={`Avatar de ${review.userName}`}
+                          className={styles.reviewAvatar}
+                          onError={(e) => { e.target.src = '/images/avatars/default-avatar.png'; }}
+                        />
+                        <div>
+                          <p className={styles.reviewUser}>
+                            <Link to={`/perfil/${review.userId}`}>{review.userName}</Link> {isOwner && <span style={{ fontSize: '0.75rem', color: 'var(--primary-color)', marginLeft: '4px', backgroundColor: 'rgba(76, 95, 213, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Você</span>}
+                          </p>
+                          <span className={styles.reviewMeta}>
+                            Publicada em <ReviewTimestamp value={review.createdAt} />
+                            {review.updatedAt && <> · Editada em <ReviewTimestamp value={review.updatedAt} withTime /></>}
+                          </span>
+                        </div>
+                      </div>
+
+                      {isOwner && (
+                        <div className={styles.reviewActions}>
+                          <button
+                            onClick={() => handleEditClick(review)}
+                            className={styles.actionBtn}
+                            title="Editar avaliação"
+                          >
+                            <Edit size={14} />
+                            <span>Editar</span>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteClick(review.id)}
+                            className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
+                            title="Excluir avaliação"
+                          >
+                            <Trash2 size={14} />
+                            <span>Excluir</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Estrelas do comentário */}
+                    <div className={styles.reviewStars}>
+                      {[...Array(5)].map((_, idx) => (
+                        <Star
+                          key={idx}
+                          size={16}
+                          fill={idx < review.rating ? 'currentColor' : 'none'}
+                        />
+                      ))}
+                    </div>
+
+                    <ReviewText key={review.updatedAt || review.id} review={review} className={styles.reviewComment}/>
+                  </div>
+                );
+              })
+            )}
+          </div>
+          {movie.reviews?.length > reviewLimit && <Button onClick={() => setVisibleReviews({ id, count:reviewLimit + 4 })}>
+            Mostrar mais
+          </Button>}
         </div>
       </div>
 

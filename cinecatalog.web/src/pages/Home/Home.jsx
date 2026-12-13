@@ -7,6 +7,7 @@ import { Skeleton } from '../../components/ui';
 import MovieShelf from './MovieShelf';
 import styles from './Home.module.css';
 import Featured from './Featured';
+import ErrorPage from '../NotFound/NotFound';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../hooks/useFavorites';
 
@@ -53,6 +54,7 @@ const Home = () => {
   const movies = data?.items || [];
   const featuredMovies = trendingData?.length ? trendingData : movies.slice(0, 5);
   const [grid, setGrid] = useState(false);
+  if (isError && trendingError && !featuredMovies.length) return <ErrorPage status={error?.status ?? 503}/>;
 
   return (
     <div>
@@ -67,11 +69,11 @@ const Home = () => {
         message={isError ? error?.message || 'Não foi possível carregar os filmes.' : 'Nenhum filme cadastrado ainda.'} />
       <MovieShelf title="Em alta" movies={trendingData ?? []} loading={trendingLoading} grid={grid}
         message={trendingError ? 'Não foi possível carregar os filmes em alta.' : 'Nenhum filme em alta no momento.'} />
-      {user && (!directory || directory.visible("/favoritos")) && favorites?.length > 0 && (
-        <MovieShelf title="Seus favoritos" movies={favorites} grid={grid} />
-      )}
       {user && Array.isArray(picks) && picks.length > 0 && (
         <MovieShelf title="Para você" movies={picks} grid={grid} />
+      )}
+      {user && (!directory || directory.visible("/favoritos")) && favorites?.length > 0 && (
+        <MovieShelf title="Seus favoritos" movies={favorites} grid={grid} />
       )}
     </div>
   );

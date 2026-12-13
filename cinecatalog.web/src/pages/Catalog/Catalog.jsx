@@ -1,3 +1,4 @@
+import ErrorPage from '../NotFound/NotFound';
 /** Sincroniza os filtros e a pesquisa do catálogo com os resultados paginados. */
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -70,7 +71,7 @@ const Catalog = () => {
   });
 
   // Query para buscar a lista de Filmes com paginação e filtros
-  const { data: moviesData, isLoading, isError, error } = useQuery({
+  const { data: moviesData, isLoading, isError, error, refetch } = useQuery({
     queryKey: [
       'movies',
       user?.id,
@@ -292,12 +293,7 @@ const Catalog = () => {
           ))}
         </div>
       ) : isError ? (
-        <div className={styles.statusContainer}>
-
-          <h3 className={styles.statusTitle}>Falha na Projeção</h3>
-          <p className={styles.statusText}>{error?.message || 'Não foi possível carregar a lista de filmes.'}</p>
-          <Button variant="primary" onClick={() => window.location.reload()}>Tentar Novamente</Button>
-        </div>
+        <ErrorPage status={error?.status ?? 500} retry={refetch}/>
       ) : movies.length === 0 ? (
         <div className={styles.statusContainer}>
 

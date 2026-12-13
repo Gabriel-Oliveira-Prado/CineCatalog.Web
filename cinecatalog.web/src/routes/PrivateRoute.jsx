@@ -1,6 +1,7 @@
 /** Confere sessão e acesso à tela antes de renderizar conteúdo privado. */
 import { useScreenDirectory } from '../context/ScreenDirectory';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
+import ErrorPage from '../pages/NotFound/NotFound';
 import { useAuth } from '../context/AuthContext';
 import { Spinner } from '../components/ui';
 
@@ -24,8 +25,8 @@ const PrivateRoute = ({ children }) => {
 
   if (directory) {
     if (directory.query.isPending) return <p role="status">Consultando acesso…</p>;
-    if (directory.query.isError) return <section><h1>Não foi possível verificar seu acesso</h1><button onClick={()=>directory.query.refetch()}>Tentar novamente</button></section>;
-    if (!directory.find(location.pathname.replace(/\/$/,''))?.allowed) return <section><h1>Tela indisponível para sua conta</h1><Link to="/">Voltar ao início</Link></section>;
+    if (directory.query.isError) return <ErrorPage status={directory.query.error?.status ?? 503} retry={directory.query.refetch}/>;
+    if (!directory.find(location.pathname.replace(/\/$/,''))?.allowed) return <ErrorPage status={403}/>;
   }
   return children;
 };

@@ -62,7 +62,7 @@ api.interceptors.response.use(
 function parseError(error) {
   const customError = {
     message: 'Ocorreu um erro inesperado. Tente novamente mais tarde.',
-    status: error.response?.status || 500,
+    status: error.response?.status ?? (error.request ? 0 : 500),
     errors: null,
     title: 'Erro no servidor',
   };

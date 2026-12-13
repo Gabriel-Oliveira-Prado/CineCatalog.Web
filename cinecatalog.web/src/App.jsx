@@ -2,6 +2,7 @@
 import { lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ScreenDirectoryProvider } from './context/ScreenDirectory';
+import ErrorPage from './pages/NotFound/NotFound';
 import Layout from './components/Layout/Layout';
 import PrivateRoute from './routes/PrivateRoute';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
@@ -21,7 +22,6 @@ const Preferences=lazy(()=>import('./pages/Profile/Preferences'));
 const AccountSettings = lazy(() => import('./pages/Profile/Profile'));
 const SocialProfile = lazy(() => import('./pages/Profile/SocialProfile'));
 const ReviewActivity = lazy(() => import('./pages/Profile/ReviewActivity'));
-const NotFound = lazy(() => import('./pages/NotFound/NotFound'));
 
 function App() {
   return (
@@ -67,7 +67,7 @@ function App() {
           />
           
           {/* Rota 404 */}
-          <Route path="*" element={<NotFound />} />
+          <Route path="*" element={<ErrorPage />} />
         </Route>
       </Routes>
     </ScreenDirectoryProvider>

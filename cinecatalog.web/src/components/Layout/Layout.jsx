@@ -6,6 +6,7 @@ import { useScreenDirectory } from '../../context/ScreenDirectory';
 import {useBehavior} from '../../hooks/useBehavior';
 import {useAuth} from '../../context/AuthContext';
 import SiteNavigation from './SiteNavigation';
+import PageBoundary from './PageBoundary';
 import { Spinner } from '../ui';
 import styles from './Layout.module.css';
 
@@ -45,7 +46,7 @@ const Layout = () => {
               <Spinner size="lg" color="primary" />
             </div>
           }>
-            <Outlet />
+            <PageBoundary key={location.pathname}><Outlet /></PageBoundary>
           </Suspense>
         </div>
       </main>
