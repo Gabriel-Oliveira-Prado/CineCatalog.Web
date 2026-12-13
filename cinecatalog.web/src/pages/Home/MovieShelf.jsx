@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 import styles from './Home.module.css';
+import { useRailDrag } from '../../hooks/useRailDrag';
 
 export default function MovieShelf({ title, movies, loading, message, grid, toggleGrid }) {
   const label = useId();
   const rail = useRef(null);
   const scroll = direction => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .85 });
+  const drag = useRailDrag(rail);
   return (
     <section className={styles.highlights} aria-labelledby={label}>
       <div className={styles.highlightsHeader}>
@@ -25,7 +27,7 @@ export default function MovieShelf({ title, movies, loading, message, grid, togg
         </div>
       </div>
       {loading || movies.length ? (
-        <div ref={rail} className={grid ? styles.verticalGrid : styles.grid} aria-busy={loading}>
+        <div {...(grid ? {} : drag)} className={grid ? styles.verticalGrid : styles.grid} aria-busy={loading}>
           {loading ? Array.from({ length: 12 }, (_, i) => <MovieCardSkeleton key={i} />)
             : movies.map(movie => <MovieCard key={movie.id} movie={movie} />)}
         </div>

@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
+import { useRailDrag } from '../../hooks/useRailDrag';
 import { slugify } from '../../utils/slugify';
 import styles from './MovieDetails.module.css';
 
 // Mantém o filme aberto na sequência, mas sem criar um link para ele mesmo.
 export default function FilmSeries({ id }) {
+  const drag = useRailDrag();
   const { data } = useQuery({
     queryKey: ['collection', id],
     queryFn: async ({ signal }) => (await api.get('/api/Movies/' + id + '/collection', { signal })).data || null,
@@ -15,7 +17,7 @@ export default function FilmSeries({ id }) {
 
   return <section aria-label="Filmes da franquia">
     <h3 className={styles.sectionTitle}>Filmes da franquia</h3>
-    <ol className={styles.series} aria-label={data.name}>
+    <ol {...drag} className={styles.series} aria-label={data.name}>
       {data.items.map(movie => {
         const content = <>
           {movie.imageUrl ? <img loading="lazy" src={movie.imageUrl} alt=""/> : <span className={styles.noPoster}/>}

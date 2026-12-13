@@ -1,10 +1,31 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
+
+// Não intercepta zoom, rolagem horizontal do trackpad ou a página nos limites da fileira.
+function scrollHorizontally(event) {
+  if (!event.cancelable || event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY ||
+      event.target.closest('dialog')) return;
+  const rail = event.currentTarget;
+  const end = rail.scrollWidth - rail.clientWidth;
+  if (end <= 0 || (event.deltaY > 0 ? rail.scrollLeft >= end - 1 : rail.scrollLeft <= 0)) return;
+  const unit = event.deltaMode === 1 ? 20 : event.deltaMode === 2 ? rail.clientWidth : 1;
+  event.preventDefault();
+  rail.scrollLeft += event.deltaY * unit;
+}
 
 // O toque e o trackpad usam a rolagem nativa. Para o mouse, captura o
 // ponteiro só depois do deslocamento mínimo, preservando o clique no cartaz.
-export function useRailDrag() {
+export function useRailDrag(railRef) {
   const start = useRef(null);
   const dragged = useRef(false);
+  const ref = useCallback(rail => {
+    if (!rail) return;
+    if (railRef) railRef.current = rail;
+    rail.addEventListener('wheel', scrollHorizontally, { passive:false });
+    return () => {
+      rail.removeEventListener('wheel', scrollHorizontally);
+      if (railRef) railRef.current = null;
+    };
+  }, [railRef]);
 
   function finish(event) {
     if (start.current?.id !== event.pointerId) return;
@@ -13,11 +34,17 @@ export function useRailDrag() {
   }
 
   return {
+    ref,
+    'data-rail': true,
+    onDragStart(event) {
+      if (!event.target.closest('dialog')) event.preventDefault();
+    },
     onPointerDown(event) {
       dragged.current = false;
       const rail = event.currentTarget;
       if (event.pointerType !== 'mouse' || event.button !== 0 ||
           event.target.closest('dialog') || rail.scrollWidth <= rail.clientWidth) return;
+      event.preventDefault();
       start.current = { id: event.pointerId, x: event.clientX, left: rail.scrollLeft };
     },
     onPointerMove(event) {

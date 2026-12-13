@@ -57,6 +57,13 @@ body {
 }
 
 /* Scrollbar estilizada premium */
+/* Com o mouse, o encaixe automático anularia movimentos curtos da roda. */
+@media (hover:hover) and (pointer:fine) {
+  [data-rail][aria-busy], [data-rail]:is(ol,ul) { scroll-snap-type:none; user-select:none; cursor:grab; }
+  [data-rail][data-dragging], [data-rail][data-dragging] :is(button,a,img) { cursor:grabbing; }
+  [data-rail] dialog { user-select:text; cursor:auto; }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
