@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Film, Bookmark, Heart, User, Settings, History, Home, LogIn } from 'lucide-react';
+import { Menu, X, Film, Bookmark, Heart, User, Settings, History, Home, LogIn, ListVideo, Users } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import FilmSearch from './FilmSearch';
 import styles from './SiteNavigation.module.css';
@@ -12,6 +12,7 @@ import { useScreenDirectory } from '../../context/ScreenDirectory';
 // Navegação comum às telas: pesquisa, atalhos autorizados e gaveta lateral.
 const links = [['/', 'Início', Home], ['/catalogo','Catálogo', Film]];
 const account = [['/perfil','Meu perfil',User],['/favoritos','Favoritos',Heart],['/quero-assistir','Quero assistir',Bookmark],
+  ['/listas','Listas personalizadas',ListVideo],['/seguindo','Seguindo',Users],
   ['/perfil/atividade','Minha atividade',History],['/configuracoes','Configurações',Settings]];
 export default function SiteNavigation() {
   const {isAuthenticated,user} = useAuth();

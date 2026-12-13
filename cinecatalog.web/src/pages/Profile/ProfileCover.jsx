@@ -31,8 +31,7 @@ export default function ProfileCover({person,editable}) {
       toast.success(pixels ? 'Capa atualizada.' : 'Capa removida.');
     } catch(err){setError(err.message||'Não foi possível salvar a capa.');}finally{setBusy(false);}
   }
-  if (!src && !editable) return null;
-  return <div className={src ? styles.cover : styles.addCover}>
+  return <div className={styles.cover}>
     {src && <img src={src} alt="Capa do perfil"/>}
     {editable && <><button aria-label={src?'Alterar capa':'Adicionar capa'} onClick={()=>{setDraft(null);setError('');setReading(false);dialog.current.showModal();}}>
       <Camera size={17} aria-hidden="true"/> <span>{src?'Alterar capa':'Adicionar capa'}</span>
@@ -46,7 +45,7 @@ export default function ProfileCover({person,editable}) {
       <label className={styles.fileLabel}>Selecionar imagem<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
         onClick={e=>{e.currentTarget.value='';}} onChange={choose}/></label>
       {error && <p role="alert">{error}</p>}
-      {src && <Button size="sm" variant="secondary" disabled={busy||reading} onClick={()=>save(null)}>Remover capa</Button>}
+      {src && <Button size="sm" variant="danger" disabled={busy||reading} onClick={()=>save(null)}>Remover capa</Button>}
       <div className={styles.dialogActions}>
         <Button disabled={!draft||busy||reading} onClick={()=>save(encodePhoto(canvas.current))}>Salvar capa</Button>
         <Button variant="danger" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</Button>

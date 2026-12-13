@@ -12,6 +12,10 @@ import {useScreenDirectory} from '../../context/ScreenDirectory';
 import ProfileCover from './ProfileCover';
 import ProfileEditor from './ProfileEditor';
 import { Stats, RecentComments } from './ProfileInsights';
+import ReviewText from '../../components/ReviewText';
+import ReviewTimestamp from '../MovieDetails/ReviewTimestamp';
+import Highlights from './Highlights';
+import { FollowButton } from '../Community/Following';
 import {avatarSource} from '../../utils/avatarSource';
 import styles from './SocialProfile.module.css';
 
@@ -35,8 +39,8 @@ function ReviewPoster({review:r}) {
       {r.imageUrl?<img src={r.imageUrl} alt="" loading="lazy" draggable={false}/>:r.movieTitle}
     </button>
     <dialog ref={dialog} className={styles.reviewDialog} aria-label={'Avaliação de '+r.movieTitle}>
-      <p className={styles.score}>{r.rating} de 5 estrelas · {new Date(r.activityAt).toLocaleDateString('pt-BR')}</p>
-      <h2>{r.movieTitle}</h2><p className={styles.comment}>{r.comment || 'Avaliação sem comentário.'}</p>
+      <p className={styles.score}>{r.rating} de 5 estrelas{r.activityAt && <> · <ReviewTimestamp value={r.activityAt}/></>}</p>
+      <h2>{r.movieTitle}</h2><ReviewText review={r} className={styles.comment}/>
       <div className={styles.actions}><Link to={'/filme/'+r.movieId+'/'+slugify(r.movieTitle)}>Abrir filme</Link><Button autoFocus onClick={()=>dialog.current.close()}>Fechar</Button></div>
     </dialog>
   </>;
@@ -83,7 +87,14 @@ function ProfileView({id, user, mine}) {
           </Link>}
       </div>
     </header>
+    <div className={styles.followRow}>
+      <span>{data.followers ?? 0} {data.followers === 1 ? 'seguidor' : 'seguidores'}</span>
+      {user && (!directory || directory.visible('/seguindo')) && (own
+        ? <Link to="/seguindo">Seguindo</Link> : <FollowButton author={person.id}/>)}
+    </div>
     <Stats stats={data.stats}/>
+    <Highlights films={data.highlights || []} editable={editable && (!directory || directory.visible('/favoritos'))}
+      privateFavorites={!favorites}/>
     <section className={styles.section} aria-labelledby="rated-heading">
       <div className={styles.sectionHead}>
         <h2 id="rated-heading">Filmes avaliados <span>{reviews.totalCount}</span></h2>
@@ -125,6 +136,7 @@ export default function SocialProfile() {
   const {user, loading} = useAuth();
   if (!id && loading) return <p role="status">Carregando perfil…</p>;
   if (!id && !user?.id) return <Navigate to="/login" replace />;
+  if (id && id === user?.id) return <Navigate to="/perfil" replace />;
   const profileId = id || user.id;
   return <ProfileView key={id || 'me:' + profileId} id={profileId} user={user} mine={!id} />;
 }

@@ -36,10 +36,14 @@ it('mantém o filtro ao alternar a fileira e não mostra capa padrão no perfil'
   try {
     const { container } = render(<MemoryRouter initialEntries={['/perfil/ana']}>
       <QueryClientProvider client={client}>
-        <Routes><Route path="/perfil/:id" element={<SocialProfile />} /></Routes>
+        <Routes>
+          <Route path="/perfil/:id" element={<SocialProfile />} />
+          <Route path="/perfil" element={<SocialProfile />} />
+        </Routes>
       </QueryClientProvider>
     </MemoryRouter>);
     await screen.findByRole('button', { name: 'Adicionar capa' });
+    expect(get).toHaveBeenCalledWith('/api/profiles/me', expect.any(Object));
     expect(container.querySelector('img[src*="cinema-cc"]')).toBeNull();
     const toggle = screen.getByRole('button', { name: 'Ver em grade' });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');

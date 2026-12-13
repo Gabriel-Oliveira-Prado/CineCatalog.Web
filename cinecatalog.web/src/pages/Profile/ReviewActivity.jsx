@@ -8,6 +8,8 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { slugify } from '../../utils/slugify';
 import { Button } from '../../components/ui';
+import ReviewText from '../../components/ReviewText';
+import ReviewTimestamp from '../MovieDetails/ReviewTimestamp';
 import styles from './Profile.module.css';
 
 const action = {opened:'Abriu o filme',favorited:'Marcou como favorito',unfavorited:'Removeu dos favoritos',saved:'Salvou em Quero assistir',unsaved:'Removeu de Quero assistir',reviewed:'Avaliou o filme',reviewEdited:'Editou a avaliação',reviewRemoved:'Removeu a avaliação'};
@@ -40,8 +42,8 @@ export default function ReviewActivity() {
         : data?.items.length ? <ul className={styles.activityList}>{data.items.map(item =>
           <li key={item.id ?? item.movieId}>
             <EventIcon kind={reviewsOnly?'reviewed':item.kind}/><div><Link to={`/filme/${item.movieId}/${slugify(item.movieTitle)}`}>{item.movieTitle}</Link>
-            <small>{reviewsOnly ? `Nota ${item.rating}/5` : action[item.kind]} · {new Date(item.activityAt).toLocaleString('pt-BR')}</small>
-            {reviewsOnly && item.comment && <p>{item.comment}</p>}</div>
+            <small>{reviewsOnly ? `Nota ${item.rating}/5` : action[item.kind]}{item.activityAt && <> · <ReviewTimestamp value={item.activityAt} withTime/></>}</small>
+            {reviewsOnly && item.comment && <ReviewText review={item}/>}</div>
           </li>)}</ul> : <p>{page === 1 ? 'Nenhuma atividade registrada ainda.' : 'Não há mais atividades nesta página.'}</p>}
       {(page > 1 || data?.hasNextPage) && <nav className={styles.activityNav} aria-label="Páginas de atividade">
         <Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Anterior</Button>

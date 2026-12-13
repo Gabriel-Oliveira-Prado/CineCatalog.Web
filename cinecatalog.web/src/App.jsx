@@ -15,6 +15,8 @@ const Catalog = lazy(() => import('./pages/Catalog/Catalog'));
 const MovieDetails = lazy(() => import('./pages/MovieDetails/MovieDetails'));
 const ExternalMovie = lazy(() => import('./pages/MovieDetails/ExternalMovie'));
 const Favorites = lazy(() => import('./pages/Favorites/Favorites'));
+const Lists = lazy(() => import('./pages/Community/Lists'));
+const Following = lazy(() => import('./pages/Community/Following'));
 const Preferences=lazy(()=>import('./pages/Profile/Preferences'));
 const AccountSettings = lazy(() => import('./pages/Profile/Profile'));
 const SocialProfile = lazy(() => import('./pages/Profile/SocialProfile'));
@@ -44,6 +46,8 @@ function App() {
           
           {/* Rotas Privadas (Protegidas) */}
           <Route path="perfil/atividade" element={<PrivateRoute><ReviewActivity /></PrivateRoute>} />
+          <Route path="listas" element={<PrivateRoute><Lists /></PrivateRoute>} />
+          <Route path="seguindo" element={<PrivateRoute><Following /></PrivateRoute>} />
           <Route path="quero-assistir" element={<PrivateRoute><Favorites watchlist /></PrivateRoute>} />
           <Route 
             path="favoritos" 

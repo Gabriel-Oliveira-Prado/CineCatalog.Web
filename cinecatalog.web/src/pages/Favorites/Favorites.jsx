@@ -28,6 +28,7 @@ function Collection({query, watchlist}) {
     <div className={`page-fade-in ${styles.container}`}>
       <header className={styles.headerSection}>
         <nav className={styles.listNav} aria-label="Coleções de filmes">
+          {(!directory || directory.visible('/listas')) && <NavLink to="/listas">Listas personalizadas</NavLink>}
           {(!directory || directory.visible('/favoritos')) && <NavLink to="/favoritos">Favoritos</NavLink>}{(!directory || directory.visible('/quero-assistir')) && <NavLink to="/quero-assistir">Quero assistir</NavLink>}
         </nav>
         <h1 className={styles.title}>{watchlist ? 'Quero assistir' : 'Seus Favoritos'}</h1>

@@ -4,6 +4,8 @@ import { useState, useEffect, useRef, useId } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FilmSeries from './FilmSeries';
+import ReviewText from '../../components/ReviewText';
+import { ListPicker } from '../Community/Lists';
 import { Star, Clock, Calendar, Film, AlertCircle, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
@@ -54,6 +56,8 @@ const MovieDetails = () => {
   // Estados locais
   const [ratingInput, setRatingInput] = useState(5);
   const [commentInput, setCommentInput] = useState('');
+  const [spoiler, setSpoiler] = useState(false);
+  const [editSpoiler, setEditSpoiler] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingReview, setEditingReview] = useState(null);
   const [editRating, setEditRating] = useState(5);
@@ -105,6 +109,7 @@ const MovieDetails = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      queryClient.invalidateQueries({ queryKey: ['social-profile', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['recommendations', user?.id] });
       toast.success(isFavorited ? 'Removido dos favoritos!' : 'Adicionado aos favoritos!');
     },
@@ -132,6 +137,7 @@ const MovieDetails = () => {
     onSuccess: () => {
       refreshReviewData();
       setCommentInput('');
+      setSpoiler(false);
       setRatingInput(5);
       toast.success('Avaliação enviada com sucesso!');
     },
@@ -203,6 +209,7 @@ const MovieDetails = () => {
     addReviewMutation.mutate({
       rating: ratingInput,
       comment: commentInput.trim(),
+      hasSpoiler: spoiler,
     });
   };
 
@@ -210,6 +217,7 @@ const MovieDetails = () => {
     setEditingReview(review);
     setEditRating(review.rating);
     setEditComment(review.comment);
+    setEditSpoiler(Boolean(review.hasSpoiler));
     setIsEditing(true);
   };
 
@@ -221,6 +229,7 @@ const MovieDetails = () => {
       updatedFields: {
         rating: editRating,
         comment: editComment.trim(),
+        hasSpoiler: editSpoiler,
       },
     });
   };
@@ -406,6 +415,7 @@ const MovieDetails = () => {
                 {isFavorited ? 'Favoritado' : 'Adicionar aos Favoritos'}
               </Button>}
               {(!directory || directory.visible("/quero-assistir")) && <WatchlistButton movieId={id} />}
+              {(!directory || directory.visible('/listas')) && <ListPicker key={id} movieId={id} />}
               </div>
             )}
 
@@ -474,6 +484,8 @@ const MovieDetails = () => {
 
                     <CommentField value={commentInput} onChange={setCommentInput}
                       placeholder="Deixe sua opinião sincera sobre o filme..." />
+                    <label className={styles.spoilerCheck}><input type="checkbox" checked={spoiler}
+                      onChange={event => setSpoiler(event.target.checked)}/>Este comentário contém spoiler</label>
 
                     <Button
                       type="submit"
@@ -575,7 +587,7 @@ const MovieDetails = () => {
                         ))}
                       </div>
 
-                      <p className={styles.reviewComment}>{review.comment}</p>
+                      <ReviewText key={review.updatedAt || review.id} review={review} className={styles.reviewComment}/>
                     </div>
                   );
                 })
@@ -627,6 +639,8 @@ const MovieDetails = () => {
             <StarRating value={editRating} onChange={setEditRating} />
 
             <CommentField value={editComment} onChange={setEditComment} placeholder="Edite seu comentário..." />
+            <label className={styles.spoilerCheck}><input type="checkbox" checked={editSpoiler}
+              onChange={event => setEditSpoiler(event.target.checked)}/>Este comentário contém spoiler</label>
 
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <Button

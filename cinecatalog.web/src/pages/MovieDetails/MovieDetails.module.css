@@ -83,6 +83,8 @@
   flex: 1;
   max-width: 800px;
 }
+.spoilerCheck { display:flex; gap:10px; align-items:center; cursor:pointer; margin-block:8px 15px; min-height:36px; font-size:.94rem; }
+.spoilerCheck input { accent-color:var(--primary-color); width:18px; height:18px; }
 .saveActions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 @media(max-width:768px) { .saveActions { justify-content:center; } }
 

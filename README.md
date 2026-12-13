@@ -28,6 +28,13 @@ Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, 
 
 [Configuração, testes, Docker e privacidade](cinecatalog.web/README.md) · [Repositório da API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API)
 
+### Listas e comunidade
+
+- Na ficha de um filme, use **Adicionar à lista** para escolher uma lista ou criar uma já com esse filme. Em [Listas personalizadas](http://localhost:52011/listas) você pode renomear, remover títulos ou excluir a lista. Essas listas são privadas.
+- Em [Meu perfil](http://localhost:52011/perfil), use **Escolher destaques** para selecionar até quatro favoritos na ordem desejada. Eles seguem a visibilidade dos favoritos em Preferências. Desfavoritar um filme também tira seu destaque.
+- Abra o perfil de quem publicou uma avaliação e clique em **Seguir**. [Seguindo](http://localhost:52011/seguindo) reúne as avaliações mais recentes dessas pessoas. Para parar de acompanhar alguém, abra o perfil e use **Deixar de seguir**.
+- Ao escrever ou editar uma avaliação, marque **Este comentário contém spoiler**. O comentário continua público, mas só é exibido após o leitor pedir para vê-lo.
+
 ### Organização dos arquivos
 
 `public/brand`, `public/icons` e `public/images` separam marca, ícones e imagens estáticas. O build gera `dist/assets/js` e `dist/assets/css`; os arquivos de `public` mantêm os mesmos caminhos no site. As capturas de tela estão em `docs/screenshots` na raiz do repositório.
