@@ -8,6 +8,7 @@ import * as z from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, User, Mail, Calendar, Save, KeyRound, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
+import { confirmAction } from '../../utils/confirmAction';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -155,61 +156,26 @@ const Profile = () => {
     },
   });
 
-  const handleDeleteAccount = () => {
-    Swal.fire({
-      title: 'Deseja excluir sua conta?',
-      text: 'Esta ação é definitiva e não poderá ser desfeita.',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: 'var(--color-error)',
-      cancelButtonColor: 'var(--text-muted)',
-      confirmButtonText: 'Sim, excluir!',
-      cancelButtonText: 'Cancelar',
-      background: 'var(--surface-color)',
-      color: 'var(--text-main)',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        Swal.fire({
-          title: 'Tem certeza absoluta?',
-          text: 'Todos os seus comentários e favoritos salvos serão apagados para sempre.',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonColor: 'var(--color-error)',
-          cancelButtonColor: 'var(--text-muted)',
-          confirmButtonText: 'Sim, excluir conta permanentemente!',
-          cancelButtonText: 'Cancelar',
-          background: 'var(--surface-color)',
-          color: 'var(--text-main)',
-        }).then((secondResult) => {
-          if (secondResult.isConfirmed) {
-            deleteAccountMutation.mutate();
-          }
-        });
-      }
-    });
+  const handleDeleteAccount = async () => {
+    if (!await confirmAction({
+      title: 'Deseja excluir sua conta?', text: 'Esta ação é definitiva e não poderá ser desfeita.', confirm: 'Sim, excluir',
+    })) return;
+    if (await confirmAction({
+      title: 'Tem certeza absoluta?',
+      text: 'Todos os seus comentários, favoritos e listas serão apagados para sempre.',
+      confirm: 'Excluir conta permanentemente',
+    })) deleteAccountMutation.mutate();
   };
 
   const onSubmit = (data) => {
     updateProfileMutation.mutate({name:data.name,email:data.email});
   };
 
-  const onPasswordSubmit = (data) => {
-    Swal.fire({
-      title: 'Confirmar alteração de senha?',
-      text: 'Tem certeza de que deseja alterar sua senha atual?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: 'var(--primary-color)',
-      cancelButtonColor: 'var(--color-error)',
-      confirmButtonText: 'Sim, alterar!',
-      cancelButtonText: 'Cancelar',
-      background: 'var(--surface-color)',
-      color: 'var(--text-main)',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        changePasswordMutation.mutate(data);
-      }
-    });
+  const onPasswordSubmit = async (data) => {
+    if (await confirmAction({
+      title: 'Confirmar alteração de senha?', text: 'Após a alteração você precisará entrar novamente.',
+      confirm: 'Alterar senha', destructive: false,
+    })) changePasswordMutation.mutate(data);
   };
 
   const formatDate = (dateString) => {

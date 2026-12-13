@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import api from '../../services/api';
+import { confirmAction } from '../../utils/confirmAction';
 import styles from './Community.module.css';
 
 const path = '/api/me/lists';
@@ -42,7 +43,7 @@ function ListName({ change, list, movieId, onSaved }) {
     <input value={name} maxLength={80} required aria-label={list ? 'Novo nome' : 'Nome da lista'}
       placeholder="Filmes para o fim de semana" onChange={e => setName(e.target.value)} />
     <Button type="submit" disabled={!name.trim() || change.isPending}>{list ? 'Salvar' : 'Criar lista'}</Button>
-    {list && <Button variant="secondary" onClick={() => onSaved()}>Cancelar</Button>}
+    {list && <Button variant="danger" onClick={() => onSaved()}>Cancelar</Button>}
   </form>;
 }
 
@@ -68,7 +69,7 @@ export function ListPicker({ movieId }) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
   return <>
-    <Button variant="secondary" leftIcon={<ListPlus size={17}/>} onClick={() => {
+    <Button leftIcon={<ListPlus size={17}/>} onClick={() => {
       setOpen(true); dialog.current.showModal();
     }}>Adicionar à lista</Button>
     <dialog ref={dialog} aria-label="Adicionar à lista" className={styles.dialog} onClose={() => setOpen(false)}>
@@ -83,7 +84,11 @@ export function ListPicker({ movieId }) {
 export default function Lists() {
   const { query, change, toggle } = useLists();
   const [edit, setEdit] = useState(null);
-  const [deleting, setDeleting] = useState(null);
+  async function deleteList(list) {
+    if (await confirmAction({
+      title:'Excluir lista?', text:'Excluir “' + list.name + '”? Os filmes continuarão no catálogo.', confirm:'Excluir lista',
+    })) change.mutate({ method:'delete', route:'/'+list.id, message:'Lista excluída.' });
+  }
   return <div className={styles.page}>
     <h1>Listas personalizadas</h1>
     <p>Visíveis só para você. Abra a ficha de um filme e escolha “Adicionar à lista”.</p>
@@ -95,22 +100,19 @@ export default function Lists() {
         <div className={styles.between}>
           <h2>{list.name} <small>({list.movies.length})</small></h2>
           <div className={styles.line}>
-            <Button size="sm" variant="secondary" onClick={() => setEdit(list.id)}>Renomear</Button>
-            <Button size="sm" variant="secondary" onClick={() => setDeleting(list.id)}>Excluir lista</Button>
+            <Button size="sm" onClick={() => setEdit(list.id)}>Renomear</Button>
+            <Button size="sm" variant="danger" disabled={change.isPending} onClick={() => deleteList(list)}>Excluir lista</Button>
           </div>
         </div>}
-      {deleting === list.id && <div className={styles.line}>
-        <p>Excluir “{list.name}”? Os filmes continuarão no catálogo.</p>
-        <Button size="sm" variant="secondary" onClick={() => setDeleting(null)}>Cancelar</Button>
-        <Button size="sm" variant="danger" disabled={change.isPending}
-          onClick={() => change.mutate({ method:'delete', route:'/'+list.id, message:'Lista excluída.' })}>Confirmar exclusão</Button>
-      </div>}
       {!list.movies.length ? <Link to="/catalogo">Explorar filmes</Link> :
         <div className={styles.grid}>{list.movies.map(movie => <div key={movie.id}>
           <MovieCard movie={movie}/>
-          <button type="button" className={styles.remove} disabled={change.isPending}
+          <Button variant="danger" size="sm" className={styles.remove} disabled={change.isPending}
             aria-label={'Remover ' + movie.title + ' de ' + list.name}
-            onClick={() => toggle(list.id, movie.id, true)}>Remover da lista</button>
+            onClick={async () => {
+              if (await confirmAction({title:'Remover da lista?', text:movie.title + ' sairá da lista “' + list.name + '”.', confirm:'Remover'}))
+                toggle(list.id, movie.id, true);
+            }}>Remover da lista</Button>
         </div>)}</div>}
     </section>)}
   </div>;

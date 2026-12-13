@@ -1,4 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import api from '../../services/api';
+import { Button } from '../../components/ui';
 import { Link } from 'react-router-dom';
 import ReviewText from '../../components/ReviewText';
 import ReviewTimestamp from '../MovieDetails/ReviewTimestamp';
@@ -55,8 +58,37 @@ export function Stats({ stats }) {
   </section>;
 }
 
+// A primeira página vem com o perfil. As próximas só são consultadas ao pedir mais.
+export function ProfileComments({ profile }) {
+  const { person, recentComments = [], hasMoreComments } = profile;
+  const { data, fetchNextPage, isFetchingNextPage, isFetchNextPageError, hasNextPage } = useInfiniteQuery({
+    queryKey: ['profile-comments', person.id, recentComments[0]?.date, recentComments.length, hasMoreComments],
+    initialPageParam: 1,
+    initialData: { pages: [{ items: recentComments, hasNextPage: hasMoreComments }], pageParams: [1] },
+    enabled: false,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ pageParam, signal }) =>
+      (await api.get('/api/profiles/' + person.id + '/comments', { params:{ page: pageParam }, signal })).data,
+    getNextPageParam: (last, pages) => last.hasNextPage ? pages.length + 1 : undefined,
+  });
+  // Uma edição pode mudar a ordem entre duas consultas. Não repita o mesmo filme.
+  const items = new Map();
+  for (const page of data.pages) for (const item of page.items) {
+    if (!items.has(item.movieId)) items.set(item.movieId, item);
+  }
+  return <RecentComments comments={[...items.values()]}>
+    {hasNextPage && <div className={styles.actions}>
+      {isFetchNextPageError && <p role="alert">Não foi possível carregar mais comentários.</p>}
+      <Button isLoading={isFetchingNextPage} onClick={() => fetchNextPage()}>
+        {isFetchNextPageError ? 'Tentar novamente' : 'Mostrar mais'}
+      </Button>
+    </div>}
+  </RecentComments>;
+}
+
 // Só exibe avaliações com texto; o link abre a ficha do filme comentado.
-export function RecentComments({ comments }) {
+export function RecentComments({ comments, children }) {
   if (!comments?.length) return null;
   return <section className={styles.section} aria-labelledby="recent-comments">
     <h2 id="recent-comments">Últimos comentários</h2>
@@ -69,13 +101,11 @@ export function RecentComments({ comments }) {
             <small><strong>{item.rating}/5</strong> · {item.edited && 'Editado em '}
               <ReviewTimestamp value={item.date}/>
             </small>
-            <ReviewText review={item} key={item.date}>
-            {item.comment.length > 230 ? <details><summary><span>{item.comment.slice(0, 225)}… Ler mais</span><span>Mostrar menos</span></summary>
-              <p>{item.comment}</p></details> : <p>{item.comment}</p>}
-            </ReviewText>
+            <ReviewText review={item} key={item.date}/>
           </div>
         </li>;
       })}
     </ol>
+    {children}
   </section>;
 }

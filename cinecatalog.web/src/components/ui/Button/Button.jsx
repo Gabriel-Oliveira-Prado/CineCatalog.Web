@@ -25,7 +25,7 @@ const Button = ({
       {isLoading && (
         <Spinner 
           size="sm" 
-          color={variant === 'outline' || variant === 'secondary' ? 'primary' : 'white'} 
+          color="white"
           className={styles.spinner} 
         />
       )}

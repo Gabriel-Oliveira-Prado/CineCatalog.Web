@@ -10,9 +10,8 @@
 .line input { flex:1 1 208px; min-width:0; max-width:28rem; font:inherit; color:var(--text-main); background:var(--bg-color); border:1px solid var(--text-muted); padding:10px 12px; }
 .dialog { width:min(92vw,38rem); max-height:85dvh; margin:auto; background:var(--surface-color); color:var(--text-main); border:1px solid var(--surface-hover); padding:clamp(16px,3vw,28px); }
 .dialog::backdrop { background:rgb(4 7 13 / 78%); }
-.dialog .between button,.remove { border:none; cursor:pointer; background:transparent; color:var(--text-muted); padding:8px; }
-.remove { width:100%; min-height:42px; font-weight:600; }
-.remove:hover { color:var(--color-error); }
+.dialog .between button { border:none; cursor:pointer; background:transparent; color:var(--text-muted); padding:8px; }
+.remove { width:100%; min-height:38px; margin-top:8px; }
 .option { display:flex; align-items:center; min-height:46px; gap:10px; cursor:pointer; overflow-wrap:anywhere; border-bottom:1px solid var(--surface-hover); }
 .option input { width:18px; height:18px; flex:none; accent-color:var(--primary-color); }
 .group,.highlights,.entry { border-top:1px solid var(--surface-hover); margin-top:24px; padding-top:18px; }

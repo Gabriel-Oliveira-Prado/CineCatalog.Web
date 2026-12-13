@@ -1,8 +1,34 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import api from '../../services/api';
 import { cropBounds } from '../../utils/coverCrop';
-import { RecentComments, Stats } from './ProfileInsights';
+import { ProfileComments, RecentComments, Stats } from './ProfileInsights';
+
+it('só busca os próximos comentários sob demanda e mantém spoilers ocultos', async () => {
+  const client = new QueryClient();
+  const entry = id => ({movieId:id, title:'Filme ' + id, date:'2026-05-10T12:00:00Z', rating:4, comment:'Texto ' + id});
+  const profile = {person:{id:'autor'}, recentComments:[1,2,3,4].map(entry), hasMoreComments:true};
+  const get = vi.spyOn(api, 'get').mockResolvedValue({data:{
+    items:[entry(4), {...entry(5), hasSpoiler:true}], hasNextPage:false,
+  }});
+  try {
+    render(<MemoryRouter><QueryClientProvider client={client}>
+      <ProfileComments profile={profile}/>
+    </QueryClientProvider></MemoryRouter>);
+    expect(get).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', {name:'Mostrar mais'}));
+    expect(await screen.findByText('Filme 5')).toBeVisible();
+    expect(get).toHaveBeenCalledWith('/api/profiles/autor/comments', expect.objectContaining({ params:{page:2} }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByText('Texto 5')).not.toBeInTheDocument();
+    expect(screen.queryByText('Mostrar mais')).not.toBeInTheDocument();
+  } finally {
+    get.mockRestore();
+    client.clear();
+  }
+});
 
 it('mantém o recorte 4:1 dentro dos limites da foto em qualquer zoom', () => {
   for (const [width, height] of [[300, 900], [2000, 150], [768, 192]]) {

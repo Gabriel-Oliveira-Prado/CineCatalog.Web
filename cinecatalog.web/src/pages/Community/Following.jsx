@@ -32,7 +32,7 @@ export function FollowButton({ author }) {
     onError: e => toast.error(e.message),
   });
   if (query.isError) return <Button size="sm" onClick={() => query.refetch()}>Tentar novamente</Button>;
-  return <Button size="sm" variant={follows ? 'secondary' : 'primary'} disabled={query.isLoading || change.isPending}
+  return <Button size="sm" variant={follows ? 'danger' : 'primary'} disabled={query.isLoading || change.isPending}
     onClick={() => change.mutate()}>{follows ? 'Deixar de seguir' : 'Seguir'}</Button>;
 }
 

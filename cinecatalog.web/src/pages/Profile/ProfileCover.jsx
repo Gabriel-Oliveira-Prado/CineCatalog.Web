@@ -1,6 +1,7 @@
 import {useRef,useState} from 'react';
 import {Camera} from 'lucide-react';
 import {Button} from '../../components/ui';
+import { confirmAction } from '../../utils/confirmAction';
 import {toast} from 'react-hot-toast';
 import {useQueryClient} from '@tanstack/react-query';
 import {readPhoto, encodePhoto} from '../../utils/prepareAvatar';
@@ -45,7 +46,10 @@ export default function ProfileCover({person,editable}) {
       <label className={styles.fileLabel}>Selecionar imagem<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
         onClick={e=>{e.currentTarget.value='';}} onChange={choose}/></label>
       {error && <p role="alert">{error}</p>}
-      {src && <Button size="sm" variant="danger" disabled={busy||reading} onClick={()=>save(null)}>Remover capa</Button>}
+      {src && <Button size="sm" variant="danger" disabled={busy||reading} onClick={async () => {
+        if (await confirmAction({ title:'Remover capa?', text:'A capa atual será excluída do perfil.', confirm:'Remover capa', target:dialog.current }))
+          save(null);
+      }}>Remover capa</Button>}
       <div className={styles.dialogActions}>
         <Button disabled={!draft||busy||reading} onClick={()=>save(encodePhoto(canvas.current))}>Salvar capa</Button>
         <Button variant="danger" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</Button>

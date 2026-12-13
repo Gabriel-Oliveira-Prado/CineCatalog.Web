@@ -38,23 +38,13 @@
 }
 
 /* Variantes */
-.primary {
+.primary, .secondary, .outline {
   background-color: var(--primary-color);
   color: var(--text-main);
 }
 
-.primary:hover:not(:disabled) {
+.primary:hover:not(:disabled), .secondary:hover:not(:disabled), .outline:hover:not(:disabled) {
   background-color: var(--primary-hover);
-}
-
-.secondary {
-  background-color: var(--surface-color);
-  color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.05);
-}
-
-.secondary:hover:not(:disabled) {
-  background-color: var(--surface-hover);
 }
 
 .accent {
@@ -75,15 +65,7 @@
   background-color: #c93b40;
 }
 
-.outline {
-  background-color: transparent;
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-}
-
-.outline:hover:not(:disabled) {
-  background-color: rgba(76, 95, 213, 0.08);
-}
+.button:focus-visible { outline: 2px solid var(--text-main); outline-offset: 3px; }
 
 /* Elementos Internos */
 .spinner {

@@ -321,6 +321,9 @@
 
 .reviewHeader {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  overflow-wrap: anywhere;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 12px;
@@ -352,9 +355,10 @@
 }
 
 .actionBtn {
-  background: none;
+  min-height: 34px;
+  background: var(--primary-color);
   border: none;
-  color: var(--text-muted);
+  color: var(--text-main);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -367,13 +371,12 @@
 }
 
 .actionBtn:hover {
-  color: var(--text-main);
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: var(--primary-hover);
 }
 
+.actionBtnDanger { background-color: var(--color-error); }
 .actionBtnDanger:hover {
-  color: var(--color-error);
-  background-color: rgba(229, 72, 77, 0.08);
+  background-color: #c93b40;
 }
 
 .reviewStars {

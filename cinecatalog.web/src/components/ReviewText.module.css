@@ -1,3 +1,7 @@
 .spoiler { margin-block:8px; }
-.spoiler button { background:var(--surface-color); border:1px solid var(--surface-hover); color:var(--accent-color); padding:9px 13px; min-height:42px; font:600 .9rem var(--font-body); cursor:pointer; }
-.spoiler p { margin-top:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.spoiler button, .more { min-height:34px; max-width:100%; }
+.spoiler button span { line-height:1.35; }
+.spoiler p, .more { margin-top:8px; }
+.text { white-space:pre-line; overflow-wrap:anywhere; }
+.preview { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+@media (pointer:coarse) { .spoiler button, .more { min-height:44px; } }

@@ -12,7 +12,7 @@ Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver d
 
 ![Catálogo com um cartaz em foco](docs/screenshots/catalogo.png)
 
-Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para abrir o filme. No toque, o primeiro toque revela a ficha e o link **Ver filme**. Clique no autor de uma avaliação para ver seu perfil. Os cartazes avaliados aparecem por atividade recente, com filtro de uma a cinco estrelas. Use a busca na navbar para encontrar filmes e o menu lateral para abrir Minha atividade. Configurações, e-mail, senha e histórico pessoal ficam separados da página pública.
+Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para abrir o filme. No toque, o primeiro toque revela a ficha e o link **Ver filme**. Clique no autor de uma avaliação para ver seu perfil. Os cartazes avaliados aparecem por atividade recente, com filtro de uma a cinco estrelas. Use a busca na navbar para encontrar filmes. Nas fileiras de filmes e do elenco, use a roda do mouse ou arraste os cartões. **Minha atividade** fica em Configurações e **Seguindo** fica no perfil. Configurações, e-mail, senha e histórico pessoal ficam separados da página pública.
 
 <img src="docs/screenshots/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/screenshots/login.png" width="580" alt="Formulário de login centralizado sobre uma sala de cinema com o CC projetado na tela" />
 
@@ -33,7 +33,7 @@ Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, 
 - Na ficha de um filme, use **Adicionar à lista** para escolher uma lista ou criar uma já com esse filme. Em [Listas personalizadas](http://localhost:52011/listas) você pode renomear, remover títulos ou excluir a lista. Essas listas são privadas.
 - Em [Meu perfil](http://localhost:52011/perfil), use **Escolher destaques** para selecionar até quatro favoritos na ordem desejada. Eles seguem a visibilidade dos favoritos em Preferências. Desfavoritar um filme também tira seu destaque.
 - Abra o perfil de quem publicou uma avaliação e clique em **Seguir**. [Seguindo](http://localhost:52011/seguindo) reúne as avaliações mais recentes dessas pessoas. Para parar de acompanhar alguém, abra o perfil e use **Deixar de seguir**.
-- Ao escrever ou editar uma avaliação, marque **Este comentário contém spoiler**. O comentário continua público, mas só é exibido após o leitor pedir para vê-lo.
+- Em **Últimos comentários**, use **Ler mais** para expandir o texto e **Mostrar mais** para carregar mais quatro comentários. Ao escrever ou editar uma avaliação, marque **Este comentário contém spoiler**. O comentário continua público, mas só é exibido após o leitor pedir para vê-lo.
 
 ### Organização dos arquivos
 

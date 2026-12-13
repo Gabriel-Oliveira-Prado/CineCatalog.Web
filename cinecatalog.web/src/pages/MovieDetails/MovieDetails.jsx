@@ -7,7 +7,7 @@ import FilmSeries from './FilmSeries';
 import ReviewText from '../../components/ReviewText';
 import { ListPicker } from '../Community/Lists';
 import { Star, Clock, Calendar, Film, AlertCircle, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
-import Swal from 'sweetalert2';
+import { confirmAction } from '../../utils/confirmAction';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -56,6 +56,8 @@ const MovieDetails = () => {
   // Estados locais
   const [ratingInput, setRatingInput] = useState(5);
   const [commentInput, setCommentInput] = useState('');
+  const [visibleReviews, setVisibleReviews] = useState({ id, count: 4 });
+  const reviewLimit = visibleReviews.id === id ? visibleReviews.count : 4;
   const [spoiler, setSpoiler] = useState(false);
   const [editSpoiler, setEditSpoiler] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -198,6 +200,8 @@ const MovieDetails = () => {
 
   // Verifica se o usuário logado já avaliou este filme
   const userReview = movie?.reviews?.find((r) => r.userId === user?.id);
+  // A avaliação do titular fica acessível para edição mesmo com o restante recolhido.
+  const reviews = userReview ? [userReview, ...movie.reviews.filter(r => r.id !== userReview.id)] : movie?.reviews;
 
   const handleAddReviewSubmit = (e) => {
     e.preventDefault();
@@ -234,23 +238,10 @@ const MovieDetails = () => {
     });
   };
 
-  const handleDeleteClick = (reviewId) => {
-    Swal.fire({
-      title: 'Excluir Avaliação?',
-      text: 'Você tem certeza que quer remover sua nota e comentário?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: 'var(--primary-color)',
-      cancelButtonColor: 'var(--color-error)',
-      confirmButtonText: 'Sim, excluir!',
-      cancelButtonText: 'Cancelar',
-      background: 'var(--surface-color)',
-      color: 'var(--text-main)',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        deleteReviewMutation.mutate(reviewId);
-      }
-    });
+  const handleDeleteClick = async (reviewId) => {
+    if (await confirmAction({
+      title: 'Excluir avaliação?', text: 'Sua nota e seu comentário serão removidos.', confirm: 'Excluir avaliação',
+    })) deleteReviewMutation.mutate(reviewId);
   };
 
   if (isLoading) {
@@ -397,7 +388,7 @@ const MovieDetails = () => {
             {isAuthenticated && (
               <div className={styles.saveActions}>
               {(!directory || directory.visible("/favoritos")) && <Button
-                variant={isFavorited ? 'primary' : 'secondary'}
+                variant={isFavorited ? 'danger' : 'primary'}
                 onClick={() => {
                   setHeartPulse((n) => n + 1);
                   toggleFavoriteMutation.mutate();
@@ -530,7 +521,7 @@ const MovieDetails = () => {
                   Nenhuma avaliação escrita. Seja o primeiro a opinar!
                 </p>
               ) : (
-                movie.reviews?.map((review) => {
+                reviews?.slice(0, reviewLimit).map((review) => {
                   const isOwner = review.userId === user?.id;
                   
                   return (
@@ -593,6 +584,9 @@ const MovieDetails = () => {
                 })
               )}
             </div>
+            {movie.reviews?.length > reviewLimit && <Button onClick={() => setVisibleReviews({ id, count:reviewLimit + 4 })}>
+              Mostrar mais
+            </Button>}
           </div>
         </div>
 
@@ -644,7 +638,7 @@ const MovieDetails = () => {
 
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <Button
-                variant="secondary"
+                variant="danger"
                 onClick={() => {
                   setIsEditing(false);
                   setEditingReview(null);

@@ -11,7 +11,7 @@ import RatingBadge from '../../components/MovieCard/RatingBadge';
 import {useScreenDirectory} from '../../context/ScreenDirectory';
 import ProfileCover from './ProfileCover';
 import ProfileEditor from './ProfileEditor';
-import { Stats, RecentComments } from './ProfileInsights';
+import { Stats, ProfileComments } from './ProfileInsights';
 import ReviewText from '../../components/ReviewText';
 import ReviewTimestamp from '../MovieDetails/ReviewTimestamp';
 import Highlights from './Highlights';
@@ -119,7 +119,7 @@ function ProfileView({id, user, mine}) {
       </ul></div>
       <Pages result={reviews} page={reviewsPage} setPage={setReviewsPage} label="Páginas de avaliações" />
     </section>
-    <RecentComments comments={data.recentComments}/>
+    <ProfileComments profile={data}/>
     <section className={styles.section}><h2>Favoritos {favorites && <span>{favorites.totalCount}</span>}</h2>
       {!favorites ? <p>{own ? <>Seus favoritos estão privados.</> : 'Esta pessoa não compartilha seus favoritos.'}</p> :
         <>{favorites.items.length===0 && <p>Nenhum favorito nesta página.</p>}

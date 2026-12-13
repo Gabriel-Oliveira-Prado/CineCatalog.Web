@@ -1,6 +1,7 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {Camera,Pencil} from 'lucide-react';
 import {Button} from '../../components/ui';
+import { confirmAction } from '../../utils/confirmAction';
 import {useQueryClient} from '@tanstack/react-query';
 import {toast} from 'react-hot-toast';
 import {useAuth} from '../../context/AuthContext';
@@ -74,7 +75,11 @@ export default function ProfileEditor({person}) {
         <img src={photo?.preview||avatarSource(remove?null:person.avatarUrl)} width="80" height="80" alt="Prévia da foto de perfil"/>
         <label htmlFor={fileId}>Trocar foto</label><input id={fileId} type="file" accept="image/jpeg,image/png,image/webp" onChange={select} disabled={busy}/>
         <small>JPG, PNG ou WebP, até 5 MB. O recorte é quadrado e centralizado.</small>
-        {(!remove && (photo || person.avatarUrl)) && <Button variant="secondary" disabled={busy||reading} onClick={()=>{setPhoto(null);setRemove(true);}}>Remover foto</Button>}
+        {(!remove && (photo || person.avatarUrl)) && <Button variant="danger" disabled={busy||reading} onClick={async () => {
+          if (person.avatarUrl && !await confirmAction({ title:'Remover foto?', text:'A foto padrão voltará ao salvar as alterações.', confirm:'Remover foto', target:dialog.current })) return;
+          setPhoto(null);
+          setRemove(true);
+        }}>Remover foto</Button>}
         {error && <p role="alert">{error}</p>}
         <div className={styles.dialogActions}>
           <Button disabled={busy||reading} type="submit">{busy?'Salvando…':reading?'Preparando foto…':'Salvar alterações'}</Button>
