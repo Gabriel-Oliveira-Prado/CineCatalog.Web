@@ -3,7 +3,8 @@ import {Camera} from 'lucide-react';
 import {Button} from '../../components/ui';
 import {toast} from 'react-hot-toast';
 import {useQueryClient} from '@tanstack/react-query';
-import {prepareAvatar} from '../../utils/prepareAvatar';
+import {readPhoto, encodePhoto} from '../../utils/prepareAvatar';
+import CoverCrop from './CoverCrop';
 import {avatarSource} from '../../utils/avatarSource';
 import api from '../../services/api';
 import styles from './SocialProfile.module.css';
@@ -11,13 +12,14 @@ import styles from './SocialProfile.module.css';
 // Nenhum arquivo original é enviado: só o recorte horizontal escolhido e confirmado.
 export default function ProfileCover({person,editable}) {
   const dialog=useRef(null), seq=useRef(0);
+  const canvas=useRef(null);
   const [draft,setDraft]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[reading,setReading]=useState(false);
   const client=useQueryClient();
   const src=person.coverVersion && avatarSource('/api/profiles/'+person.id+'/cover/'+person.coverVersion);
   async function choose(e){
-    const file=e.target.files?.[0];e.target.value='';if(!file)return;
+    const file=e.target.files?.[0];if(!file)return;
     const id=++seq.current;setReading(true);setError('');setDraft(null);
-    try {const next=await prepareAvatar(file,{width:768,height:192});if(seq.current===id)setDraft(next);}
+    try {const next=await readPhoto(file);if(seq.current===id)setDraft(next);}
     catch(err){if(seq.current===id)setError(err.message);}
     finally{if(seq.current===id)setReading(false);}
   }
@@ -35,14 +37,18 @@ export default function ProfileCover({person,editable}) {
     {editable && <><button aria-label={src?'Alterar capa':'Adicionar capa'} onClick={()=>{setDraft(null);setError('');setReading(false);dialog.current.showModal();}}>
       <Camera size={17} aria-hidden="true"/> <span>{src?'Alterar capa':'Adicionar capa'}</span>
     </button>
-    <dialog ref={dialog} className={styles.reviewDialog} aria-label="Editar capa" onClose={()=>{seq.current++;}} onCancel={e=>{if(busy)e.preventDefault();}}>
+    <dialog ref={dialog} className={styles.reviewDialog + ' ' + styles.coverDialog} aria-label="Editar capa"
+      onClose={e=>{seq.current++;setDraft(null);e.currentTarget.querySelector('input[type=file]').value='';}}
+      onCancel={e=>{if(busy)e.preventDefault();}}>
       <h2>Editar capa</h2><p>Imagem pública em formato 4:1. JPG, PNG ou WebP, até 5 MB.</p>
-      {(draft||src) && <img className={styles.coverPreview} src={draft?.preview||src} alt="Prévia da capa"/>}
-      <label className={styles.fileLabel}>Selecionar imagem<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={choose}/></label>
+      {draft ? <CoverCrop image={draft} canvas={canvas} /> :
+        src && <img className={styles.coverPreview} src={src} alt="Prévia da capa"/>}
+      <label className={styles.fileLabel}>Selecionar imagem<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
+        onClick={e=>{e.currentTarget.value='';}} onChange={choose}/></label>
       {error && <p role="alert">{error}</p>}
       {src && <Button size="sm" variant="secondary" disabled={busy||reading} onClick={()=>save(null)}>Remover capa</Button>}
       <div className={styles.dialogActions}>
-        <Button disabled={!draft||busy||reading} onClick={()=>save(draft.rgb)}>Salvar capa</Button>
+        <Button disabled={!draft||busy||reading} onClick={()=>save(encodePhoto(canvas.current))}>Salvar capa</Button>
         <Button variant="danger" disabled={busy} onClick={()=>dialog.current.close()}>Cancelar</Button>
       </div>
     </dialog></>}</div>;

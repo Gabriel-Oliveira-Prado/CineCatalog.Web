@@ -11,6 +11,7 @@ import RatingBadge from '../../components/MovieCard/RatingBadge';
 import {useScreenDirectory} from '../../context/ScreenDirectory';
 import ProfileCover from './ProfileCover';
 import ProfileEditor from './ProfileEditor';
+import { Stats, RecentComments } from './ProfileInsights';
 import {avatarSource} from '../../utils/avatarSource';
 import styles from './SocialProfile.module.css';
 
@@ -82,6 +83,7 @@ function ProfileView({id, user, mine}) {
           </Link>}
       </div>
     </header>
+    <Stats stats={data.stats}/>
     <section className={styles.section} aria-labelledby="rated-heading">
       <div className={styles.sectionHead}>
         <h2 id="rated-heading">Filmes avaliados <span>{reviews.totalCount}</span></h2>
@@ -106,6 +108,7 @@ function ProfileView({id, user, mine}) {
       </ul></div>
       <Pages result={reviews} page={reviewsPage} setPage={setReviewsPage} label="Páginas de avaliações" />
     </section>
+    <RecentComments comments={data.recentComments}/>
     <section className={styles.section}><h2>Favoritos {favorites && <span>{favorites.totalCount}</span>}</h2>
       {!favorites ? <p>{own ? <>Seus favoritos estão privados.</> : 'Esta pessoa não compartilha seus favoritos.'}</p> :
         <>{favorites.items.length===0 && <p>Nenhum favorito nesta página.</p>}
