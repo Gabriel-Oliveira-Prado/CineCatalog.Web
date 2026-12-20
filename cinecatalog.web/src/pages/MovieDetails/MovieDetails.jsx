@@ -3,7 +3,7 @@ import { ReportButton } from './ReportButton';
 /** Carrega a ficha do filme e integra listas pessoais, avaliações, streaming e trailer. */
 import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState, useEffect, useRef, useId } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FilmSeries from './FilmSeries';
 import ErrorPage from '../NotFound/NotFound';
@@ -20,6 +20,7 @@ import {avatarSource} from '../../utils/avatarSource';
 import styles from './MovieDetails.module.css';
 import ReviewTimestamp from './ReviewTimestamp';
 import WatchlistButton from './WatchlistButton';
+import WatchedButton from './WatchedButton';
 import {useMediaConsent,setMediaAllowed} from '../../hooks/useMediaConsent';
 import CastPanel from './CastPanel';
 import StarRating from './StarRating';
@@ -68,7 +69,8 @@ const MovieDetails = () => {
   const [editRating, setEditRating] = useState(5);
   const [editComment, setEditComment] = useState('');
   const [heartPulse, setHeartPulse] = useState(0);
-  const [isPlayModalOpen, setIsPlayModalOpen] = useState(false);
+  const location = useLocation();
+  const [isPlayModalOpen, setIsPlayModalOpen] = useState(location.state?.showProviders === true);
 
   // A ficha não precisa aguardar os comentários.
   const { data: movie, isLoading, isError, error, refetch } = useQuery({
@@ -378,7 +380,7 @@ const MovieDetails = () => {
               </div>
               <div className={styles.metaItem}>
                 <Clock size={16} />
-                <span>{movie.durationMinutes} min</span>
+                <span>{movie.durationMinutes > 0 ? movie.durationMinutes + ' min' : 'Duração indisponível'}</span>
               </div>
               <div className={styles.scoreWrapper}>
                 <Star size={16} fill="currentColor" />
@@ -405,10 +407,11 @@ const MovieDetails = () => {
                 }
                 isLoading={toggleFavoriteMutation.isPending}
               >
-                {isFavorited ? 'Favoritado' : 'Adicionar aos Favoritos'}
+                {isFavorited ? 'Favoritado' : 'Favoritar'}
               </Button>}
               {(!directory || directory.visible("/quero-assistir")) && <WatchlistButton movieId={id} />}
-              {(!directory || directory.visible('/listas')) && <ListPicker key={id} movieId={id} />}
+              {(!directory || directory.visible('/perfil/atividade')) && <WatchedButton key={'watched:'+id} movieId={id} userId={user?.id}/>}
+              {(!directory || directory.visible('/listas')) && <ListPicker key={'lists:'+id} movieId={id} />}
               </div>
             )}
 
@@ -446,6 +449,7 @@ const MovieDetails = () => {
           {/* Elenco */}
           {movie.cast && <CastPanel key={movie.id} movie={movie}/>}
           <FilmSeries key={'series-' + movie.id} id={movie.id} />
+          <FilmSeries key={'similar-' + movie.id} id={movie.id} similar />
 
           {/* Trailer (Vídeo Embed) */}
           {embedTrailerUrl && (

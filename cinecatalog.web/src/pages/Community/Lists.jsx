@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
-import { ListPlus, X } from 'lucide-react';
+import { ArrowLeft, ListPlus, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui';
@@ -69,9 +69,9 @@ export function ListPicker({ movieId }) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
   return <>
-    <Button leftIcon={<ListPlus size={17}/>} onClick={() => {
+    <Button aria-label="Adicionar à lista" leftIcon={<ListPlus size={17}/>} onClick={() => {
       setOpen(true); dialog.current.showModal();
-    }}>Adicionar à lista</Button>
+    }}><span className={styles.fullLabel}>Adicionar à lista</span><span className={styles.shortLabel}>Listas</span></Button>
     <dialog ref={dialog} aria-label="Adicionar à lista" className={styles.dialog} onClose={() => setOpen(false)}>
       <div className={styles.between}><h2>Adicionar à lista</h2>
         <button type="button" aria-label="Fechar listas" onClick={() => dialog.current.close()}><X size={20}/></button>
@@ -90,6 +90,7 @@ export default function Lists() {
     })) change.mutate({ method:'delete', route:'/'+list.id, message:'Lista excluída.' });
   }
   return <div className={styles.page}>
+    <Link to="/perfil" className={styles.back}><ArrowLeft size={16} aria-hidden/>Voltar ao meu perfil</Link>
     <h1>Listas personalizadas</h1>
     <p>Visíveis só para você. Abra a ficha de um filme e escolha “Adicionar à lista”.</p>
     <ListName change={change}/>

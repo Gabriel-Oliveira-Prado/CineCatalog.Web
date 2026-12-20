@@ -1,3 +1,9 @@
+.shortLabel {display:none;}
+@container (max-width:590px) {
+  .fullLabel {display:none;}
+  .shortLabel {display:inline;}
+}
+.back {display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-bottom:8px;}
 .page { max-width:72rem; margin:0 auto; padding:32px 0 70px; overflow-wrap:anywhere; }
 .page h1 { font-size:clamp(2.2rem,5vw,3.1rem); margin-bottom:12px; }
 .page h2,.highlights h2,.dialog h2 { font-size:clamp(1.55rem,3vw,2rem); line-height:1.25; }

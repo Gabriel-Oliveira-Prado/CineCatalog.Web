@@ -7,7 +7,7 @@ import { useWatchlist } from '../../hooks/useWatchlist';
 import { Button } from '../../components/ui';
 import api from '../../services/api';
 
-export default function WatchlistButton({movieId}) {
+export default function WatchlistButton({movieId, featured = false}) {
   const { user } = useAuth();
   const list = useWatchlist();
   const client = useQueryClient();
@@ -21,9 +21,11 @@ export default function WatchlistButton({movieId}) {
     onError: () => toast.error('Não foi possível atualizar Quero assistir. Tente novamente.'),
   });
   if (list.isError) return <Button variant="secondary" onClick={() => list.refetch()}>Recarregar Quero assistir</Button>;
+  const label = featured ? 'Adicionar à lista' : 'Quero assistir';
   return <Button variant={saved ? 'accent' : 'primary'} disabled={!list.isSuccess}
-    isLoading={toggle.isPending} onClick={() => toggle.mutate()} aria-label={saved ? 'Na lista: Quero assistir' : 'Quero assistir'} aria-pressed={saved}
+    isLoading={toggle.isPending} onClick={() => toggle.mutate()} aria-label={saved ? 'Na lista: Quero assistir' : label} aria-pressed={saved}
     leftIcon={<Bookmark size={16} aria-hidden="true" fill={saved ? 'currentColor' : 'none'} />}>
-    {saved ? 'Na lista' : 'Quero assistir'}
+    {saved ? 'Na lista' : featured ? label :
+      <><span data-watch="long">Quero assistir</span><span data-watch="short">Quero ver</span></>}
   </Button>;
 }

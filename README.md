@@ -24,15 +24,21 @@ A [matriz de UX](docs/ux.md) descreve as 20 decisões de interação e como conf
 - `npm run storybook` abre o servidor local na porta 6006. `npm run build-storybook` gera o catálogo estático. Há exemplos de formulário, confirmação visual de ações, spoiler e estrelas.
 - SweetAlert2 continua nas confirmações. Cancelar é cinza, ações destrutivas são vermelhas e as principais são azuis.
 
+### Perfil e descoberta
+
+**Assistir filme** abre “Onde assistir” na ficha do filme, com os provedores disponíveis. **Adicionar à lista** no destaque salva em Quero assistir. Na ficha, **Já vi** registra uma visualização sem atribuir nota. A marca verde é independente do marcador amarelo de Quero assistir e das listas personalizadas.
+
+Use **Ver todos** em Favoritos em destaque para abrir o restante da coleção. As recomendações são públicas e escolhidas manualmente (até oito). O calendário do titular resume ações dos últimos 365 dias; visitantes veem somente avaliações públicas. O tempo estimado soma títulos avaliados e favoritos visíveis sem duplicar filmes. Comentários podem ser ordenados por data.
+
 ### Painel administrativo
 
 <img src="docs/screenshots/administracao.png" width="100%" alt="Painel administrativo com indicadores, atividade semanal e desempenho da API" />
 
 *Demonstração com dados simulados do teste de interface.*
 
-Em [Administração](http://localhost:8088/admin), contas ativas de nível 2 podem acompanhar a atividade dos últimos sete dias, o desempenho da API, o cache e a última atualização de populares. O resumo é atualizado a cada minuto.
+Em [Administração](http://localhost:8088/admin), contas ativas de nível 2 podem acompanhar a atividade dos últimos sete dias, o desempenho da API, o cache e a última atualização de populares. O resumo é atualizado a cada minuto na visão geral e no cache. Moderadores acessam comentários e denúncias; suporte tem acesso limitado a contas.
 
-Em **Contas**, procure um nome, filtre por situação, encerre uma sessão ou suspenda uma conta comum informando o motivo. As demais áreas permitem corrigir sinopses, moderar comentários e resolver denúncias. Em **Auditoria**, consulte quem fez cada alteração, quando e sobre qual registro.
+Em **Comentários**, busque pelo início do nome e escolha uma conta antes de carregar os textos. A digitação não dispara consultas. Em **Contas**, procure um nome, filtre por situação, encerre uma sessão ou suspenda uma conta comum informando o motivo. As demais áreas permitem corrigir sinopses, moderar comentários e resolver denúncias. Em **Auditoria**, consulte quem fez cada alteração, quando e sobre qual registro.
 
 ### Integrações opcionais
 
@@ -87,6 +93,6 @@ A interface distingue uma página inexistente de falta de acesso, perda de conex
 
 Em [Preferências de cookies](http://localhost:52011/cookies), a pessoa pode autorizar ou bloquear os players externos. O padrão é bloqueado; a escolha é guardada em um cookie de preferência por até 180 dias. Os cookies HTTP-only de autenticação são independentes. Antes de publicar, configure um contato real em `VITE_PRIVACY_EMAIL` durante o build e revise as políticas para o ambiente de hospedagem.
 
-No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou use o lápis **Editar perfil** para editar as duas juntas. Nos filmes avaliados, a estrela no cartaz mostra a nota dada por aquele perfil; nos favoritos, mostra a média do filme.
+No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou abra a engrenagem para acessar as configurações da conta. Nos filmes avaliados, a estrela no cartaz mostra a nota dada por aquele perfil; nos favoritos, mostra a média do filme.
 
 A capa horizontal (4:1) pode ser trocada pelo titular no perfil. Em **Configurações → Preferências**, defina a visibilidade dos favoritos. A atividade só carrega a categoria aberta; os retratos do elenco são buscados ao expandir a ficha do filme. A análise opcional de comportamento é própria, sem dependência do Clarity: o relatório administrativo de cliques e sequências está documentado no README da API.

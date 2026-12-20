@@ -86,8 +86,22 @@
 }
 .spoilerCheck { display:flex; gap:10px; align-items:center; cursor:pointer; margin-block:8px 15px; min-height:36px; font-size:.94rem; }
 .spoilerCheck input { accent-color:var(--primary-color); width:18px; height:18px; }
-.saveActions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-@media(max-width:768px) { .saveActions { justify-content:center; } }
+.mainInfo { min-width:0; container-type:inline-size; }
+.saveActions { display:flex; gap:8px; margin-top:14px; }
+.saveActions > button {
+  min-width:0; gap:7px; border-radius:7px; min-height:44px;
+  font-size:.9rem; padding:10px clamp(10px,2cqi,17px); white-space:nowrap;
+}
+.saveActions > button > span { margin:0; }
+.saveActions [data-watch=short] {display:none;}
+@container (max-width: 590px) {
+  .saveActions [data-watch=long] {display:none;}
+  .saveActions [data-watch=short] {display:inline;}
+  .saveActions { gap:5px; justify-content:center; }
+  .saveActions > button { flex:1 1 0; flex-direction:column; font-size:clamp(.69rem,3cqi,.82rem);
+    line-height:1.2; gap:6px; padding:9px 2px; white-space:normal; text-align:center; }
+}
+@media(max-width:768px) { .mainInfo {width:100%} }
 
 .title {
   font-family: var(--font-display);

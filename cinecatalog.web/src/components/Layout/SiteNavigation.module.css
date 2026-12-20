@@ -17,6 +17,17 @@
 @media (pointer:coarse) { .search button { height:44px; } }
 .catalog { color:var(--text-main); }
 .mobile { display:none; }
+.join {display:grid; place-items:center; background:var(--primary-color); color:#fff; min-height:40px; padding-inline:16px; font-weight:700; white-space:nowrap; font-size:.9rem}
+.join:hover {background:var(--primary-hover);color:#fff}
+@media(max-width:700px) {
+  .tools {gap:4px}
+  .join {font-size:.78rem;min-height:38px;padding-inline:9px}
+  .bar:has(.join) {grid-template-columns:44px auto 1fr}
+  .bar:has(.join) .brand img {width:clamp(95px,31vw,134px)}
+}
+@media(max-width:350px) {
+  .bar:has(.join) {padding-inline:4px}
+}
 .drawer { position:fixed; inset:0 auto 0 0; margin:0; padding:0; width:min(84vw,330px); height:100%; max-height:none; max-width:none; border:0; color:var(--text-main); background:var(--bg-color); }
 .drawer::backdrop { background:rgb(4 7 13 / 72%); }
 body:has(.drawer[open]) { overflow:hidden; }

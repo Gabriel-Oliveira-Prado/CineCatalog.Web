@@ -1,6 +1,8 @@
 /** Controla o carrossel e a revelação da ficha do destaque por mouse, toque ou teclado. */
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Bookmark, Play } from 'lucide-react';
+import WatchlistButton from '../MovieDetails/WatchlistButton';
 import { slugify } from '../../utils/slugify';
 import { useDesktopPointer } from '../../hooks/useDesktopPointer';
 import styles from './Home.module.css';
@@ -18,7 +20,7 @@ function FeaturedArt({ art, poster, onFailure }) {
   </>;
 }
 
-export default function Featured({ movies }) {
+export default function Featured({ movies, signedIn = false, showList = true }) {
   const [index, setIndex] = useState(0);
   const [hover, setHover] = useState(false);
   const [open, setOpen] = useState(false);
@@ -56,10 +58,15 @@ export default function Featured({ movies }) {
         <img src={art} alt="" decoding="async"/>
       </picture></div>}
       <article className={`${styles.featuredCard} ${visible ? styles.revealed : ''}`}
-        onPointerOver={e => { if (e.pointerType === 'mouse') setHover(!controls.current?.contains(e.target)); }}
+        onPointerOver={e => { if (desktop && e.pointerType === 'mouse') setHover(!controls.current?.contains(e.target)); }}
         onPointerLeave={() => setHover(false)}
         onFocus={() => setFocused(true)}
-        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) { setFocused(false); setOpen(false); } }}
+        onBlur={e => {
+          if (e.currentTarget.contains(e.relatedTarget)) return;
+          setFocused(false);
+          // Desabilitar o botão durante o salvamento tira o foco no celular.
+          if (desktop || e.relatedTarget) setOpen(false);
+        }}
         onKeyDown={e => { if (e.key === 'Escape' && visible) { reveal.current.focus(); setHover(false); setOpen(false); } }}>
         {art && <FeaturedArt key={JSON.stringify([art,poster])} art={art} poster={poster}
           onFailure={e => {
@@ -80,7 +87,15 @@ export default function Featured({ movies }) {
           <p className={styles.featuredMeta}>{[movie.releaseYear, movie.durationMinutes > 0 && `${movie.durationMinutes} min`, ...(movie.genres ?? []).map(g => g.name)].filter(Boolean).join(' · ')}</p>
           <h1 className={styles.featuredMovieTitle}>{movie.title}</h1>
           {movie.description && <p className={styles.featuredDescription}>{movie.description}</p>}
-          <Link className={styles.details} onFocus={() => setOpen(true)} to={target}>Ver detalhes do filme<span aria-hidden="true">›</span></Link>
+          <div className={styles.heroActions} onFocus={() => setOpen(true)}>
+            <Link to={target} state={{showProviders:true}} title="Ver onde assistir">
+              <Play aria-hidden="true" strokeWidth={1.5}/>Assistir filme
+            </Link>
+            {showList && (signedIn ? <WatchlistButton movieId={movie.id} featured/> :
+              <Link to="/login" state={{from:{pathname:target}}} title="Entre para salvar em Quero assistir">
+                <Bookmark aria-hidden="true" strokeWidth={1.5}/>Adicionar à lista
+              </Link>)}
+          </div>
         </div>
         {count > 1 && <div ref={controls} className={styles.controls} role="group" aria-label="Controles do destaque" onFocus={() => setOpen(false)}>
           <button className={styles.control} type="button" aria-label="Filme anterior" onClick={() => step(-1)}>‹</button>

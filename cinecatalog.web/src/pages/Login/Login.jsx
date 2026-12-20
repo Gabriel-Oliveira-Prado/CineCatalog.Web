@@ -107,10 +107,7 @@ const Login = () => {
         </form>
 
         <div className={styles.footer}><p><Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link></p>
-          Não possui uma conta?
-          <Link to="/cadastro" className={styles.registerLink}>
-            Cadastre-se
-          </Link>
+          <Link to="/cadastro" className={styles.registerLink}>Criar conta grátis</Link>
         </div>
       </div>
     </div>

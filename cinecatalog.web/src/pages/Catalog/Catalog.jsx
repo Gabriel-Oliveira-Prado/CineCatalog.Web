@@ -1,4 +1,5 @@
 import ErrorPage from '../NotFound/NotFound';
+import { useScreenDirectory } from '../../context/ScreenDirectory';
 /** Sincroniza os filtros e a pesquisa do catálogo com os resultados paginados. */
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -44,6 +45,15 @@ const Catalog = () => {
   // Debounce para o input de busca (evita requests repetitivos)
   const debouncedSearch = useDebounce(searchInput.trim(), 350);
   const sortBy = sortChoice || (debouncedSearch ? 'relevance' : 'createdat');
+  const directory = useScreenDirectory();
+  const remember = !!user?.id && (!directory || directory.visible('/perfil/atividade'));
+  useEffect(() => {
+    if (!remember || searchInput.trim().length < 2 || searchInput.length > 200) return;
+    const timer = setTimeout(() => {
+      api.post('/api/me/searches', { term: searchInput.trim() }).catch(() => {});
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [searchInput, remember, user?.id]);
 
   // Reseta para a página 1 sempre que um filtro mudar
   useEffect(() => {
@@ -254,6 +264,7 @@ const Catalog = () => {
               <option value="releaseyear">Ano de lançamento</option>
               <option value="durationminutes">Duração</option>
               <option value="averagerating">Nota média</option>
+              <option value="popularity">Popularidade</option>
             </select>
           </div>
 

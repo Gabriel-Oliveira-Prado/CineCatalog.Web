@@ -59,6 +59,9 @@
   background-color: var(--accent-hover);
 }
 
+.success { background-color:#127054; color:#fff; }
+.success:hover:not(:disabled) { background-color:#127054; text-decoration:underline; }
+
 .cancel { background:var(--color-cancel); color:var(--text-main); }
 .cancel:hover:not(:disabled) { background:#56647B; }
 

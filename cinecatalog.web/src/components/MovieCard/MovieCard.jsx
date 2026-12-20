@@ -7,7 +7,7 @@ import styles from './MovieCard.module.css';
 
 import RatingBadge from './RatingBadge';
 
-function MovieCard({ movie }) {
+function MovieCard({ movie, onReview }) {
   const poster = movie.imageUrl;
   const responsive = /^https:\/\/image\.tmdb\.org\/t\/p\/(?:w500|original)\//.test(poster);
   const [open, setOpen] = useState(false);
@@ -18,8 +18,11 @@ function MovieCard({ movie }) {
   const visible = open || hovered;
   const desktop = useDesktopPointer();
   const target = `/filme/${movie.id}/${slugify(movie.title)}`;
-  const Trigger = desktop ? Link : 'button';
-  const triggerProps = desktop
+  const Trigger = desktop && !onReview ? Link : 'button';
+  const triggerProps = onReview && desktop
+    ? { type:'button', 'aria-haspopup':'dialog', 'aria-label':'Ler avaliação: '+movie.title,
+        onClick:onReview, onFocus:()=>setOpen(true) }
+    : desktop
     ? { to: target, 'aria-label': `Ver ${movie.title}`, onFocus: () => setOpen(true) }
     : { type: 'button', 'aria-label': `Informações de ${movie.title}`, 'aria-controls': panel,
         'aria-expanded': visible, onClick: () => { setOpen(!visible); setHovered(false); } };
@@ -31,19 +34,21 @@ function MovieCard({ movie }) {
       onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.querySelector('a,button').focus(); setOpen(false); setHovered(false); } }}>
       <Trigger {...triggerProps} aria-describedby={ratingId} className={styles.posterButton}>
         {movie.imageUrl && !imageError
-          ? <img className={styles.poster} src={movie.imageUrl} alt={`Pôster do filme ${movie.title}`}
+          ? <img className={styles.poster} draggable={false} src={movie.imageUrl} alt={`Pôster do filme ${movie.title}`}
               srcSet={responsive ? [185,342,500].map(w => poster.replace(/\/p\/(w500|original)\//,'/p/w'+w+'/')+' '+w+'w').join(', ') : undefined}
               sizes={responsive ? '(max-width: 540px) 43vw, (max-width: 1024px) 25vw, 245px' : undefined}
               loading="lazy" decoding="async" onError={() => setImageError(true)} />
-          : <span className={styles.placeholder}>{movie.title}</span>}
+          : <span className={styles.placeholder} hidden={visible}>{movie.title}</span>}
         {movie.currentUserReviewRating > 0 && <span className={styles.reviewed}>Avaliado · {movie.currentUserReviewRating}/5</span>}
       </Trigger>
-      <RatingBadge value={movie.averageRating} id={ratingId}/>
+      <RatingBadge value={movie.averageRating} personal={!!onReview} id={ratingId}/>
       <div id={panel} hidden={!visible} className={styles.panel}>
         <h3>{movie.title}</h3>
         {movie.releaseYear > 0 && <p>{movie.releaseYear}</p>}
         {movie.genres?.length > 0 && <p>{movie.genres.map(genre => genre.name).join(' · ')}</p>}
-        {!desktop && <Link to={target} onFocus={() => setOpen(true)}>Ver filme</Link>}
+        {!desktop && (onReview ?
+          <button type="button" aria-haspopup="dialog" aria-label={'Ler avaliação: '+movie.title} onClick={onReview}>Ler avaliação</button> :
+          <Link to={target} onFocus={() => setOpen(true)}>Ver filme</Link>)}
       </div>
     </article>
   );

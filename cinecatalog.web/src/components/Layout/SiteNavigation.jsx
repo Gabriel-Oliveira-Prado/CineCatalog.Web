@@ -45,13 +45,15 @@ export default function SiteNavigation() {
     <button type="button" className={styles.icon} aria-label="Abrir menu" aria-haspopup="dialog" onClick={()=>drawer.current.showModal()}><Menu /></button>
     <Link className={styles.brand} to="/" aria-label="CineCatalog, início"><img src="/brand/cinecatalog.svg" alt="CineCatalog" width="148" height="34"/></Link>
     <div className={styles.tools}>
-      <FilmSearch key={location.key} initial={currentQuery} />
       {visible("/catalogo") && <Link className={styles.catalog} to="/catalogo">Catálogo</Link>}
+      <FilmSearch key={location.key} initial={currentQuery} remember={!!user && visible('/perfil/atividade')} />
+      {!isAuthenticated && location.pathname !== '/cadastro' && visible('/cadastro') &&
+        <Link className={styles.join} to="/cadastro"><span>Criar conta</span></Link>}
     </div>
     <dialog ref={drawer} className={styles.drawer} aria-label="Menu principal" onClick={e=>{if(e.target===drawer.current)drawer.current.close();}}>
       <div className={styles.panel}>
         <div className={styles.drawerHead}><img src="/brand/cinecatalog.svg" alt="CineCatalog" width="145" height="33"/><button className={styles.icon} aria-label="Fechar menu" onClick={()=>drawer.current.close()}><X/></button></div>
-        <nav aria-label="Navegação principal">{[...links,...(isAuthenticated?account:[['/login','Entrar',LogIn]])].filter(([path])=>visible(path)).map(([path,label,Icon])=>
+        <nav aria-label="Navegação principal">{[...links,...(isAuthenticated?account:[['/login','Entrar',LogIn],['/cadastro','Criar conta',User]])].filter(([path])=>visible(path)).map(([path,label,Icon])=>
           <NavLink key={path} end to={path} onClick={()=>drawer.current.close()}><Icon size={18} aria-hidden="true"/>{label}</NavLink>)}</nav>
         {isAuthenticated && <div className={styles.bottom}>
           <div className={styles.accountId}>

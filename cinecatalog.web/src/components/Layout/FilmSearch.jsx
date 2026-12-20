@@ -7,7 +7,7 @@ import { slugify } from '../../utils/slugify';
 import styles from './SiteNavigation.module.css';
 
 // A tecla Enter mantém a busca completa, a menos que uma sugestão esteja selecionada.
-export default function FilmSearch({ initial }) {
+export default function FilmSearch({ initial, remember = false }) {
   const [term, setTerm] = useState(initial);
   const [mobile, setMobile] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -42,6 +42,8 @@ export default function FilmSearch({ initial }) {
     setMobile(false);
   }
   function choose(movie) {
+    if (remember && term.trim().length >= 2)
+      api.post('/api/me/searches',{term:term.trim()}).catch(() => {});
     close();
     navigate('/filme/' + movie.id.replace(/^external-/, 'externo/') + '/' + slugify(movie.title));
   }

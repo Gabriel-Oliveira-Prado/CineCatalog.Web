@@ -3,7 +3,9 @@ import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState } from 'react';
 import { ArrowLeft, Eye, Heart, Bookmark, Star, Film } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { confirmAction } from '../../utils/confirmAction';
+import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { slugify } from '../../utils/slugify';
@@ -23,10 +25,20 @@ export default function ReviewActivity() {
   const [page, setPage] = useState(1);
   const [group,setGroup]=useState(null);
   const reviewsOnly=group==='comments';
-  const groups=[['films','Filmes abertos'],['comments','Comentários e notas'],['favorites','Favoritos'],['watchlist','Quero assistir'],['reviews','Alterações nas avaliações']];
+  const groups=[['films','Filmes abertos'],['watched','Assistidos'],['searches','Pesquisas recentes'],['comments','Comentários e notas'],['favorites','Favoritos'],['watchlist','Quero assistir'],['reviews','Alterações nas avaliações']];
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['review-activity', user.id, page, group], enabled:!!group,
-    queryFn: async ({ signal }) => (await api.get(reviewsOnly ? '/api/Movies/me/reviews' : '/api/me/activity', { params: reviewsOnly?{page}:{page,group}, signal })).data,
+    gcTime:0,
+    queryFn: async ({ signal }) => {
+      if (group==='searches') return {items:(await api.get('/api/me/searches',{signal})).data};
+      if (group==='watched') return (await api.get('/api/me/watched',{params:{page},signal})).data;
+      return (await api.get(reviewsOnly ? '/api/Movies/me/reviews' : '/api/me/activity', { params: reviewsOnly?{page}:{page,group}, signal })).data;
+    },
+  });
+  const clear = useMutation({
+    mutationFn: () => api.delete('/api/me/searches'),
+    onSuccess() { if (group==='searches') refetch(); toast.success('Histórico de pesquisas apagado.'); },
+    onError() { toast.error('Não foi possível limpar as pesquisas.'); }
   });
 
   return <section className={`${styles.container} ${styles.activityPage}`} aria-labelledby="activity-title">
@@ -39,10 +51,18 @@ export default function ReviewActivity() {
     {group===key &&     <div id={'activity-'+key} className={styles.activityFeed}>
       {isLoading ? <p role="status">Carregando atividade…</p> : isError ?
         <p role="alert">Não foi possível carregar sua atividade. <button type="button" onClick={() => refetch()}>Tentar novamente</button></p>
-        : data?.items.length ? <ul className={styles.activityList}>{data.items.map(item =>
+        : data?.items.length && group==='searches' ? <>
+          <ul className={styles.activityList}>{data.items.map(item => <li key={item.term}>
+            <EventIcon kind="searches"/><div><Link to={'/catalogo?q='+encodeURIComponent(item.term)}>{item.term}</Link>
+            <small><ReviewTimestamp value={item.at} withTime/></small></div>
+          </li>)}</ul>
+          <Button variant="danger" disabled={clear.isPending} onClick={async()=>{
+            if(await confirmAction({title:'Apagar pesquisas recentes?',text:'Esta ação não pode ser desfeita.',confirm:'Apagar',destructive:true})) clear.mutate();
+          }}>Limpar pesquisas</Button>
+        </> : data?.items.length ? <ul className={styles.activityList}>{data.items.map(item =>
           <li key={item.id ?? item.movieId}>
             <EventIcon kind={reviewsOnly?'reviewed':item.kind}/><div><Link to={`/filme/${item.movieId}/${slugify(item.movieTitle)}`}>{item.movieTitle}</Link>
-            <small>{reviewsOnly ? `Nota ${item.rating}/5` : action[item.kind]}{item.activityAt && <> · <ReviewTimestamp value={item.activityAt} withTime/></>}</small>
+            <small>{reviewsOnly ? `Nota ${item.rating}/5` : item.kind==='watched'?'Assistido':action[item.kind]}{item.activityAt && <> · <ReviewTimestamp value={item.activityAt} withTime/></>}</small>
             {reviewsOnly && item.comment && <ReviewText review={item}/>}</div>
           </li>)}</ul> : <p>{page === 1 ? 'Nenhuma atividade registrada ainda.' : 'Não há mais atividades nesta página.'}</p>}
       {(page > 1 || data?.hasNextPage) && <nav className={styles.activityNav} aria-label="Páginas de atividade">

@@ -6,17 +6,19 @@ import { slugify } from '../../utils/slugify';
 import styles from './MovieDetails.module.css';
 
 // Mantém o filme aberto na sequência, mas sem criar um link para ele mesmo.
-export default function FilmSeries({ id }) {
+export default function FilmSeries({ id, similar = false }) {
+  const section = similar ? 'similar' : 'collection';
+  const title = similar ? 'Filmes semelhantes' : 'Filmes da franquia';
   const drag = useRailDrag();
   const { data } = useQuery({
-    queryKey: ['collection', id],
-    queryFn: async ({ signal }) => (await api.get('/api/Movies/' + id + '/collection', { signal })).data || null,
+    queryKey: [section, id],
+    queryFn: async ({ signal }) => (await api.get('/api/Movies/' + id + '/' + section, { signal })).data || null,
     enabled: Boolean(id), staleTime: 3600000, retry: false,
   });
   if (!data?.items?.length) return null;
 
-  return <section aria-label="Filmes da franquia">
-    <h3 className={styles.sectionTitle}>Filmes da franquia</h3>
+  return <section aria-label={title}>
+    <h3 className={styles.sectionTitle}>{title}</h3>
     <ol {...drag} className={styles.series} aria-label={data.name}>
       {data.items.map(movie => {
         const content = <>

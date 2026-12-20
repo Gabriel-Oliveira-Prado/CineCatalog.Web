@@ -16,7 +16,13 @@ const filters = {
   reports: [['','Pendentes'],['closed','Encerradas']],
 };
 
-export default function Records({section, label}) {
+export default function Records({section, label, role, authorId}) {
+  const [account,setAccount] = useState(null);
+  const [historyPage,setHistoryPage] = useState(1);
+  const history = useQuery({
+    queryKey:['admin','history',account?.id,historyPage],enabled:!!account,gcTime:0,
+    queryFn:async ({signal})=>(await api.get('/api/admin/users/'+account.id+'/history',{params:{page:historyPage},signal})).data
+  });
   const [page,setPage] = useState(1);
   const [input,setInput] = useState('');
   const [filter,setFilter] = useState('');
@@ -24,9 +30,10 @@ export default function Records({section, label}) {
   const search = useDebounce(input.trim(), 250);
   const cache = useQueryClient();
   const list = useQuery({
-    queryKey: ['admin', section, search, page,filter],
+    queryKey: ['admin', section, search, page,filter,authorId],
+    enabled:section !== 'comments' || !!authorId, refetchOnWindowFocus:false,
     queryFn: async ({signal}) => (await api.get('/api/admin/'+section,
-      { params:{q:search,page,filter},signal })).data,
+      { params:authorId ? {userId:authorId,page} : {q:search,page,filter},signal })).data,
     retry:false, gcTime:0,
   });
   const action = useMutation({
@@ -51,11 +58,23 @@ export default function Records({section, label}) {
 
   function controls(row) {
     const common = {size:'sm', disabled:action.isPending};
-    if (section === 'users') return row.protected ? <small>Conta protegida</small> :
+    if (section==='users' && role==='Support') return row.label==='Membro' && row.active
+      ? <Button {...common} variant="cancel" onClick={()=>ask(row,'Encerrar sessão','users/'+row.id+'/session')}>Encerrar sessão</Button>
+      : <small>Somente leitura</small>;
+    if (section === 'users') return <>
+      <Button {...common} onClick={()=>{setHistoryPage(1);setAccount(row);}}>Histórico</Button>
+      {!row.protected && <select aria-label={'Função de '+row.title} disabled={action.isPending}
+        value={{Membro:'Standard',Suporte:'Support',Moderador:'Moderator'}[row.label]}
+        onChange={e=>ask(row,'Alterar função','users/'+row.id+'/role',{role:e.target.value},
+          ' passará a ter a função '+e.target.selectedOptions[0].text+'. A sessão será encerrada.')}>
+        <option value="Standard">Membro</option><option value="Moderator">Moderador</option><option value="Support">Suporte</option>
+      </select>}
+      {row.protected ? <small>Conta protegida</small> :
       row.active ? <>
         <Button {...common} variant="cancel" onClick={()=>ask(row,'Encerrar sessão','users/'+row.id+'/session')}>Encerrar sessão</Button>
         <Button {...common} variant="danger" onClick={()=>setDraft({id:row.id,title:row.title,text:''})}>Suspender</Button>
-      </> : <Button {...common} onClick={()=>ask(row,'Reativar conta','users/'+row.id,{active:true})}>Reativar</Button>;
+      </> : <Button {...common} onClick={()=>ask(row,'Reativar conta','users/'+row.id,{active:true})}>Reativar</Button>}
+    </>;
     if (section === 'movies') return <Button {...common} onClick={()=>setDraft(row)}>Editar sinopse</Button>;
     if (section === 'audit' || !row.active) return null;
     return <>
@@ -65,16 +84,16 @@ export default function Records({section, label}) {
   }
   const accounts = section === 'users';
   const placeholder = { users:'Nome da conta', movies:'Título do filme', audit:'Ação, administrador ou ID do alvo',
-    comments:'Comentário, filme ou autor', reports:'Filme ou autor' };
+    reports:'Filme ou autor' };
   return <>
-    <div className={styles.toolbar}>
+    {!authorId && <div className={styles.toolbar}>
       <input type="search" aria-label={'Buscar em '+label} maxLength={100} placeholder={placeholder[section]}
         value={input} onChange={e=>{setInput(e.target.value);setPage(1);}}/>
       {filters[section] && <select aria-label={'Filtrar '+label} value={filter}
         onChange={e=>{setFilter(e.target.value);setPage(1);}}>
         {filters[section].map(([id,name])=><option key={id} value={id}>{name}</option>)}
       </select>}
-    </div>
+    </div>}
     {list.isPending ? <Skeleton height="124px"/> : list.isError ?
       <Button onClick={()=>list.refetch()}>Tentar de novo</Button> : <>
       {!list.data.items.length && <p role="status" className={styles.panel}>
@@ -107,6 +126,22 @@ export default function Records({section, label}) {
         <Button disabled={!list.data.hasMore} onClick={()=>setPage(page+1)}>Próxima</Button>
       </div>}
     </>}
+    <Modal title={'Histórico · '+(account?.title||'')} isOpen={!!account} onClose={()=>setAccount(null)}>
+      {account && (history.isPending ? <Skeleton height="124px"/> : history.isError ?
+        <Button onClick={()=>history.refetch()}>Tentar novamente</Button> : <>
+          {!history.data.items.length && <p>Nenhuma ação administrativa registrada.</p>}
+          {history.data.items.map(item=><article key={item.id} className={styles.panel}>
+            <strong>{item.title}</strong>
+            <p>{item.label} · {stamp(item.date)}</p>
+            {item.reason && <p>Motivo: {item.reason}</p>}
+            {item.targetId!==account.id && <small>Alvo: {item.targetId}</small>}
+          </article>)}
+          <div className={styles.pages}>
+            <Button disabled={historyPage===1} onClick={()=>setHistoryPage(historyPage-1)}>Anterior</Button>
+            <Button disabled={!history.data.hasMore} onClick={()=>setHistoryPage(historyPage+1)}>Próxima</Button>
+          </div>
+        </>)}
+    </Modal>
     <Modal title={accounts?'Suspender conta':'Editar sinopse'} isOpen={!!draft} onClose={()=>setDraft(null)}>
       {draft && <form className={styles.edit} onSubmit={e=>{
         e.preventDefault();

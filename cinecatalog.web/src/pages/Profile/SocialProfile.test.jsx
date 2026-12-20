@@ -48,7 +48,8 @@ it('mantém o filtro ao alternar a fileira e não mostra capa padrão no perfil'
     const toggle = screen.getByRole('button', { name: 'Ver em grade' });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '4' } });
-    await waitFor(() => expect(screen.getAllByRole('button', { name: /Ler avaliação/ })).toHaveLength(1));
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /Informações de Filme/ })).toHaveLength(1));
+    fireEvent.click(screen.getByRole('button', { name:'Informações de Filme 4' }));
     fireEvent.click(toggle);
     expect(screen.getByRole('button', { name: 'Ver em fileiras' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Ler avaliação: Filme 4' })).toBeVisible();

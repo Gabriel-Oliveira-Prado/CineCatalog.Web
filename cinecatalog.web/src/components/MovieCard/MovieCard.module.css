@@ -1,8 +1,10 @@
+.panel button { pointer-events:auto; cursor:pointer; display:inline-flex; min-height:44px; margin-top:5px; padding:0 10px; align-items:center; border:0; border-radius:4px; background:var(--primary-color); color:var(--text-main); font:700 .82rem var(--font-body); }
 .card { position:relative; aspect-ratio:2/3; min-width:0; overflow:hidden; border-radius:8px; background:var(--surface-color); color:var(--text-main); }
 .posterButton { display:block; width:100%; height:100%; border:0; background:transparent; color:inherit; cursor:pointer; }
 .poster { display:block; width:100%; height:100%; object-fit:cover; }
 .placeholder { display:block; padding:1rem; font:1.6rem var(--font-display); }
 .reviewed { position:absolute; left:7px; top:7px; background:var(--bg-color); color:var(--accent-color); padding:3px 8px; font-size:.7rem; font-weight:bold; }
+.placeholder[hidden] {display:none;}
 .reviewed { max-width:calc(100% - 74px); }
 .ratingBadge { position:absolute; top:7px; right:7px; display:inline-flex; align-items:center; gap:4px; padding:3px 6px; background:var(--bg-color); color:var(--text-main); font-size:.76rem; line-height:1.4; font-weight:700; font-variant-numeric:tabular-nums; pointer-events:none; }
 .ratingBadge svg { color:var(--accent-color); }

@@ -25,17 +25,17 @@ export function Stats({ stats }) {
     };
   }, [active]);
 
-  if (!stats?.rated) return null;
+  if (!stats?.rated && !stats?.distinctMovies) return null;
   const hours = Math.floor(stats.minutes / 60);
   const minutes = stats.minutes % 60;
   const time = [hours && hours + 'h', minutes && minutes + 'min'].filter(Boolean).join(' ');
   const metrics = [
     ['Filmes avaliados', stats.rated, 'Cada filme com nota conta uma vez, mesmo que a avaliação seja editada.'],
-    ['Nota média', <>{stats.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <small>/ 5</small></>,
+    ['Nota média', stats.rated ? <>{stats.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <small>/ 5</small></> : 'Sem notas',
       'Média de todas as notas dadas por este perfil, de 1 a 5 estrelas.'],
-    ['Tempo assistido estimado', time || 'Sem duração', stats.knownDurations < stats.rated
-      ? 'Soma a duração dos filmes avaliados. Filmes sem duração conhecida ficam de fora.'
-      : 'Soma a duração de todos os filmes avaliados por este perfil.'],
+    ['Tempo assistido estimado', time || 'Sem duração',
+      (stats.includesFavorites ? 'Soma a duração dos filmes avaliados e favoritos, sem repetir títulos.' : 'Soma apenas a duração dos filmes avaliados. Os favoritos deste perfil são privados.')
+      + ' Filmes sem duração conhecida ficam de fora.'],
     ['Gêneros favoritos', stats.genres.length ? stats.genres.join(' · ') : 'Sem notas de 4 ou 5 estrelas',
       'Os três gêneros mais frequentes entre os filmes que receberam 4 ou 5 estrelas.'],
   ];
@@ -61,23 +61,31 @@ export function Stats({ stats }) {
 // A primeira página vem com o perfil. As próximas só são consultadas ao pedir mais.
 export function ProfileComments({ profile }) {
   const { person, recentComments = [], hasMoreComments } = profile;
-  const { data, fetchNextPage, isFetchingNextPage, isFetchNextPageError, hasNextPage } = useInfiniteQuery({
-    queryKey: ['profile-comments', person.id, recentComments[0]?.date, recentComments.length, hasMoreComments],
+  const [oldest,setOldest] = useState(false);
+  const { data, fetchNextPage, isFetchingNextPage, isFetchNextPageError, hasNextPage, isError, refetch } = useInfiniteQuery({
+    queryKey: ['profile-comments', person.id, recentComments[0]?.date, recentComments.length, hasMoreComments,oldest],
     initialPageParam: 1,
-    initialData: { pages: [{ items: recentComments, hasNextPage: hasMoreComments }], pageParams: [1] },
-    enabled: false,
+    initialData: oldest ? undefined : { pages: [{ items: recentComments, hasNextPage: hasMoreComments }], pageParams: [1] },
+    enabled:oldest, refetchOnWindowFocus:false,
     gcTime: 0,
     retry: false,
     queryFn: async ({ pageParam, signal }) =>
-      (await api.get('/api/profiles/' + person.id + '/comments', { params:{ page: pageParam }, signal })).data,
+      (await api.get('/api/profiles/' + person.id + '/comments', { params:oldest ? {page:pageParam,oldest:true} : {page:pageParam}, signal })).data,
     getNextPageParam: (last, pages) => last.hasNextPage ? pages.length + 1 : undefined,
   });
   // Uma edição pode mudar a ordem entre duas consultas. Não repita o mesmo filme.
   const items = new Map();
-  for (const page of data.pages) for (const item of page.items) {
+  if (!recentComments.length) return null;
+  for (const page of data?.pages ?? []) for (const item of page.items) {
     if (!items.has(item.movieId)) items.set(item.movieId, item);
   }
-  return <RecentComments comments={[...items.values()]}>
+  return <RecentComments comments={[...items.values()]} tools={
+    <label className={styles.filter}>Ordenar comentários
+      <select value={oldest?'old':'new'} onChange={e=>setOldest(e.target.value==='old')}>
+        <option value="new">Mais recentes</option><option value="old">Mais antigos</option>
+      </select>
+    </label>}>
+    {!data && (isError ? <Button onClick={()=>refetch()}>Tentar novamente</Button> : <p role="status">Carregando…</p>)}
     {hasNextPage && <div className={styles.actions}>
       {isFetchNextPageError && <p role="alert">Não foi possível carregar mais comentários.</p>}
       <Button isLoading={isFetchingNextPage} onClick={() => fetchNextPage()}>
@@ -88,10 +96,10 @@ export function ProfileComments({ profile }) {
 }
 
 // Só exibe avaliações com texto; o link abre a ficha do filme comentado.
-export function RecentComments({ comments, children }) {
-  if (!comments?.length) return null;
+export function RecentComments({ comments, children, tools }) {
+  if (!comments?.length && !tools) return null;
   return <section className={styles.section} aria-labelledby="recent-comments">
-    <h2 id="recent-comments">Últimos comentários</h2>
+    <div className={styles.sectionHead}><h2 id="recent-comments">Comentários</h2>{tools}</div>
     <ol className={styles.comments}>
       {comments.map(item => {
         return <li key={item.movieId}>

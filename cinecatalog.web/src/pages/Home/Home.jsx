@@ -59,7 +59,8 @@ const Home = () => {
 
   return (
     <div>
-      {featuredMovies.length > 0 ? <Featured movies={featuredMovies} /> : (isLoading || loading || trendingLoading) && (
+      {featuredMovies.length > 0 ? <Featured movies={featuredMovies} signedIn={!!user}
+        showList={!user || !directory || directory.visible('/quero-assistir')} /> : (isLoading || loading || trendingLoading) && (
         <FeaturedSkeleton/>
       )}
 

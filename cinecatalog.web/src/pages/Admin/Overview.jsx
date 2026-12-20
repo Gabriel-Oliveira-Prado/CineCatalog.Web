@@ -32,6 +32,8 @@ export default function Overview({catalog,requests,cache,go,updated}) {
   const reads = cache.hits + cache.misses + cache.coalesced;
   const stats = [
     ['Requisições', number(requests.total)], ['Tempo médio', number(requests.meanMs) + ' ms'],
+    ['Últimos 60 segundos', number(requests.rpm ?? 0) + ' req/min'],
+    ['Latência p95 / p99', (requests.p95 ?? 0) + ' / ' + (requests.p99 ?? 0) + ' ms'],
     ['Erros do servidor', number(requests.errors)], ['Recusadas por limite', number(requests.limited)],
     ['Acertos de cache', reads ? Math.round(cache.hits*100/reads)+'%' : 'Sem leituras'],
     ['Leituras agrupadas', number(cache.coalesced)],

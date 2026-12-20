@@ -1,5 +1,5 @@
 import ErrorPage from '../NotFound/NotFound';
-import { useState, useRef, useId } from 'react';
+import { useState, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { GalleryHorizontalEnd, Grid2X2, Settings } from 'lucide-react';
 import { useRailDrag } from '../../hooks/useRailDrag';
@@ -8,7 +8,9 @@ import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { Button } from '../../components/ui';
 import { slugify } from '../../utils/slugify';
-import RatingBadge from '../../components/MovieCard/RatingBadge';
+import MovieCard from '../../components/MovieCard/MovieCard';
+import ActivityCalendar from './ActivityCalendar';
+import Recommendations from './Recommendations';
 import {useScreenDirectory} from '../../context/ScreenDirectory';
 import ProfileCover from './ProfileCover';
 import ProfileEditor from './ProfileEditor';
@@ -33,12 +35,10 @@ function Pages({result, page, setPage, label}) {
 // A nota acompanha o cartaz; a ficha guarda o comentário completo.
 function ReviewPoster({review:r}) {
   const dialog=useRef(null);
-  const ratingId=useId();
+
   return <>
-    <button className={styles.posterButton} aria-label={'Ler avaliação: '+r.movieTitle} aria-haspopup="dialog" aria-describedby={ratingId} onClick={()=>dialog.current.showModal()}>
-      <RatingBadge value={r.rating} personal id={ratingId}/>
-      {r.imageUrl?<img src={r.imageUrl} alt="" loading="lazy" draggable={false}/>:r.movieTitle}
-    </button>
+    <MovieCard movie={{ id:r.movieId,title:r.movieTitle,imageUrl:r.imageUrl,releaseYear:r.releaseYear,averageRating:r.rating }}
+      onReview={()=>dialog.current.showModal()}/>
     <dialog ref={dialog} className={styles.reviewDialog} aria-label={'Avaliação de '+r.movieTitle}>
       <p className={styles.score}>{r.rating} de 5 estrelas{r.activityAt && <> · <ReviewTimestamp value={r.activityAt}/></>}</p>
       <h2>{r.movieTitle}</h2><ReviewText review={r} className={styles.comment}/>
@@ -92,7 +92,8 @@ function ProfileView({id, user, mine}) {
     </div>
     <Stats stats={data.stats}/>
     <Highlights films={data.highlights || []} editable={editable && (!directory || directory.visible('/favoritos'))}
-      privateFavorites={!favorites}/>
+      privateFavorites={!(data.shareFavorites ?? favorites)} favorites={favorites} page={favoritesPage} setPage={setFavoritesPage}/>
+    <Recommendations films={data.recommendations || []} editable={editable}/>
     <section className={styles.section} aria-labelledby="rated-heading">
       <div className={styles.sectionHead}>
         <h2 id="rated-heading">Filmes avaliados <span>{reviews.totalCount}</span></h2>
@@ -118,13 +119,7 @@ function ProfileView({id, user, mine}) {
       <Pages result={reviews} page={reviewsPage} setPage={setReviewsPage} label="Páginas de avaliações" />
     </section>
     <ProfileComments profile={data}/>
-    <section className={styles.section}><h2>Favoritos {favorites && <span>{favorites.totalCount}</span>}</h2>
-      {!favorites ? <p>{own ? <>Seus favoritos estão privados.</> : 'Esta pessoa não compartilha seus favoritos.'}</p> :
-        <>{favorites.items.length===0 && <p>Nenhum favorito nesta página.</p>}
-        <ul className={styles.posters}>{favorites.items.map(m=><li key={m.id}><Link to={`/filme/${m.id}/${slugify(m.title)}`}>
-          <span className={styles.favoriteArt}><img src={m.imageUrl} alt="" loading="lazy" /><RatingBadge value={m.averageRating}/></span><strong>{m.title}</strong><small>{m.releaseYear}</small></Link></li>)}</ul>
-        <Pages result={favorites} page={favoritesPage} setPage={setFavoritesPage} label="Páginas de favoritos" /></>}
-    </section>
+    {data.activity && <ActivityCalendar days={data.activity} own={own}/>}
 
   </div>;
 }

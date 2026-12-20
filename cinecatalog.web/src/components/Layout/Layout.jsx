@@ -9,6 +9,7 @@ import SiteNavigation from './SiteNavigation';
 import PageBoundary from './PageBoundary';
 import { Spinner } from '../ui';
 import styles from './Layout.module.css';
+import footer from './Footer.module.css';
 
 const Layout = () => {
   const location = useLocation();
@@ -53,8 +54,10 @@ const Layout = () => {
       </main>
     </div>
 
-      <footer className={styles.footer}>
-        <img className={styles.footerMark} alt="" src="/brand/cine-initial.svg" width="64" height="64" />
+      <footer className={`${styles.footer} ${footer.shell}`}>
+        <div className={footer.divider} aria-hidden="true">
+          <img alt="" src="/brand/cine-initial.svg" width="64" height="64" />
+        </div>
         <div className={`container ${styles.footerContent}`}>
           <div>
             <Link to="/" className={styles.logo}><img src="/brand/cinecatalog.svg" alt="CineCatalog" width="168" height="38"/></Link>

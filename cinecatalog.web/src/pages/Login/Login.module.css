@@ -57,13 +57,12 @@
 }
 
 .registerLink {
-  color: var(--primary-color);
-  font-weight: 600;
-  transition: color var(--transition-fast);
-  margin-left: 6px;
+  display:grid;place-items:center;min-height:46px;
+  background:var(--surface-hover);color:var(--text-main);
+  font-weight:700;margin-top:14px;
 }
 
 .registerLink:hover {
-  color: var(--primary-hover);
+  color: var(--text-main);
   text-decoration: underline;
 }

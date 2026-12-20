@@ -27,7 +27,8 @@ describe('Destaque', () => {
     const toggle = screen.getByRole('button', {name: 'Mostrar informações de Horizonte'});
     expect(screen.queryByRole('link')).toBeNull();
     fireEvent.click(toggle);
-    const link = screen.getByRole('link', {name: 'Ver detalhes do filme'});
+    const link = screen.getByRole('link', {name: 'Assistir filme'});
+    expect(screen.getByRole('link', {name:'Adicionar à lista'})).toHaveAttribute('href','/login');
     expect(link).toHaveAttribute('href', '/filme/a/horizonte');
     fireEvent.keyDown(link, {key:'Escape'});
     expect(toggle).toHaveFocus();
