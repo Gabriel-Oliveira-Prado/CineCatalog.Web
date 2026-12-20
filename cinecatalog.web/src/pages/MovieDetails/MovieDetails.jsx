@@ -73,6 +73,7 @@ const MovieDetails = () => {
   // A ficha não precisa aguardar os comentários.
   const { data: movie, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['movie', id],
+    staleTime: 60_000,
     queryFn: async () => {
       const response = await api.get(`/api/films/${id}`);
       return response.data;
@@ -348,7 +349,7 @@ const MovieDetails = () => {
       {/* Banner de Cabeçalho decorativo */}
       <section className={styles.banner}>
         {movie.backdropUrl && (
-          <img src={movie.backdropUrl} alt="" className={styles.bannerBg} onError={e=>{e.currentTarget.hidden=true;}} key={movie.backdropUrl}/>
+          <img src={movie.backdropUrl} fetchPriority="high" alt="" className={styles.bannerBg} onError={e=>{e.currentTarget.hidden=true;}} key={movie.backdropUrl}/>
         )}
         <div className={styles.bannerOverlay}></div>
 

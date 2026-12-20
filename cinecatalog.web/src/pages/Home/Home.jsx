@@ -30,13 +30,15 @@ const Home = () => {
       const response = await api.get('/api/Movies/trending');
       return response.data;
     },
-    staleTime: 1000 * 60 * 30, // 30 minutos de cache
+    staleTime: 120_000,
+    refetchInterval: query => query.state.data?.length ? 5 * 60_000 : 15_000,
   });
 
   // Busca os filmes mais recentes cadastrados no catálogo (sem repetição, direto da API paginada)
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['movies', 'home-highlights', user?.id],
     enabled: !loading,
+    staleTime: 60_000,
     queryFn: async () => {
       const response = await api.get('/api/Movies', {
         params: {

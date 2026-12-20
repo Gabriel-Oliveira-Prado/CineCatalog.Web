@@ -109,6 +109,7 @@ const Catalog = () => {
     enabled: !loading,
     placeholderData: (previous, query) =>
       query?.queryKey[1] === user?.id && query?.queryKey[2] === debouncedSearch && query?.queryKey[3] === provider ? previous : undefined,
+    staleTime: 45_000,
   });
 
   const clearFilters = () => {

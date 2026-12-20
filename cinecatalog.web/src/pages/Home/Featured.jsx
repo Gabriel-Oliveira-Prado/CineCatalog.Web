@@ -12,7 +12,7 @@ function FeaturedArt({ art, poster, onFailure }) {
     {!ready && <ArtPlaceholder/>}
     <picture>
       {poster && <source media="(max-width: 700px) and (orientation: portrait)" srcSet={poster} />}
-      <img className={styles.featuredBackground} src={art} alt="" decoding="async"
+      <img className={styles.featuredBackground} src={art} alt="" decoding="async" fetchPriority="high"
         onLoad={() => setReady(true)} onError={onFailure}/>
     </picture>
   </>;

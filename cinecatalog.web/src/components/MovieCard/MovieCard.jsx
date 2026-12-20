@@ -8,6 +8,8 @@ import styles from './MovieCard.module.css';
 import RatingBadge from './RatingBadge';
 
 function MovieCard({ movie }) {
+  const poster = movie.imageUrl;
+  const responsive = /^https:\/\/image\.tmdb\.org\/t\/p\/(?:w500|original)\//.test(poster);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -30,6 +32,8 @@ function MovieCard({ movie }) {
       <Trigger {...triggerProps} aria-describedby={ratingId} className={styles.posterButton}>
         {movie.imageUrl && !imageError
           ? <img className={styles.poster} src={movie.imageUrl} alt={`Pôster do filme ${movie.title}`}
+              srcSet={responsive ? [185,342,500].map(w => poster.replace(/\/p\/(w500|original)\//,'/p/w'+w+'/')+' '+w+'w').join(', ') : undefined}
+              sizes={responsive ? '(max-width: 540px) 43vw, (max-width: 1024px) 25vw, 245px' : undefined}
               loading="lazy" decoding="async" onError={() => setImageError(true)} />
           : <span className={styles.placeholder}>{movie.title}</span>}
         {movie.currentUserReviewRating > 0 && <span className={styles.reviewed}>Avaliado · {movie.currentUserReviewRating}/5</span>}

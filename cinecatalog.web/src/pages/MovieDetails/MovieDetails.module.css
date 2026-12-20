@@ -4,7 +4,8 @@
   padding: 0 0 60px;
 }
 
-.backLink { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); margin:0 0 18px max(var(--gutter),calc((100% - 72rem) / 2)); }
+.backLink { display:flex; width:fit-content; min-height:46px; align-items:center; gap:8px; color:var(--text-muted); margin-left:max(var(--gutter),calc((100% - 72rem) / 2)); }
+.backLink:hover { color:var(--text-main); }
 /* A arte panorâmica ocupa a largura disponível; a ficha continua alinhada à sinopse. */
 .banner {
   position: relative;

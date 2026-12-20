@@ -2,7 +2,7 @@
 
 Interface em React para descobrir, avaliar e favoritar filmes e consultar onde assistir no Brasil.
 
-![Página inicial com destaque panorâmico e fileira de cartazes](docs/screenshots/inicio.jpg)
+<img src="docs/screenshots/inicio.jpg" width="100%" alt="Página inicial com destaque panorâmico e fileira de cartazes" />
 
 Na home, a navegação transparente fica sobre a imagem. Explore **Recém-chegados** e **Em alta** em fileiras horizontais ou use **Ver em grade** para rolar para baixo. No celular em pé, o destaque prioriza o pôster do filme e preserva o enquadramento.
 
@@ -10,11 +10,11 @@ Depois de **Em alta**, aparecem **Para você**, quando há recomendações, e **
 
 Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver depois. **Favoritos** é uma lista independente, privada por padrão. Para compartilhá-la, abra o menu lateral → **Configurações da conta** → **Preferências → Quem pode ver meus favoritos no perfil? → Todos → Salvar preferências**.
 
-![Catálogo com um cartaz em foco](docs/screenshots/catalogo.png)
+<img src="docs/screenshots/catalogo.png" width="100%" alt="Catálogo com um cartaz em foco" />
 
 Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para abrir o filme. No toque, o primeiro toque revela a ficha e o link **Ver filme**. Clique no autor de uma avaliação para ver seu perfil. Os cartazes avaliados aparecem por atividade recente, com filtro de uma a cinco estrelas. Use a busca na navbar para encontrar filmes. Nas fileiras de filmes e do elenco, use a roda do mouse ou arraste os cartões. **Minha atividade** fica em Configurações e **Seguindo** fica no perfil. Configurações, e-mail, senha e histórico pessoal ficam separados da página pública.
 
-<img src="docs/screenshots/catalogo-mobile.png" width="225" alt="Cartaz aberto no celular" /> <img src="docs/screenshots/login.png" width="580" alt="Formulário de login centralizado sobre uma sala de cinema com o CC projetado na tela" />
+O destaque usa o ranking sincronizado pela API, sem aguardar a importação de filmes. A ficha prioriza a imagem do filme e carrega os comentários separadamente. Veja [como funcionam o cache e a atualização automática](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API/blob/main/README.md#cache-e-atualização-automática).
 
 ## Experiência e componentes
 
@@ -23,7 +23,16 @@ A [matriz de UX](docs/ux.md) descreve as 20 decisões de interação e como conf
 - Dentro de `cinecatalog.web`, execute `npm ci`, `npm run dev`, `npm test` e `npm run build` conforme necessário. Use Node 22.13+ ou 24.
 - `npm run storybook` abre o servidor local na porta 6006. `npm run build-storybook` gera o catálogo estático. Há exemplos de formulário, confirmação visual de ações, spoiler e estrelas.
 - SweetAlert2 continua nas confirmações. Cancelar é cinza, ações destrutivas são vermelhas e as principais são azuis.
-- A rota `/admin` exige permissão específica na API. A fila centraliza as denúncias das avaliações.
+
+### Painel administrativo
+
+<img src="docs/screenshots/administracao.png" width="100%" alt="Painel administrativo com indicadores, atividade semanal e desempenho da API" />
+
+*Demonstração com dados simulados do teste de interface.*
+
+Em [Administração](http://localhost:8088/admin), contas ativas de nível 2 podem acompanhar a atividade dos últimos sete dias, o desempenho da API, o cache e a última atualização de populares. O resumo é atualizado a cada minuto.
+
+Em **Contas**, procure um nome, filtre por situação, encerre uma sessão ou suspenda uma conta comum informando o motivo. As demais áreas permitem corrigir sinopses, moderar comentários e resolver denúncias. Em **Auditoria**, consulte quem fez cada alteração, quando e sobre qual registro.
 
 ### Integrações opcionais
 
@@ -31,15 +40,21 @@ O [Compose da API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API/blo
 
 Para habilitar os SDKs, configure as variáveis públicas de build `VITE_POSTHOG_KEY` (chave de projeto), `VITE_POSTHOG_HOST` (origem de ingestão) e/ou `VITE_SENTRY_DSN`. Nunca use tokens de administração. Refaça o build. Sem configuração ou autorização em `/cookies`, os SDKs ficam inativos. Apenas visitantes em início e catálogo sem pesquisa são elegíveis. O PostHog recebe um evento manual de tela; o Sentry recebe falhas de renderização resumidas. Sem gravação de sessão. A amostragem local é independente desses provedores.
 
-### A ficha no celular
+### Catálogo e ficha no celular
 
 A página mostra a sinopse, o elenco e os materiais disponíveis antes da ficha técnica. Em telas estreitas, a ficha aparece antes das avaliações da comunidade; no computador, permanece na coluna direita.
 
-<img src="docs/screenshots/filme-mobile.jpg" width="280" alt="Cartaz e dados de A Odisseia no celular" /> <img src="docs/screenshots/ficha-mobile.jpg" width="280" alt="Ficha técnica antes das avaliações da comunidade" />
+<p>
+  <img src="docs/screenshots/catalogo-mobile.png" width="32%" alt="Cartaz aberto no celular" />
+  <img src="docs/screenshots/filme-mobile.jpg" width="32%" alt="Cartaz e dados do filme no celular" />
+  <img src="docs/screenshots/ficha-mobile.jpg" width="32%" alt="Ficha técnica antes das avaliações da comunidade" />
+</p>
 
 ### Navegação e busca
 
 Login e cadastro compartilham um [fundo de cinema original](docs/design/fundo-cinema.md), com um enquadramento próprio para telas em pé.
+
+<img src="docs/screenshots/login.png" width="100%" alt="Formulário de login centralizado sobre uma sala de cinema com o CC projetado na tela" />
 
 Busque um filme na barra superior ou no catálogo. Em uma pesquisa, o título e o ano ficam abaixo do cartaz. A ordenação **Relevância** considera título, continuações, popularidade e volume de votos. Em **Filtros**, é possível escolher outra ordem. Sem busca, o catálogo começa pelos adicionados recentemente.
 
@@ -62,7 +77,7 @@ Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, 
 
 A interface distingue uma página inexistente de falta de acesso, perda de conexão, limite de tentativas e falhas temporárias. A ação de tentar novamente repete a consulta sem expor detalhes internos do servidor.
 
-![Página 404 com fotograma do CineCatalog](docs/screenshots/erro-404.png)
+<img src="docs/screenshots/erro-404.png" width="100%" alt="Página 404 com fotograma do CineCatalog" />
 
 ### Organização dos arquivos
 
