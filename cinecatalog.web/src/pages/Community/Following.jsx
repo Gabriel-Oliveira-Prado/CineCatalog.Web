@@ -1,3 +1,4 @@
+import { Grade } from '../../components/Grade/Grade';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -62,7 +63,7 @@ export default function Following() {
           <div>
             <Link to={'/perfil/' + r.author.id}>{r.author.name}</Link> avaliou
             <h3><Link to={'/filme/'+r.movie.id+'/'+slugify(r.movie.title)}>{r.movie.title}</Link></h3>
-            <small><strong>{r.rating}/5</strong> · {r.edited && 'Editada em '}<ReviewTimestamp value={r.date}/></small>
+            <small><Grade value={r.rating}/> · {r.edited && 'Editada em '}<ReviewTimestamp value={r.date}/></small>
             <ReviewText review={r} key={r.date}/>
           </div>
         </article>)}

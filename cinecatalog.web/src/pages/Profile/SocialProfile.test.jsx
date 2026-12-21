@@ -29,7 +29,7 @@ it('abre o perfil pelo menu usando a sessão, sem redirecionar para um ID salvo 
 it('mantém o filtro ao alternar a fileira e não mostra capa padrão no perfil', async () => {
   const client = new QueryClient();
   const get = vi.spyOn(api, 'get').mockImplementation(async (_, { params }) => {
-    const items = [4, 5].filter(n => !params.stars || String(n) === params.stars)
+    const items = [4, 5].filter(n => !params.grade || String(n) === params.grade)
       .map(n => ({ movieId: String(n), movieTitle: 'Filme ' + n, rating: n }));
     return { data: { person: { id: 'ana', name: 'Ana' }, reviews: { items, totalCount: items.length } } };
   });

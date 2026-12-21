@@ -34,7 +34,7 @@ Contém os componentes reutilizáveis compartilhados por múltiplas páginas da 
 * **/Layout**: Estrutura geral das páginas:
   * `Layout.jsx` / `Layout.module.css`: Define o cabeçalho fixo (Header) com menu de navegação responsivo, o rodapé (Footer) e a área de conteúdo central (`<Outlet />`).
 * **/MovieCard**: Cartão individual de exibição de filme:
-  * `MovieCard.jsx` / `MovieCard.module.css`: Mostra o poster do filme, o título, ano de lançamento, duração, diretor e badges especiais (se o usuário já avaliou o filme ou a média de estrelas).
+  * `MovieCard.jsx` / `MovieCard.module.css`: Mostra o poster do filme, o título, ano de lançamento, duração, diretor e badges especiais (se o usuário já avaliou o filme ou a média em letras).
 * **/ScrollToTop**: Componente utilitário:
   * `ScrollToTop.jsx`: Escuta mudanças nas rotas do navegador e força a tela a subir de volta para o topo (`window.scrollTo(0,0)`), garantindo que novas páginas nunca iniciem no meio da tela.
 

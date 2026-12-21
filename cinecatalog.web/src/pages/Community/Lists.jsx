@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
-import { ChevronDown, ListPlus, X, Pencil, Trash2, LockKeyhole } from 'lucide-react';
+import { ChevronDown, ListPlus, X, Pencil, Trash2, Globe, LockKeyhole } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Skeleton } from '../../components/ui';
@@ -22,7 +22,8 @@ function useLists() {
   const change = useMutation({
     mutationFn: async ({ method, route = '', body }) => (await api[method](path + route, body)).data,
     onSuccess: async (_, { message }) => {
-      await client.invalidateQueries({ queryKey });
+      await Promise.all([queryKey, ['social-profile'], ['published-list']].map(key =>
+        client.invalidateQueries({ queryKey: key })));
       toast.success(message);
     },
     onError: error => toast.error(error.message || 'Não foi possível atualizar a lista.'),
@@ -59,7 +60,7 @@ function ListOptions({ movieId }) {
       const saved = list.movies.some(m => m.id === movieId);
       return <label className={styles.option} key={list.id}>
         <input type="checkbox" checked={saved} disabled={change.isPending}
-          onChange={() => toggle(list.id, movieId, saved)} />{list.name}
+          onChange={() => toggle(list.id, movieId, saved)} />{list.name}{list.isPublic && <small> · Pública</small>}
       </label>;
     })}
     <ListName change={change} movieId={movieId}/>
@@ -90,6 +91,16 @@ export default function Lists() {
   const [collapsed, setCollapsed] = useState([]);
   const count = query.data?.length ?? 0;
   const summary = count + (count===1?' lista':' listas');
+  async function publish(list) {
+    const isPublic = !list.isPublic;
+    if (isPublic && !await confirmAction({
+      title: 'Exibir lista no perfil?',
+      text: 'Qualquer pessoa poderá ver “' + list.name + '” e os filmes que você adicionar agora ou depois.',
+      confirm: 'Exibir no perfil', destructive: false,
+    })) return;
+    change.mutate({ method:'put', route:'/'+list.id+'/visibility', body:{isPublic},
+      message:isPublic ? 'Lista publicada no perfil.' : 'A lista voltou a ser privada.' });
+  }
   async function deleteList(list) {
     if (await confirmAction({
       title:'Excluir lista?', text:'Excluir “' + list.name + '”? Os filmes continuarão no catálogo.', confirm:'Excluir lista',
@@ -97,7 +108,7 @@ export default function Lists() {
   }
   return <PersonalPage title="Listas personalizadas" collection summary={query.isSuccess && summary}
     tools={<div className={ui.create}><ListName change={change}/></div>}>
-    <p className={ui.private}><LockKeyhole size={16} aria-hidden/>Só você pode ver estas listas.</p>
+    <p className={ui.private}><LockKeyhole size={16} aria-hidden/>Novas listas são privadas. Escolha quais exibir no perfil.</p>
     {query.isLoading && <Skeleton variant="rect" height="150px"/>}
     {query.isError && <div className={library.notice} role="alert">
       <h2>Não foi possível carregar as listas.</h2>
@@ -123,6 +134,9 @@ export default function Lists() {
               <small>{total} {total===1?'filme':'filmes'}</small>
             </button></h2>
             <div className={ui.manage}>
+              <Button size="sm" disabled={change.isPending} variant={list.isPublic?'secondary':'primary'}
+                leftIcon={list.isPublic?<Globe size={16} aria-hidden/>:<LockKeyhole size={16} aria-hidden/>}
+                onClick={()=>publish(list)}>{list.isPublic?'Retirar do perfil':'Exibir no perfil'}</Button>
               <Button size="sm" leftIcon={<Pencil size={15} aria-hidden/>} onClick={()=>setEdit(list.id)}>Renomear</Button>
               <Button size="sm" variant="danger" leftIcon={<Trash2 size={15} aria-hidden/>} disabled={change.isPending}
                 onClick={()=>deleteList(list)}>Excluir lista</Button>

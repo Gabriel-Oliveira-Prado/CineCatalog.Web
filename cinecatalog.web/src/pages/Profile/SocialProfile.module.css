@@ -279,3 +279,15 @@
   .filter { font-size: .825rem; }
   .filter select { padding-inline: 6px; }
 }
+.published {margin-top:10px;}
+.published > button {
+  width:100%; display:flex; align-items:center; gap:12px; min-height:52px;
+  background:var(--surface-color); color:var(--text-main); padding:10px 14px;
+  font:700 1rem var(--font-body); text-align:left; cursor:pointer; border-radius:6px;
+  border:1px solid var(--surface-hover);
+}
+.published > button:is(:hover,:focus-visible,[aria-expanded=true]) {border-color:var(--primary-color);}
+.published > button[aria-expanded=false] svg {transform:rotate(-90deg);}
+.published > button span {overflow-wrap:anywhere;}
+.published > button small {margin-left:auto; flex:none;}
+.published > :not(button) {margin-top:14px;}

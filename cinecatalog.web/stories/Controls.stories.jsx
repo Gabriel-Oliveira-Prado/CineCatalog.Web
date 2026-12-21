@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Input, Modal } from '../src/components/ui';
 import ReviewText from '../src/components/ReviewText';
-import StarRating from '../src/pages/MovieDetails/StarRating';
+import { GradePicker } from '../src/components/Grade/Grade';
 
 export default { title: 'CineCatalog/Interações' };
 
@@ -22,7 +22,7 @@ export function Avaliacao() {
   return <>
     <Button onClick={() => setOpen(true)}>Avaliar filme</Button>
     <Modal isOpen={open} title="Sua avaliação" onClose={() => setOpen(false)}>
-      <StarRating value={score} onChange={setScore}/>
+      <GradePicker value={score} onChange={setScore}/>
       <Button variant="cancel" onClick={() => setOpen(false)}>Cancelar</Button>
     </Modal>
   </>;

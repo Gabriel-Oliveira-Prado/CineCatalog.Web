@@ -2,7 +2,9 @@
 import { useMemo, useState } from 'react';
 import PersonalPage from '../../components/PersonalPage/PersonalPage';
 import { Link } from 'react-router-dom';
-import { Search, ArrowUpDown, Compass } from 'lucide-react';
+import { GradeOptions } from '../../components/Grade/Grade';
+import { gradeOf } from '../../utils/grades';
+import { Search, ArrowUpDown, Compass, SlidersHorizontal } from 'lucide-react';
 import { useWatchlist } from '../../hooks/useWatchlist';
 import { useFavorites } from '../../hooks/useFavorites';
 import { Button } from '../../components/ui';
@@ -31,12 +33,15 @@ const sorters = {
 function Collection({query, watchlist}) {
   const {data:movies=[],isLoading,isError,refetch} = query;
   const [search,setSearch] = useState('');
+  const [grade,setGrade] = useState('');
   const [order,setOrder] = useState('');
   const shown = useMemo(()=>{
     const term=normalize(search);
-    const filtered=term ? movies.filter(movie=>normalize(movie.title).includes(term)) : movies;
+    const filtered=movies.filter(movie=>
+      (!term || normalize(movie.title).includes(term)) &&
+      (!grade || gradeOf(movie.averageRating)?.value===Number(grade)));
     return order ? [...filtered].sort(sorters[order]) : filtered;
-  },[movies,search,order]);
+  },[movies,search,order,grade]);
   const count = movies.length;
   const total = count+' '+(count===1?'filme':'filmes');
   const summary = shown.length===count ? total : shown.length+' de '+total;
@@ -47,6 +52,11 @@ function Collection({query, watchlist}) {
       <label><Search size={17} aria-hidden/>
         <input type="search" aria-label="Filtrar por título" placeholder="Filtrar por título" value={search}
           onChange={e=>setSearch(e.target.value)}/>
+      </label>
+      <label><SlidersHorizontal size={17} aria-hidden/>
+        <select aria-label="Filtrar por nota média" value={grade} onChange={e=>setGrade(e.target.value)}>
+          <GradeOptions placeholder="Nota média"/>
+        </select>
       </label>
       <label><ArrowUpDown size={17} aria-hidden/>
         <select aria-label="Ordenar filmes" value={order} onChange={e=>setOrder(e.target.value)}>
@@ -72,7 +82,7 @@ function Collection({query, watchlist}) {
           <img className={styles.ticket} src="/brand/apoio/ingresso.svg" alt="" width="340" height="200"/>
       </section> : !shown.length ? <section role="status" className={styles.notice}>
         <h2>Nenhum filme corresponde à busca.</h2>
-        <Button onClick={()=>setSearch('')}>Limpar busca</Button>
+        <Button onClick={()=>{setSearch(''); setGrade('');}}>Limpar busca</Button>
       </section> :
       <div className={styles.grid}>{shown.map(movie=><MovieCard key={movie.id} movie={movie}/>)}</div>}
   </PersonalPage>;

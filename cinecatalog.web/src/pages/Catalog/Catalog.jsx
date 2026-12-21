@@ -1,3 +1,4 @@
+import { GradeOptions } from '../../components/Grade/Grade';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react';
 import ErrorPage from '../NotFound/NotFound';
 import { useScreenDirectory } from '../../context/ScreenDirectory';
@@ -73,7 +74,7 @@ const Catalog = () => {
   });
   const [director, setDirector] = useState('');
   const [releaseYear, setReleaseYear] = useState('');
-  const [minRating, setMinRating] = useState('');
+  const [grade, setGrade] = useState('');
   const [minDuration, setMinDuration] = useState('');
   const [sortChoice, setSortChoice] = useState('');
   const [isDescending, setIsDescending] = useState(true);
@@ -94,7 +95,7 @@ const Catalog = () => {
   // Reseta para a página 1 sempre que um filtro mudar
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, genre, provider, director, releaseYear, minRating, minDuration, sortBy, isDescending]);
+  }, [debouncedSearch, genre, provider, director, releaseYear, grade, minDuration, sortBy, isDescending]);
 
   // Rola para o topo da página suavemente quando a página muda
   useEffect(() => {
@@ -126,7 +127,7 @@ const Catalog = () => {
       genre,
       director,
       releaseYear,
-      minRating,
+      grade,
       minDuration,
       sortBy,
       isDescending,
@@ -146,7 +147,7 @@ const Catalog = () => {
       if (provider) params.ProviderId = Number(provider);
       if (director) params.Director = director;
       if (releaseYear) params.ReleaseYear = parseInt(releaseYear, 10);
-      if (minRating) params.MinRating = parseFloat(minRating);
+      if (grade) params.Grade = Number(grade);
       if (minDuration) params.MinDuration = parseInt(minDuration, 10);
 
       const response = await api.get('/api/Movies', { params, signal });
@@ -154,7 +155,8 @@ const Catalog = () => {
     },
     enabled: !loading,
     placeholderData: (previous, query) =>
-      query?.queryKey[1] === user?.id && query?.queryKey[2] === debouncedSearch && query?.queryKey[3] === provider ? previous : undefined,
+      query?.queryKey[1] === user?.id && query?.queryKey[2] === debouncedSearch && query?.queryKey[3] === provider
+        && query?.queryKey[7] === grade ? previous : undefined,
     staleTime: 45_000,
   });
 
@@ -164,13 +166,13 @@ const Catalog = () => {
     setProvider('');
     setDirector('');
     setReleaseYear('');
-    setMinRating('');
+    setGrade('');
     setMinDuration('');
     setSortChoice('');
     setIsDescending(true);
   };
 
-  const hasActiveFilters = genre || provider || director || releaseYear || minRating || minDuration;
+  const hasActiveFilters = genre || provider || director || releaseYear || grade || minDuration;
 
   // Cálculos de paginação
   const movies = moviesData?.items || [];
@@ -262,16 +264,13 @@ const Catalog = () => {
           </div>
 
           <div className={styles.filterGroup}>
-            <label className={styles.filterLabel}>Nota Mínima</label>
+            <label className={styles.filterLabel} htmlFor="film-grade">Nota média</label>
             <select
-              value={minRating}
-              onChange={(e) => setMinRating(e.target.value)}
+              id="film-grade" value={grade}
+              onChange={(e) => setGrade(e.target.value)}
               className={styles.selectInput}
             >
-              <option value="">Qualquer nota</option>
-              <option value="4">4.0+ Estrelas</option>
-              <option value="3">3.0+ Estrelas</option>
-              <option value="2">2.0+ Estrelas</option>
+              <GradeOptions placeholder="Qualquer nota"/>
             </select>
           </div>
 

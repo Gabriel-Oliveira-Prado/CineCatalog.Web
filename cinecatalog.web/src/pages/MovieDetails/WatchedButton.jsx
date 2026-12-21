@@ -22,7 +22,7 @@ export default function WatchedButton({ movieId, userId }) {
     },
     onError: () => toast.error('Não foi possível atualizar os assistidos.')
   });
-  return <Button leftIcon={<Eye size={16} aria-hidden/>} variant={seen.data?'success':'primary'}
+  return <Button leftIcon={<Eye size={16} aria-hidden/>} variant={seen.data?'watched':'primary'}
     aria-pressed={!!seen.data} isLoading={update.isPending} disabled={seen.isPending}
     onClick={() => seen.isError ? seen.refetch() : update.mutate()}>
     {seen.isError ? 'Recarregar' : seen.data ? 'Assistido' : 'Já vi'}

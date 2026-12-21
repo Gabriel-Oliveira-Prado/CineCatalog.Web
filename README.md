@@ -19,7 +19,7 @@ Depois de entrar, **Quero assistir** guarda, em particular, os filmes para ver d
 
 <img src="docs/screenshots/catalogo.png" width="100%" alt="Catálogo com um cartaz em foco" />
 
-Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para abrir o filme. No toque, o primeiro toque revela a ficha e o link **Ver filme**. Clique no autor de uma avaliação para ver seu perfil. Os cartazes avaliados aparecem por atividade recente, com filtro de uma a cinco estrelas. Use a busca na navbar para encontrar filmes. Nas fileiras de filmes e do elenco, use a roda do mouse ou arraste os cartões. **Minha atividade** fica em Configurações e **Seguindo** fica no perfil. Configurações, e-mail, senha e histórico pessoal ficam separados da página pública.
+Os cartazes mostram título, ano e gêneros. Com mouse, clique no cartaz para abrir o filme. No toque, o primeiro toque revela a ficha e o link **Ver filme**. Clique no autor de uma avaliação para ver seu perfil. Os cartazes avaliados aparecem por atividade recente, com filtro por nota, de S a F. Use a busca na navbar para encontrar filmes. Nas fileiras de filmes e do elenco, use a roda do mouse ou arraste os cartões. **Minha atividade** fica em Configurações e **Seguindo** fica no perfil. Configurações, e-mail, senha e histórico pessoal ficam separados da página pública.
 
 O destaque usa o ranking sincronizado pela API, sem aguardar a importação de filmes. A ficha prioriza a imagem do filme e carrega os comentários separadamente. Veja [como funcionam o cache e a atualização automática](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API/blob/main/README.md#cache-e-atualização-automática).
 
@@ -28,14 +28,14 @@ O destaque usa o ranking sincronizado pela API, sem aguardar a importação de f
 A [matriz de UX](docs/ux.md) descreve as 20 decisões de interação e como conferi-las. A página inicial usa Embla Carousel nas fileiras e mantém a opção de grade. O formulário de avaliação aceita só uma nota; o texto opcional cresce conforme a digitação com React Textarea Autosize. TanStack Query busca quatro avaliações por vez e prioriza a do titular.
 
 - Dentro de `cinecatalog.web`, execute `npm ci`, `npm run dev`, `npm test` e `npm run build` conforme necessário. Use Node 22.13+ ou 24.
-- `npm run storybook` abre o servidor local na porta 6006. `npm run build-storybook` gera o catálogo estático. Há exemplos de formulário, confirmação visual de ações, spoiler e estrelas.
+- `npm run storybook` abre o servidor local na porta 6006. `npm run build-storybook` gera o catálogo estático. Há exemplos de formulário, confirmação visual de ações, spoiler e notas por letra.
 - SweetAlert2 continua nas confirmações. Cancelar é cinza, ações destrutivas são vermelhas e as principais são azuis.
 
 O catálogo permite avançar, voltar, escolher um número ou saltar para uma página pelo seletor. Na [área pessoal](docs/design/README.md), Favoritos e Quero assistir filtram e ordenam os títulos já carregados. Em Listas, recolha as coleções que não deseja ver.
 
 ### Perfil e descoberta
 
-**Ver detalhes** abre a ficha. Use o botão de reprodução na ficha para consultar as plataformas. Filmes semelhantes aparecem abaixo das avaliações. **Adicionar à lista** no destaque salva em Quero assistir. Na ficha, **Já vi** registra uma visualização sem atribuir nota. A marca verde é independente do marcador amarelo de Quero assistir e das listas personalizadas.
+**Ver detalhes** abre a ficha. Use o botão de reprodução na ficha para consultar as plataformas. Filmes semelhantes aparecem abaixo das avaliações. **Adicionar à lista** no destaque salva em Quero assistir. Na ficha, **Já vi** registra uma visualização sem atribuir nota. A marca em tom de ameixa é independente do marcador amarelo de Quero assistir e das listas personalizadas.
 
 Use **Ver todos** em Favoritos em destaque para abrir o restante da coleção. As recomendações são públicas e escolhidas manualmente (até oito). O calendário do titular resume ações dos últimos 365 dias; visitantes veem somente avaliações públicas. O tempo estimado soma títulos avaliados e favoritos visíveis sem duplicar filmes. Comentários podem ser ordenados por data.
 
@@ -81,9 +81,13 @@ Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, 
 
 [Configuração, testes, Docker e privacidade](cinecatalog.web/README.md) · [Repositório da API](https://github.com/Gabriel-Oliveira-Prado/CineCatalog-API)
 
+### Notas de filmes
+
+Escolha **S, A, B, C, D ou F**, da maior para a menor. O catálogo filtra pela letra da média arredondada e o perfil, pela nota da pessoa. **N/A** indica ausência de avaliações e não entra em F. Notas antigas de 1 a 5 correspondem a F, D, C, B e A. S é o novo topo.
+
 ### Listas e comunidade
 
-- Na ficha de um filme, use **Adicionar à lista** para escolher uma lista ou criar uma já com esse filme. Em [Listas personalizadas](http://localhost:52011/listas) você pode renomear, remover títulos ou excluir a lista. Essas listas são privadas.
+- Na ficha de um filme, use **Adicionar à lista** para escolher uma lista ou criar uma já com esse filme. Em [Listas personalizadas](http://localhost:52011/listas) você pode renomear, remover títulos ou excluir a lista. A lista começa privada. **Exibir no perfil** publica o nome e todos os filmes atuais e futuros. **Retirar do perfil** oculta a lista sem perder seus filmes. O perfil só mostra a seção quando há listas publicadas.
 - Em [Meu perfil](http://localhost:52011/perfil), use **Escolher destaques** para selecionar até quatro favoritos na ordem desejada. Eles seguem a visibilidade dos favoritos em Preferências. Desfavoritar um filme também tira seu destaque.
 - Abra o perfil de quem publicou uma avaliação e clique em **Seguir**. [Seguindo](http://localhost:52011/seguindo) reúne as avaliações mais recentes dessas pessoas. Para parar de acompanhar alguém, abra o perfil e use **Deixar de seguir**.
 - Em **Últimos comentários**, use **Ler mais** para expandir o texto e **Mostrar mais** para carregar mais quatro comentários. Ao escrever ou editar uma avaliação, marque **Este comentário contém spoiler**. O comentário continua público, mas só é exibido após o leitor pedir para vê-lo.
@@ -102,6 +106,6 @@ A interface distingue uma página inexistente de falta de acesso, perda de conex
 
 Em [Preferências de cookies](http://localhost:52011/cookies), a pessoa pode autorizar ou bloquear os players externos. O padrão é bloqueado; a escolha é guardada em um cookie de preferência por até 180 dias. Os cookies HTTP-only de autenticação são independentes. Antes de publicar, configure um contato real em `VITE_PRIVACY_EMAIL` durante o build e revise as políticas para o ambiente de hospedagem.
 
-No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou abra a engrenagem para acessar as configurações da conta. Nos filmes avaliados, a estrela no cartaz mostra a nota dada por aquele perfil; nos favoritos, mostra a média do filme.
+No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou abra a engrenagem para acessar as configurações da conta. Nos filmes avaliados, a letra no cartaz mostra a nota dada por aquele perfil; nos favoritos, mostra a média do filme.
 
 A capa horizontal (4:1) pode ser trocada pelo titular no perfil. Em **Configurações → Preferências**, defina a visibilidade dos favoritos. A atividade só carrega a categoria aberta; os retratos do elenco são buscados ao expandir a ficha do filme. A análise opcional de comportamento é própria, sem dependência do Clarity: o relatório administrativo de cliques e sequências está documentado no README da API.

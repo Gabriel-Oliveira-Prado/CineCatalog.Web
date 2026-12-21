@@ -46,11 +46,11 @@ Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link dir
 ## Funcionalidades
 
 - **Carrossel de destaque** na Home com capa de fundo. Os recém-chegados também servem de destaque enquanto os filmes em alta do TMDb estão indisponíveis.
-- **Catálogo paginado** (24 itens/página) com busca dinâmica e filtros avançados: gênero, diretor, ano, nota mínima e duração mínima — mantendo os resultados anteriores visíveis enquanto os filtros mudam (evita telas em branco durante a transição).
+- **Catálogo paginado** (24 itens/página) com busca dinâmica e filtros avançados: gênero, diretor, ano, nota média por letra e duração mínima — mantendo os resultados anteriores visíveis enquanto os filtros mudam (evita telas em branco durante a transição).
 - **Página de detalhes** com sinopse, elenco, trailer, avaliações da comunidade e "onde assistir" — carregado sob demanda apenas quando o modal é aberto, sem atrasar o carregamento inicial do filme.
 - **Avaliações**: o usuário autenticado escreve, edita e remove sua própria crítica; o card do filme exibe um badge **Avaliado** quando aplicável.
 - **Listas**: favoritos podem ser compartilhados por opção; Quero assistir é sempre particular.
-- **Perfil**: cartazes avaliados em ordem recente, filtro de estrelas e leitura de comentários ao abrir o cartaz. Configurações pessoais e saída ficam no menu lateral.
+- **Perfil**: cartazes avaliados em ordem recente, filtro por nota (S, A, B, C, D ou F) e leitura de comentários ao abrir o cartaz. Configurações pessoais e saída ficam no menu lateral.
 - **Cards com dimensões reservadas** antes das imagens carregarem (evita *layout shift* enquanto os pôsteres carregam).
 - **Renovação automática de sessão**: um interceptor do Axios troca o `accessToken` expirado pelo `refreshToken` de forma transparente, sem deslogar o usuário no meio do uso.
 - **Rotas com carregamento sob demanda** (`React.lazy`), reduzindo o tamanho do bundle inicial.

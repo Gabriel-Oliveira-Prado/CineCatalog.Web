@@ -1,3 +1,4 @@
+import { Grade } from '../Grade/Grade';
 /** Apresenta um filme como cartaz com ações adequadas ao dispositivo. */
 import { memo, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -39,7 +40,7 @@ function MovieCard({ movie, onReview }) {
               sizes={responsive ? '(max-width: 540px) 43vw, (max-width: 1024px) 25vw, 245px' : undefined}
               loading="lazy" decoding="async" onError={() => setImageError(true)} />
           : <span className={styles.placeholder} hidden={visible}>{movie.title}</span>}
-        {movie.currentUserReviewRating > 0 && <span className={styles.reviewed}>Avaliado · {movie.currentUserReviewRating}/5</span>}
+        {movie.currentUserReviewRating > 0 && <span className={styles.reviewed}>Minha nota <Grade value={movie.currentUserReviewRating} label="Minha nota"/></span>}
       </Trigger>
       <RatingBadge value={movie.averageRating} personal={!!onReview} id={ratingId}/>
       <div id={panel} hidden={!visible} className={styles.panel}>

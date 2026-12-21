@@ -141,7 +141,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent-color);
+  color: var(--text-main);
   font-weight: 700;
   font-size: 1.1rem;
 }
@@ -270,36 +270,6 @@
   margin-bottom: 32px;
 }
 
-.ratingSelector {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-.starOptions { display:flex; gap:2px; }
-.starOptions button { min-width:min(44px,11vw); min-height:44px; }
-.starOptions button:focus-visible { outline:2px solid var(--accent-color); outline-offset:-2px; }
-
-.starBtn {
-  min-height:44px;
-  min-width:44px;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 4px;
-  transition: transform var(--transition-fast), color var(--transition-fast);
-}
-
-.starBtn:hover {
-  transform: scale(1.15);
-}
-
-.starBtnActive {
-  color: var(--accent-color);
-}
-
 .commentTextarea {
   resize:none;
   width: 100%;
@@ -418,7 +388,7 @@
   .actionBtn {width:44px;height:44px;justify-content:center;}
   .actionBtn span {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;}
 }
-.reviewStars {
+.reviewGrade {
   display: flex;
   gap: 4px;
   color: var(--accent-color);

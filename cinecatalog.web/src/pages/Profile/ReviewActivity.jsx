@@ -1,7 +1,8 @@
+import { Grade } from '../../components/Grade/Grade';
 /** Apresenta o histórico privado por página, com filtro de avaliações. */
 import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState } from 'react';
-import { ArrowLeft, Eye, Heart, Bookmark, Star, Film } from 'lucide-react';
+import { ArrowLeft, Eye, Heart, Bookmark, MessageSquare, Film } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { confirmAction } from '../../utils/confirmAction';
@@ -16,7 +17,7 @@ import styles from './Profile.module.css';
 
 const action = {opened:'Abriu o filme',favorited:'Marcou como favorito',unfavorited:'Removeu dos favoritos',saved:'Salvou em Quero assistir',unsaved:'Removeu de Quero assistir',reviewed:'Avaliou o filme',reviewEdited:'Editou a avaliação',reviewRemoved:'Removeu a avaliação'};
 
-const icons={opened:Eye,favorited:Heart,unfavorited:Heart,saved:Bookmark,unsaved:Bookmark,reviewed:Star,reviewEdited:Star,reviewRemoved:Star};
+const icons={opened:Eye,favorited:Heart,unfavorited:Heart,saved:Bookmark,unsaved:Bookmark,reviewed:MessageSquare,reviewEdited:MessageSquare,reviewRemoved:MessageSquare};
 function EventIcon({kind}) {const Icon=icons[kind]??Film;return <span className={styles.activityIcon} aria-hidden="true"><Icon size={20}/></span>;}
 
 export default function ReviewActivity() {
@@ -62,7 +63,7 @@ export default function ReviewActivity() {
         </> : data?.items.length ? <ul className={styles.activityList}>{data.items.map(item =>
           <li key={item.id ?? item.movieId}>
             <EventIcon kind={reviewsOnly?'reviewed':item.kind}/><div><Link to={`/filme/${item.movieId}/${slugify(item.movieTitle)}`}>{item.movieTitle}</Link>
-            <small>{reviewsOnly ? `Nota ${item.rating}/5` : item.kind==='watched'?'Assistido':action[item.kind]}{item.activityAt && <> · <ReviewTimestamp value={item.activityAt} withTime/></>}</small>
+            <small>{reviewsOnly ? <Grade value={item.rating}/> : item.kind==='watched'?'Assistido':action[item.kind]}{item.activityAt && <> · <ReviewTimestamp value={item.activityAt} withTime/></>}</small>
             {reviewsOnly && item.comment && <ReviewText review={item}/>}</div>
           </li>)}</ul> : <p>{page === 1 ? 'Nenhuma atividade registrada ainda.' : 'Não há mais atividades nesta página.'}</p>}
       {(page > 1 || data?.hasNextPage) && <nav className={styles.activityNav} aria-label="Páginas de atividade">

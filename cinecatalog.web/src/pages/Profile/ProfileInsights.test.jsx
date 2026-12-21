@@ -51,7 +51,7 @@ it('mostra apenas a dica da estatística ativa e fecha ao sair, pressionar Escap
   fireEvent.pointerLeave(screen.getByText('7h 11min'));
   expect(screen.queryByRole('tooltip')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name:'Gêneros favoritos' }));
-  expect(screen.getByRole('tooltip')).toHaveTextContent('4 ou 5 estrelas');
+  expect(screen.getByRole('tooltip')).toHaveTextContent('B, A ou S');
   fireEvent.pointerDown(document.body);
   expect(screen.queryByRole('tooltip')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name:'Nota média' }));

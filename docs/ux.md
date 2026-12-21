@@ -4,7 +4,7 @@ Aplicações práticas dos [princípios de UX](https://lawsofux.com/) e da [perc
 
 | Princípio | Aplicação e como conferir |
 | --- | --- |
-| Fitts | Experimente tocar nas estrelas, fechar o modal e pesquisar. Controles principais têm 44 px de altura no toque. |
+| Fitts | Experimente tocar nas letras de avaliação, fechar o modal e pesquisar. Controles principais têm 44 px de altura no toque. |
 | Hick | Na ficha, discussão e denúncia só mostram suas próximas escolhas quando abertas. |
 | Jakob | Busca com setas, Enter e Escape. O modal nativo contém o foco e o devolve ao fechar. |
 | Miller | Até seis sugestões com cartaz, título e ano; quatro avaliações por lote. Não é um limite cognitivo universal. |
@@ -29,5 +29,5 @@ Aplicações práticas dos [princípios de UX](https://lawsofux.com/) e da [perc
 
 - Desktop: navegar com Tab, Shift+Tab, Enter, setas e Escape; conferir foco ao cancelar.
 - Celular: testar arraste horizontal, toque curto, teclado virtual e formulário sem rolagem lateral.
-- Acessibilidade: verificar a preferência de movimento reduzido e a descrição dos campos e das estrelas.
+- Acessibilidade: verificar a preferência de movimento reduzido e a descrição dos campos e dos botões de nota.
 - Privacidade: com a análise desligada não carregar SDKs externos de observabilidade. O Comentario só é solicitado ao abrir a discussão.

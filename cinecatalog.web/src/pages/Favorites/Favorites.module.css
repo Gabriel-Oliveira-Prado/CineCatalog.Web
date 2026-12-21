@@ -5,8 +5,10 @@
 }
 .controls,.controls label,.explore,.notice,.empty {display:flex; align-items:center;}
 .controls {gap:12px;}
-@media(min-width:1081px){.controls {width:clamp(485px,42vw,800px);} .controls label:last-child {flex:0 0 170px;}}
+@media(min-width:1081px){.controls {width:clamp(555px,51vw,975px);} }
 .controls label {position:relative; min-width:0; flex:auto;}
+.controls label:not(:first-child) {flex:0 0 150px;}
+.controls label:last-child {flex-basis:170px;}
 .controls svg {position:absolute; left:12px; color:var(--text-muted);pointer-events:none;}
 .controls :is(input,select) {
   font:600 .88rem var(--font-body); min-height:44px; min-width:0; width:100%;
@@ -30,7 +32,8 @@
 .explore:hover {background:var(--primary-hover);}
 .ticket {flex:none; width:clamp(208px,25vw,360px);height:auto;margin-inline:4vw;}
 @media(max-width:740px) {
-  .controls {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;}
+  .controls {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+  .controls label:first-child {grid-column:1/-1;}
   .controls :is(input,select) {font-size:.81rem; padding-inline:32px 4px;}
   .controls svg {left:9px;}
   .empty {flex-direction:column-reverse; align-items:start; padding:24px;}

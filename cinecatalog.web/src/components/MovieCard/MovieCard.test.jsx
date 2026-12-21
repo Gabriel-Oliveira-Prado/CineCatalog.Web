@@ -16,7 +16,7 @@ const mockMovie = {
 };
 
 describe('MovieCard Component', () => {
-  it.each([[4.8, 'Nota média: 4,8 de 5', '4,8'], [0, 'Sem avaliações', 'N/A']])(
+  it.each([[4.8, 'Nota média: A', 'A'], [0, 'Sem avaliações', 'N/A']])(
     'shows the rating badge without opening the poster (%s)', (averageRating, label, text) => {
       render(<MemoryRouter><MovieCard movie={{...mockMovie, averageRating}} /></MemoryRouter>);
       const badge = screen.getByRole('img', {name: label});

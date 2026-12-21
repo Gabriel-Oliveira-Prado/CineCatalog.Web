@@ -1,3 +1,4 @@
+import { Grade } from '../../components/Grade/Grade';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import api from '../../services/api';
@@ -31,13 +32,13 @@ export function Stats({ stats }) {
   const time = [hours && hours + 'h', minutes && minutes + 'min'].filter(Boolean).join(' ');
   const metrics = [
     ['Filmes avaliados', stats.rated, 'Cada filme com nota conta uma vez, mesmo que a avaliação seja editada.'],
-    ['Nota média', stats.rated ? <>{stats.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <small>/ 5</small></> : 'Sem notas',
-      'Média de todas as notas dadas por este perfil, de 1 a 5 estrelas.'],
+    ['Nota média', stats.rated ? <Grade value={stats.average} label="Nota média"/> : 'Sem notas',
+      'Média de todas as notas dadas por este perfil, arredondada para a letra mais próxima.'],
     ['Tempo assistido estimado', time || 'Sem duração',
       (stats.includesFavorites ? 'Soma a duração dos filmes avaliados e favoritos, sem repetir títulos.' : 'Soma apenas a duração dos filmes avaliados. Os favoritos deste perfil são privados.')
       + ' Filmes sem duração conhecida ficam de fora.'],
-    ['Gêneros favoritos', stats.genres.length ? stats.genres.join(' · ') : 'Sem notas de 4 ou 5 estrelas',
-      'Os três gêneros mais frequentes entre os filmes que receberam 4 ou 5 estrelas.'],
+    ['Gêneros favoritos', stats.genres.length ? stats.genres.join(' · ') : 'Sem notas de B, A ou S',
+      'Os três gêneros mais frequentes entre os filmes que receberam B, A ou S.'],
   ];
   return <section className={styles.insights} aria-label="Estatísticas do perfil">
     <dl ref={group}>
@@ -106,7 +107,7 @@ export function RecentComments({ comments, children, tools }) {
           {item.imageUrl && <img src={item.imageUrl} width="60" height="90" alt="" loading="lazy" />}
           <div>
             <Link to={'/filme/' + item.movieId + '/' + slugify(item.title)}>{item.title}</Link>
-            <small><strong>{item.rating}/5</strong> · {item.edited && 'Editado em '}
+            <small><Grade value={item.rating}/> · {item.edited && 'Editado em '}
               <ReviewTimestamp value={item.date}/>
             </small>
             <ReviewText review={item} key={item.date}/>

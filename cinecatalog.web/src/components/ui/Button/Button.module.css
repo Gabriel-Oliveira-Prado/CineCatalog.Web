@@ -95,3 +95,6 @@
   display: inline-block;
   line-height: 1.25;
 }
+/* Assistido não é uma ação de sucesso nem uma entrada da lista amarela. */
+.watched, .watched:hover:not(:disabled) { background-color:#884576; color:#fff; }
+.watched:hover:not(:disabled) { text-decoration:underline; }

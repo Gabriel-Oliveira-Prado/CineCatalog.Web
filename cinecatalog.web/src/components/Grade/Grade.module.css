@@ -1,0 +1,14 @@
+.badge,.options button {
+  display:inline-grid; place-items:center; line-height:1; font-weight:850;
+  background:var(--grade,#ccd3df); color:#0a101d; border-radius:5px;
+}
+.badge {min-width:1.85em; height:1.85em; padding-inline:.4em; font-size:.92em; vertical-align:middle;}
+.picker {container-type:inline-size; margin-bottom:20px;}
+.picker p {display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:0 0 12px; font-weight:700;}
+.picker p span {font-size:.83rem; color:var(--text-muted); font-weight:400;}
+.options {display:grid; grid-template-columns:repeat(6,1fr); gap:8px; max-width:26rem;}
+.options button {min-height:44px; font-size:1.15rem; border:1px solid var(--grade); cursor:pointer;}
+.options button[aria-pressed=false] {background:color-mix(in srgb,var(--grade) 9%,#101624); color:var(--grade);}
+.options button:is(:hover,:focus-visible) {outline:2px solid var(--grade); outline-offset:2px;}
+.options button[aria-pressed=true] {outline:2px solid #f6f9ff; outline-offset:2px; text-decoration:underline; text-underline-offset:3px;}
+@container (max-width:303px) {.options {grid-template-columns:repeat(3,1fr);}}

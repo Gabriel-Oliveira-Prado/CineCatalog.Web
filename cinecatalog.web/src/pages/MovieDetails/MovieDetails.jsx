@@ -9,7 +9,7 @@ import FilmSeries from './FilmSeries';
 import ErrorPage from '../NotFound/NotFound';
 import ReviewText from '../../components/ReviewText';
 import { ListPicker } from '../Community/Lists';
-import { Star, Clock, Calendar, Film, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
+import { Clock, Calendar, Film, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
 import { confirmAction } from '../../utils/confirmAction';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
@@ -23,7 +23,7 @@ import WatchlistButton from './WatchlistButton';
 import WatchedButton from './WatchedButton';
 import {useMediaConsent,setMediaAllowed} from '../../hooks/useMediaConsent';
 import CastPanel from './CastPanel';
-import StarRating from './StarRating';
+import { Grade, GradePicker } from '../../components/Grade/Grade';
 
 const commentLimit = 2000;
 
@@ -66,7 +66,7 @@ const MovieDetails = () => {
   const [editSpoiler, setEditSpoiler] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingReview, setEditingReview] = useState(null);
-  const [editRating, setEditRating] = useState(5);
+  const [editRating, setEditRating] = useState(0);
   const [editComment, setEditComment] = useState('');
   const [heartPulse, setHeartPulse] = useState(0);
   const location = useLocation();
@@ -223,7 +223,7 @@ const MovieDetails = () => {
   const handleAddReviewSubmit = (e) => {
     e.preventDefault();
     if (!ratingInput) {
-      toast.error('Selecione uma nota de 1 a 5.');
+      toast.error('Selecione uma nota de S a F.');
       return;
     }
     if (!validComment(commentInput)) return;
@@ -315,7 +315,6 @@ const MovieDetails = () => {
   if (isError || !movie) return <ErrorPage status={error?.status ?? 404} resource="filme" retry={refetch}/>;
 
   const embedTrailerUrl = getYouTubeEmbedUrl(movie.trailerUrl);
-  const formattedRating = movie.averageRating > 0 ? movie.averageRating.toFixed(1) : 'N/A';
 
   const getRatingStyle = (rating) => {
     const cleanRating = rating?.toString().replace('+', '').trim().toUpperCase();
@@ -383,8 +382,8 @@ const MovieDetails = () => {
                 <span>{movie.durationMinutes > 0 ? movie.durationMinutes + ' min' : 'Duração indisponível'}</span>
               </div>
               <div className={styles.scoreWrapper}>
-                <Star size={16} fill="currentColor" />
-                <span>{formattedRating} ({movie.reviewsCount} avaliações)</span>
+                <Grade value={movie.averageRating} label="Nota média"/>
+                <span>{movie.reviewsCount} {movie.reviewsCount === 1 ? 'avaliação' : 'avaliações'}</span>
               </div>
             </div>
 
@@ -504,7 +503,7 @@ const MovieDetails = () => {
               <div className={styles.reviewFormCard}>
                 <h4 style={{ marginBottom: '16px' }}>Sua avaliação</h4>
                 <form onSubmit={handleAddReviewSubmit}>
-                  <StarRating value={ratingInput} onChange={setRatingInput} />
+                  <GradePicker value={ratingInput} onChange={setRatingInput} />
 
                   <CommentField value={commentInput} onChange={setCommentInput}
                     placeholder="Comentário opcional. O que achou do filme?" />
@@ -580,16 +579,7 @@ const MovieDetails = () => {
                       </div>
                     </div>
 
-                    {/* Estrelas do comentário */}
-                    <div className={styles.reviewStars}>
-                      {[...Array(5)].map((_, idx) => (
-                        <Star
-                          key={idx}
-                          size={16}
-                          fill={idx < review.rating ? 'currentColor' : 'none'}
-                        />
-                      ))}
-                    </div>
+                    <div className={styles.reviewGrade}><Grade value={review.rating}/></div>
 
                     <ReviewText key={review.updatedAt || review.id} review={review} className={styles.reviewComment}
                       actions={isOwner ? (
@@ -637,7 +627,7 @@ const MovieDetails = () => {
       >
         {editingReview && (
           <form onSubmit={handleEditSubmit}>
-            <StarRating value={editRating} onChange={setEditRating} />
+            <GradePicker value={editRating} onChange={setEditRating} />
 
             <CommentField value={editComment} onChange={setEditComment} placeholder="Edite seu comentário..." />
             <label className={styles.spoilerCheck}><input type="checkbox" checked={editSpoiler}
