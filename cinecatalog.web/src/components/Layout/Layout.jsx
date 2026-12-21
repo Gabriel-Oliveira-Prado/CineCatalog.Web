@@ -21,6 +21,7 @@ const Layout = () => {
   const footerLink=(to,label)=>(!directory || directory.visible(to)) && <Link to={to}>{label}</Link>;
   const isActive = (path) => location.pathname === path;
   const home = isActive('/');
+  const catalog = isActive('/catalogo') || isActive('/catalogo/');
   const fullProfile=/^\/perfil(?:\/[^/]+)?\/?$/.test(location.pathname) && !/^\/perfil\/atividade\/?$/.test(location.pathname);
   const authPage = ['/login', '/cadastro'].includes(location.pathname);
   const personal = /^\/(favoritos|quero-assistir|listas|configuracoes)\/?$/.test(location.pathname);
@@ -34,10 +35,10 @@ const Layout = () => {
       </header>
     <div className={`${styles.appContainer} ${home ? styles.edge : ''}`}>
 
-      {!fullWidth && !authPage && <div className="sprocket-divider" aria-hidden="true"/>}
+      {!fullWidth && !authPage && !catalog && <div className="sprocket-divider" aria-hidden="true"/>}
 
       <main className={fullWidth ? styles.homeMain : authPage ? styles.authMain : styles.main}>
-        <div className={(isActive('/catalogo') || ['/termos','/privacidade','/cookies'].includes(location.pathname)) ? styles.wide : fullWidth || authPage ? undefined : 'container'}>
+        <div className={(catalog || ['/termos','/privacidade','/cookies'].includes(location.pathname)) ? styles.wide : fullWidth || authPage ? undefined : 'container'}>
           <Suspense fallback={
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
               <Spinner size="lg" color="primary" />

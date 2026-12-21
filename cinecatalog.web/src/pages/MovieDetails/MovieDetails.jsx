@@ -381,14 +381,16 @@ const MovieDetails = () => {
                 <Clock size={16} />
                 <span>{movie.durationMinutes > 0 ? movie.durationMinutes + ' min' : 'Duração indisponível'}</span>
               </div>
-              <div className={styles.scoreWrapper}>
-                <span>Média geral</span>
-                <Grade value={movie.averageRating} label="Nota média"/>
-                <span>{movie.reviewsCount} {movie.reviewsCount === 1 ? 'avaliação' : 'avaliações'}</span>
+              <div className={styles.scores} role="group" aria-label="Notas do filme">
+                <div className={styles.scoreWrapper}>
+                  <span>Média geral</span>
+                  <Grade value={movie.averageRating} label="Nota média"/>
+                  <span>{movie.reviewsCount} {movie.reviewsCount === 1 ? 'avaliação' : 'avaliações'}</span>
+                </div>
+                {userReview && <div className={styles.scoreWrapper}>
+                  Sua nota <Grade value={userReview.rating} label="Sua nota"/>
+                </div>}
               </div>
-              {userReview && <div className={styles.scoreWrapper}>
-                Sua nota <Grade value={userReview.rating} label="Sua nota"/>
-              </div>}
             </div>
 
             {/* Favorito Button */}

@@ -137,6 +137,17 @@
   font-size: 0.8rem;
 }
 
+.scores {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scoreWrapper + .scoreWrapper {
+  border-inline-start: 1px solid var(--text-muted);
+  padding-inline-start: 12px;
+}
+
 .scoreWrapper {
   display: flex;
   align-items: center;
@@ -479,6 +490,24 @@
 
   .bodyGrid {
     margin-top: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .scoreWrapper {
+    font-size: .95rem;
+  }
+
+  .scoreWrapper:first-child:not(:only-child) {
+    display: grid;
+    grid-template-columns: auto auto;
+    row-gap: 0;
+  }
+
+  .scoreWrapper:first-child:not(:only-child) > span:last-child {
+    grid-column: 1 / -1;
+    font-size: .85rem;
+    font-weight: 500;
   }
 }
 
