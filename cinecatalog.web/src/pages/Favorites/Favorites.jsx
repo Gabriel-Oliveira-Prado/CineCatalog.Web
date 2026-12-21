@@ -1,7 +1,8 @@
 /** Exibe os cartazes da coleção escolhida e trata carregamento, falha e lista vazia. */
-import { useScreenDirectory } from '../../context/ScreenDirectory';
-import { Link, NavLink } from 'react-router-dom';
-import { Heart, Bookmark, AlertCircle } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import PersonalPage from '../../components/PersonalPage/PersonalPage';
+import { Link } from 'react-router-dom';
+import { Search, ArrowUpDown, Compass } from 'lucide-react';
 import { useWatchlist } from '../../hooks/useWatchlist';
 import { useFavorites } from '../../hooks/useFavorites';
 import { Button } from '../../components/ui';
@@ -19,54 +20,63 @@ function FavoriteMovies() {
   return <Collection query={query} />;
 }
 
-function Collection({query, watchlist}) {
-  const { data: movies = [], isLoading, isError, error, refetch } = query;
-  const directory=useScreenDirectory();
-  const Icon = watchlist ? Bookmark : Heart;
-
-  return (
-    <div className={`page-fade-in ${styles.container}`}>
-      <header className={styles.headerSection}>
-        <nav className={styles.listNav} aria-label="Coleções de filmes">
-          {(!directory || directory.visible('/listas')) && <NavLink to="/listas">Listas personalizadas</NavLink>}
-          {(!directory || directory.visible('/favoritos')) && <NavLink to="/favoritos">Favoritos</NavLink>}{(!directory || directory.visible('/quero-assistir')) && <NavLink to="/quero-assistir">Quero assistir</NavLink>}
-        </nav>
-        <h1 className={styles.title}>{watchlist ? 'Quero assistir' : 'Seus Favoritos'}</h1>
-        <p className={styles.subtitle}>{watchlist ? 'Filmes que você guardou para ver depois.' : 'Os filmes que você marcou com um coração.'}</p>
-      </header>
-
-      {isLoading ? (
-        <div className={styles.grid}>
-          {[...Array(4)].map((_, i) => (
-            <MovieCardSkeleton key={i} />
-          ))}
-        </div>
-      ) : isError ? (
-        <div className={styles.emptyContainer}>
-          <AlertCircle size={48} style={{ color: 'var(--color-error)', marginBottom: '20px' }} />
-          <h3 className={styles.emptyTitle}>Erro ao carregar a lista</h3>
-          <p className={styles.emptyText}>{error?.message || 'Não foi possível buscar seus filmes.'}</p>
-          <Button variant="primary" onClick={() => refetch()}>Tentar Novamente</Button>
-        </div>
-      ) : movies.length === 0 ? (
-        <div className={styles.emptyContainer}>
-          <Icon size={48} className={styles.emptyIcon} />
-          <h3 className={styles.emptyTitle}>{watchlist ? 'Nenhum filme para ver depois' : 'Nenhum filme favoritado'}</h3>
-          <p className={styles.emptyText}>
-            {watchlist ? 'Na página de um filme, toque em “Quero assistir” para guardá-lo aqui.' : 'Explore o catálogo e adicione aos favoritos as produções que você mais gosta.'}
-          </p>
-          <Link className={styles.explore} to="/catalogo">Explorar filmes</Link>
-        </div>
-      ) : (
-        <div className={styles.grid}>
-          {movies.map((movie) => (
-            <MovieCard key={movie.id} movie={movie} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const byName = new Intl.Collator('pt-BR',{sensitivity:'base',numeric:true});
+const sorters = {
+  title:(a,b)=>byName.compare(a.title,b.title),
+  year:(a,b)=>b.releaseYear-a.releaseYear,
+  rating:(a,b)=>b.averageRating-a.averageRating,
 };
+
+function Collection({query, watchlist}) {
+  const {data:movies=[],isLoading,isError,refetch} = query;
+  const [search,setSearch] = useState('');
+  const [order,setOrder] = useState('');
+  const shown = useMemo(()=>{
+    const term=normalize(search);
+    const filtered=term ? movies.filter(movie=>normalize(movie.title).includes(term)) : movies;
+    return order ? [...filtered].sort(sorters[order]) : filtered;
+  },[movies,search,order]);
+  const count = movies.length;
+  const total = count+' '+(count===1?'filme':'filmes');
+  const summary = shown.length===count ? total : shown.length+' de '+total;
+
+  return <PersonalPage collection title={watchlist?'Quero assistir':'Favoritos'}
+    summary={query.isSuccess && summary}
+    tools={count>0 && <div className={styles.controls}>
+      <label><Search size={17} aria-hidden/>
+        <input type="search" aria-label="Filtrar por título" placeholder="Filtrar por título" value={search}
+          onChange={e=>setSearch(e.target.value)}/>
+      </label>
+      <label><ArrowUpDown size={17} aria-hidden/>
+        <select aria-label="Ordenar filmes" value={order} onChange={e=>setOrder(e.target.value)}>
+          <option value="">Ordem original</option>
+          <option value="title">Título (A a Z)</option>
+          <option value="year">Lançamento</option>
+          <option value="rating">Maior nota</option>
+        </select>
+      </label>
+    </div>}>
+    {isLoading ? <div className={styles.grid} role="status" aria-label="Carregando filmes">
+      {Array.from({length:8},(_,i)=><MovieCardSkeleton key={i}/>)}
+    </div> : isError ? <section role="alert" className={styles.notice}>
+      <h2>Não foi possível carregar os filmes.</h2>
+      <Button onClick={()=>refetch()}>Tentar novamente</Button>
+    </section> : !count ?
+      <section className={styles.empty}>
+        <div>
+          <h2>{watchlist?'O que você quer assistir?':'Quais são seus filmes favoritos?'}</h2>
+          <p>{watchlist?'Use o marcador na ficha de um filme para guardar aqui o que você quer ver depois.':'Na ficha de um filme, toque no coração para guardar seus favoritos aqui.'}</p>
+          <Link className={styles.explore} to="/catalogo"><Compass size={18} aria-hidden/>Explorar catálogo</Link>
+        </div>
+          <img className={styles.ticket} src="/brand/apoio/ingresso.svg" alt="" width="340" height="200"/>
+      </section> : !shown.length ? <section role="status" className={styles.notice}>
+        <h2>Nenhum filme corresponde à busca.</h2>
+        <Button onClick={()=>setSearch('')}>Limpar busca</Button>
+      </section> :
+      <div className={styles.grid}>{shown.map(movie=><MovieCard key={movie.id} movie={movie}/>)}</div>}
+  </PersonalPage>;
+}
 
 export default function Favorites({watchlist = false}) {
   return watchlist ? <Watchlist /> : <FavoriteMovies />;

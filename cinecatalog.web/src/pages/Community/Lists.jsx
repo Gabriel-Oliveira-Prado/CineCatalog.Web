@@ -1,14 +1,17 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
-import { ArrowLeft, ListPlus, X } from 'lucide-react';
+import { ChevronDown, ListPlus, X, Pencil, Trash2, LockKeyhole } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
-import { Button } from '../../components/ui';
+import { Button, Skeleton } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import api from '../../services/api';
 import { confirmAction } from '../../utils/confirmAction';
 import styles from './Community.module.css';
+import PersonalPage from '../../components/PersonalPage/PersonalPage';
+import library from '../Favorites/Favorites.module.css';
+import ui from './Lists.module.css';
 
 const path = '/api/me/lists';
 function useLists() {
@@ -84,37 +87,62 @@ export function ListPicker({ movieId }) {
 export default function Lists() {
   const { query, change, toggle } = useLists();
   const [edit, setEdit] = useState(null);
+  const [collapsed, setCollapsed] = useState([]);
+  const count = query.data?.length ?? 0;
+  const summary = count + (count===1?' lista':' listas');
   async function deleteList(list) {
     if (await confirmAction({
       title:'Excluir lista?', text:'Excluir “' + list.name + '”? Os filmes continuarão no catálogo.', confirm:'Excluir lista',
     })) change.mutate({ method:'delete', route:'/'+list.id, message:'Lista excluída.' });
   }
-  return <div className={styles.page}>
-    <Link to="/perfil" className={styles.back}><ArrowLeft size={16} aria-hidden/>Voltar ao meu perfil</Link>
-    <h1>Listas personalizadas</h1>
-    <p>Visíveis só para você. Abra a ficha de um filme e escolha “Adicionar à lista”.</p>
-    <ListName change={change}/>
-    {query.isLoading && <p role="status">Carregando listas…</p>}
-    {query.isError && <Button onClick={() => query.refetch()}>Tentar novamente</Button>}
-    {query.data?.map(list => <section key={list.id} className={styles.group}>
-      {edit === list.id ? <ListName list={list} change={change} onSaved={() => setEdit(null)}/> :
-        <div className={styles.between}>
-          <h2>{list.name} <small>({list.movies.length})</small></h2>
-          <div className={styles.line}>
-            <Button size="sm" onClick={() => setEdit(list.id)}>Renomear</Button>
-            <Button size="sm" variant="danger" disabled={change.isPending} onClick={() => deleteList(list)}>Excluir lista</Button>
-          </div>
-        </div>}
-      {!list.movies.length ? <Link to="/catalogo">Explorar filmes</Link> :
-        <div className={styles.grid}>{list.movies.map(movie => <div key={movie.id}>
-          <MovieCard movie={movie}/>
-          <Button variant="danger" size="sm" className={styles.remove} disabled={change.isPending}
-            aria-label={'Remover ' + movie.title + ' de ' + list.name}
-            onClick={async () => {
-              if (await confirmAction({title:'Remover da lista?', text:movie.title + ' sairá da lista “' + list.name + '”.', confirm:'Remover'}))
-                toggle(list.id, movie.id, true);
-            }}>Remover da lista</Button>
-        </div>)}</div>}
-    </section>)}
-  </div>;
+  return <PersonalPage title="Listas personalizadas" collection summary={query.isSuccess && summary}
+    tools={<div className={ui.create}><ListName change={change}/></div>}>
+    <p className={ui.private}><LockKeyhole size={16} aria-hidden/>Só você pode ver estas listas.</p>
+    {query.isLoading && <Skeleton variant="rect" height="150px"/>}
+    {query.isError && <div className={library.notice} role="alert">
+      <h2>Não foi possível carregar as listas.</h2>
+      <Button onClick={()=>query.refetch()}>Tentar novamente</Button>
+    </div>}
+    {query.isSuccess && !count && <section className={library.empty}>
+      <div>
+        <h2>Crie sua primeira lista</h2>
+        <p>Dê um nome à lista acima. Depois, abra um filme no catálogo e escolha “Adicionar à lista”.</p>
+        <Link to="/catalogo" className={library.explore}>Explorar catálogo</Link>
+      </div>
+      <img className={library.ticket} src="/brand/apoio/ingresso.svg" alt="" width="340" height="200"/>
+    </section>}
+    {query.data?.map(list=>{
+      const open = !collapsed.includes(list.id);
+      const total = list.movies.length;
+      return <section key={list.id} className={ui.shelf} aria-label={list.name}>
+        {edit === list.id ? <ListName list={list} change={change} onSaved={()=>setEdit(null)}/> :
+          <div className={ui.row}>
+            <h2><button type="button" aria-expanded={open} aria-controls={'list-'+list.id}
+              onClick={()=>setCollapsed(open ? [...collapsed,list.id] : collapsed.filter(id=>id!==list.id))}>
+              <ChevronDown size={20} aria-hidden/><span>{list.name}</span>
+              <small>{total} {total===1?'filme':'filmes'}</small>
+            </button></h2>
+            <div className={ui.manage}>
+              <Button size="sm" leftIcon={<Pencil size={15} aria-hidden/>} onClick={()=>setEdit(list.id)}>Renomear</Button>
+              <Button size="sm" variant="danger" leftIcon={<Trash2 size={15} aria-hidden/>} disabled={change.isPending}
+                onClick={()=>deleteList(list)}>Excluir lista</Button>
+            </div>
+          </div>}
+        <div id={'list-'+list.id} hidden={!open}>
+          {open && (total === 0 ?
+            <div className={ui.blank}><p>Esta lista ainda não tem filmes.</p>
+              <Link to="/catalogo">Explorar catálogo</Link></div> :
+            <div className={library.grid}>{list.movies.map(movie=><div key={movie.id}>
+              <MovieCard movie={movie}/>
+              <Button variant="danger" size="sm" className={ui.remove} disabled={change.isPending}
+                aria-label={'Remover '+movie.title+' de '+list.name}
+                onClick={async()=>{
+                  if (await confirmAction({title:'Remover da lista?',text:movie.title+' sairá da lista “'+list.name+'”.',confirm:'Remover'}))
+                    toggle(list.id,movie.id,true);
+                }}>Remover da lista</Button>
+            </div>)}</div>)}
+        </div>
+      </section>;
+    })}
+  </PersonalPage>;
 }

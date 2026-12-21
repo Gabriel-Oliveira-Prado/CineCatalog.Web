@@ -33,7 +33,7 @@
 
 /* Cores */
 .primary .inner {
-  border-color: rgba(76, 95, 213, 0.2);
+  border-color: rgba(0, 123, 181, 0.2);
   border-top-color: var(--primary-color);
 }
 

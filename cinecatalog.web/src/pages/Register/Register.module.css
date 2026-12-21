@@ -63,7 +63,7 @@
 }
 
 .loginLink {
-  color: var(--primary-color);
+  color: var(--primary-light);
   font-weight: 600;
   transition: color var(--transition-fast);
   margin-left: 6px;

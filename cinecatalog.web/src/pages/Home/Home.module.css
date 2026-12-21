@@ -22,7 +22,7 @@
   font:800 .875rem var(--font-body); letter-spacing:.045em; text-transform:uppercase; text-align:center;
   border:0; border-radius:999px; background:#1b222e; color:#f5f7fc; white-space:nowrap;
 }
-.heroActions > a:first-child { background:#007bb5; color:#fff; }
+.heroActions > a:first-child { background:var(--primary-color); color:#fff; }
 .heroActions > button:hover:not(:disabled) {background:#252e3e;}
 .heroActions > button > span {margin:0;}
 .heroActions > button[aria-pressed=true],.heroActions > button[aria-pressed=true]:hover { background:#ffb52e; color:#111826; }

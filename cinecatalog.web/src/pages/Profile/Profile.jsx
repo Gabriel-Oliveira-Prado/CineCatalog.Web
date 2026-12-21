@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, User, Mail, Calendar, Save, KeyRound, Trash2 } from 'lucide-react';
+import { History, User, Mail, Calendar, Save, KeyRound, Trash2, SlidersHorizontal, ShieldCheck } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { confirmAction } from '../../utils/confirmAction';
 import { toast } from 'react-hot-toast';
@@ -14,7 +14,9 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Input, Skeleton } from '../../components/ui';
 import {avatarSource} from '../../utils/avatarSource';
-import styles from './Profile.module.css';
+import styles from './AccountSettings.module.css';
+import PasswordInput from '../../components/ui/Input/PasswordInput';
+import PersonalPage from '../../components/PersonalPage/PersonalPage';
 
 // Schema de validação Zod para atualização cadastral
 export const profileSchema = z.object({
@@ -60,7 +62,7 @@ const Profile = () => {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [apiError, setApiError] = useState('');
-  const [avatarImgError, setAvatarImgError] = useState(false);
+  const [failedPhoto, setFailedPhoto] = useState(null);
 
   const {
     register,
@@ -83,7 +85,6 @@ const Profile = () => {
     formState: { errors: passwordErrors },
   } = useForm({ resolver: zodResolver(passwordSchema) });
 
-  useEffect(()=>setAvatarImgError(false),[user?.avatarUrl]);
 
   // Mantém o formulário sincronizado se o usuário carregar de forma assíncrona
   useEffect(() => {
@@ -187,209 +188,91 @@ const Profile = () => {
     });
   };
 
-  if (loading || !user) {
-    return (
-      <div className={`page-fade-in ${styles.container}`}>
-        <header className={styles.headerSection}>
-          <Skeleton variant="title" width="300px" />
-          <Skeleton variant="text" width="500px" />
-        </header>
+  const title = 'Configurações da conta';
+  if (loading || !user) return <PersonalPage title={title}>
+    <div className={styles.layout} role="status" aria-label="Carregando configurações">
+      <Skeleton variant="rect" height="220px"/>
+      <Skeleton variant="rect" height="280px"/>
+    </div>
+  </PersonalPage>;
 
-        <div className={styles.profileGrid}>
-          <div className={styles.sidebarCard}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
-              <Skeleton variant="circle" width="90px" height="90px" />
-            </div>
-            <Skeleton variant="text" width="60%" style={{ margin: '0 auto 8px', display: 'block' }} />
-            <Skeleton variant="text" width="80%" style={{ margin: '0 auto 20px', display: 'block' }} />
-            {(!directory || directory.visible('/perfil')) && <Link className={styles.personalize} to="/perfil">Personalizar no perfil</Link>}
-          <div className={styles.divider}></div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <Skeleton variant="text" width="40%" style={{ marginBottom: '8px' }} />
-              <Skeleton variant="text" width="60%" />
-            </div>
+  const photo = avatarSource(user.avatarUrl);
+  const visible = path => !directory || directory.visible(path);
+  return <PersonalPage title={title}>
+    <div className={styles.layout}>
+      <aside className={styles.sidebar} aria-label="Resumo da conta">
+        <div className={styles.identity}>
+          <img src={failedPhoto===photo ? avatarSource(null) : photo} onError={()=>setFailedPhoto(photo)}
+            width="78" height="78" alt="Foto de perfil"/>
+          <div>
+            <h2>{user.name}</h2>
+            <p>{user.email}</p>
           </div>
-
-          <div className={styles.formCard}>
-            <Skeleton variant="title" width="200px" />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '20px' }}>
-              <div>
-                <Skeleton variant="text" width="100px" style={{ marginBottom: '8px' }} />
-                <Skeleton variant="rect" height="48px" />
-              </div>
-              <div>
-                <Skeleton variant="text" width="100px" style={{ marginBottom: '8px' }} />
-                <Skeleton variant="rect" height="48px" />
-              </div>
-              <Skeleton variant="rect" width="150px" height="40px" style={{ marginTop: '10px' }} />
-            </div>
-          </div>
+          <p className={styles.member}><Calendar size={17} aria-hidden/> Membro desde {formatDate(user.createdAt)}</p>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={`page-fade-in ${styles.container}`}>
-      <header className={styles.headerSection}>
-        {(!directory || directory.visible('/perfil')) && <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao meu perfil</Link>}
-        <h1 className={styles.title}>Configurações da conta</h1>
-        <p className={styles.subtitle}>Gerencie suas informações pessoais.</p>
-      </header>
-
-      <div className={styles.profileGrid}>
-        {/* Sidebar com Avatar e Data de Ingresso */}
-        <div className={styles.sidebarCard}>
-          <div className={styles.avatar}><img className={styles.avatarImg} src={avatarSource(avatarImgError?null:user?.avatarUrl)}
-            alt="Foto de perfil" onError={()=>setAvatarImgError(true)}/></div>
-          <h3 className={styles.userName}>{user?.name || 'Carregando...'}</h3>
-          <p className={styles.userEmail}>{user?.email || ''}</p>
-
-          <div className={styles.divider}></div>
-
-          <div className={styles.metaItem}>
-            <Calendar size={20} style={{ color: 'var(--primary-color)', marginBottom: '8px' }} />
-            <span className={styles.metaLabel}>Membro desde</span>
-            <span className={styles.metaValue}>{formatDate(user?.createdAt)}</span>
-          </div>
-        </div>
-
-        {/* Formulário de Configuração */}
-        <div className={styles.formCard}>
-          <h3 className={styles.formTitle}>Informações de Cadastro</h3>
-
-          {apiError && (
-            <div 
-              style={{
-                padding: '12px',
-                backgroundColor: 'rgba(229, 72, 77, 0.1)',
-                border: '1px solid rgba(229, 72, 77, 0.2)',
-                borderRadius: 'var(--border-radius-md)',
-                color: 'var(--color-error)',
-                fontSize: '0.875rem',
-                marginBottom: '20px',
-                textAlign: 'center',
-                fontWeight: 500
-              }}
-            >
-              {apiError}
+        {visible('/preferencias') && <section className={styles.shortcut}>
+          <h2><SlidersHorizontal size={20} aria-hidden/>Preferências</h2>
+          <p>Escolha quem pode ver seus favoritos.</p>
+          <Link to="/preferencias">Abrir preferências</Link>
+        </section>}
+        {visible('/perfil/atividade') && <section className={styles.shortcut}>
+          <h2><History size={20} aria-hidden/>Minha atividade</h2>
+          <p>Consulte suas pesquisas, filmes e avaliações.</p>
+          <Link to="/perfil/atividade">Ver atividade</Link>
+        </section>}
+      </aside>
+      <div className={styles.details}>
+        <section className={styles.panel} aria-labelledby="personal-data">
+          <h2 id="personal-data"><User size={22} aria-hidden/>Informações de cadastro</h2>
+          <p>O nome aparece no seu perfil público. O e-mail é privado.</p>
+          {apiError && <div className={styles.error} role="alert">{apiError}</div>}
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+            <div className={styles.fields}>
+              <Input label="Nome de usuário" placeholder="Digite seu nome de usuário" autoComplete="username"
+                leftIcon={<User size={18} aria-hidden/>} error={errors.name?.message}
+                maxLength={60} {...register('name')}/>
+              <Input label="E-mail" type="email" placeholder="Digite seu e-mail" autoComplete="email"
+                leftIcon={<Mail size={18} aria-hidden/>} error={errors.email?.message} {...register('email')}/>
             </div>
-          )}
-
-          <form onSubmit={handleSubmit(onSubmit)} className={styles.form} noValidate>
-            <Input
-              label="Nome de Usuário"
-              placeholder="Digite seu nome de usuário"
-              leftIcon={<User size={18} />}
-              error={errors.name?.message}
-              maxLength={60}
-              {...register('name')}
-            />
-
-            <Input
-              label="E-mail"
-              type="email"
-              placeholder="Digite seu e-mail"
-              leftIcon={<Mail size={18} />}
-              error={errors.email?.message}
-              {...register('email')}
-            />
-
-
-
-
             <div className={styles.actions}>
-              <Button
-                type="submit"
-                variant="primary"
-                leftIcon={<Save size={18} />}
-                isLoading={updateProfileMutation.isPending}
-              >
-                Salvar Alterações
-              </Button>
+              <Button type="submit" leftIcon={<Save size={17} aria-hidden/>}
+                isLoading={updateProfileMutation.isPending}>Salvar alterações</Button>
             </div>
           </form>
-        </div>
-      </div>
-
-      {(!directory || directory.visible('/preferencias')) && <section className={styles.activitySummary}>
-        <div><h2>Preferências</h2><p>Escolha quem pode ver seus favoritos no perfil.</p></div>
-        <Link to="/preferencias" className={styles.activityLink}>Abrir preferências</Link>
-      </section>}
-      {(!directory || directory.visible('/perfil/atividade')) && <section className={styles.activitySummary} aria-labelledby="activity-title">
-        <div><h2 id="activity-title">Minha atividade</h2>
-        <p>Relembre os filmes que abriu, salvou e avaliou.</p></div>
-        <Link to="/perfil/atividade" className={styles.activityLink}>Ver atividade</Link>
-      </section>}
-      <div className={styles.passwordCard}>
-        <h3 className={styles.formTitle}>Alterar Senha</h3>
-        <p className={styles.passwordHint}>
-          Escolha uma senha forte que você ainda não usou em outros serviços.
-        </p>
-
-        <form onSubmit={handlePasswordSubmit(onPasswordSubmit)} className={styles.form} noValidate>
-          <Input
-            label="Senha atual"
-            type="password"
-            placeholder="Digite sua senha atual"
-            leftIcon={<KeyRound size={18} />}
-            error={passwordErrors.currentPassword?.message}
-            {...registerPassword('currentPassword')}
-          />
-
-          <div className={styles.passwordRow}>
-            <Input
-              label="Nova senha"
-              type="password"
-              placeholder="Mínimo de 8 caracteres"
-              leftIcon={<KeyRound size={18} />}
-              error={passwordErrors.newPassword?.message}
-              {...registerPassword('newPassword')}
-            />
-
-            <Input
-              label="Confirmar nova senha"
-              type="password"
-              placeholder="Repita a nova senha"
-              leftIcon={<KeyRound size={18} />}
-              error={passwordErrors.confirmPassword?.message}
-              {...registerPassword('confirmPassword')}
-            />
+        </section>
+        <section className={styles.panel} aria-labelledby="security-title">
+          <h2 id="security-title"><ShieldCheck size={22} aria-hidden/>Segurança</h2>
+          <p>Use pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.</p>
+          <form onSubmit={handlePasswordSubmit(onPasswordSubmit)} noValidate>
+            <div className={styles.passwords}>
+              <PasswordInput label="Senha atual" visibilityLabel="senha atual" autoComplete="current-password"
+                placeholder="Digite a senha atual" error={passwordErrors.currentPassword?.message}
+                {...registerPassword('currentPassword')}/>
+              <PasswordInput label="Nova senha" visibilityLabel="nova senha" autoComplete="new-password"
+                placeholder="Crie uma nova senha" error={passwordErrors.newPassword?.message}
+                {...registerPassword('newPassword')}/>
+              <PasswordInput label="Confirmar nova senha" visibilityLabel="confirmação da senha" autoComplete="new-password"
+                placeholder="Repita a nova senha" error={passwordErrors.confirmPassword?.message}
+                {...registerPassword('confirmPassword')}/>
+            </div>
+            <div className={styles.actions}>
+              <Button type="submit" leftIcon={<KeyRound size={17} aria-hidden/>}
+                isLoading={changePasswordMutation.isPending}>Alterar senha</Button>
+            </div>
+          </form>
+        </section>
+        <section className={styles.danger} aria-labelledby="delete-account">
+          <div><h2 id="delete-account">Zona de perigo</h2>
+            <p>Excluir a conta apaga permanentemente suas avaliações, listas e favoritos.</p>
           </div>
-
-          <div className={styles.actions}>
-            <Button
-              type="submit"
-              variant="primary"
-              leftIcon={<KeyRound size={18} />}
-              isLoading={changePasswordMutation.isPending}
-            >
-              Alterar Senha
-            </Button>
-          </div>
-        </form>
-      </div>
-
-      {/* Zona de Perigo / Excluir Conta */}
-      <div className={styles.deleteCard}>
-        <h3 className={styles.dangerTitle}>Zona de Perigo</h3>
-        <p className={styles.dangerText}>
-          A exclusão de conta é permanente. Todos os seus dados, incluindo reviews e favoritos, serão removidos imediatamente de nossos servidores.
-        </p>
-        <div className={styles.dangerActions}>
-          <Button
-            type="button"
-            variant="danger"
-            onClick={handleDeleteAccount}
-            isLoading={deleteAccountMutation.isPending}
-            leftIcon={<Trash2 size={18} />}
-          >
-            Excluir Minha Conta
+          <Button variant="danger" onClick={handleDeleteAccount}
+            isLoading={deleteAccountMutation.isPending} leftIcon={<Trash2 size={17} aria-hidden/>}>
+            Excluir minha conta
           </Button>
-        </div>
+        </section>
       </div>
     </div>
-  );
+  </PersonalPage>;
 };
 
 export default Profile;

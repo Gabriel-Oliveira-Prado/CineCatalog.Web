@@ -26,13 +26,14 @@ const areas = [
 export default function Admin() {
   const [params, setParams] = useSearchParams();
   const go = area => setParams({area});
+  const compact = ![null,'overview','cache'].includes(params.get('area')) && areas.some(([id])=>id===params.get('area'));
   const overview = useQuery({
-    queryKey: ['admin', 'overview'], gcTime: 0, retry: false,
+    queryKey: ['admin', 'overview', compact], refetchOnWindowFocus:false, gcTime: 0, retry: false,
     refetchInterval: [null,'overview','cache'].includes(params.get('area')) ? 60_000 : false,
-    queryFn: async ({signal}) => (await api.get('/api/admin/overview', {signal})).data,
+    queryFn: async ({signal}) => (await api.get('/api/admin/overview', {signal, params:compact ? {compact:true} : undefined})).data,
   });
   if (!overview.data) return overview.isError ? <Button onClick={()=>overview.refetch()}>Tentar novamente</Button> : <Skeleton height="330px"/>;
-  const role = overview.data.role ?? 'Administrator';
+  const role = overview.data.role;
   const allowed = areas.filter(([key]) => role === 'Administrator' ||
     (role === 'Moderator' && ['reports','comments'].includes(key)) || (role === 'Support' && key === 'users'));
   if (!allowed.length) return <p>Acesso restrito.</p>;

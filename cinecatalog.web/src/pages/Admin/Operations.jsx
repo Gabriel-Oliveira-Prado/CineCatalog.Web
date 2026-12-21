@@ -19,9 +19,12 @@ export default function Operations({section,overview}) {
   });
   const action = useMutation({
     mutationFn:({route,data})=>api.post(path+route,data),
-    onSuccess(){
-      toast.success(section==='errors'?'Erro marcado como resolvido.':'Solicitação enviada.');
-      client.invalidateQueries({queryKey:['admin']});
+    onSuccess({data}){
+      if(section==='cache'){
+        if(data?.queued) toast.success('Cache invalidado. Sincronização dos populares na fila do Hangfire.');
+        else toast('Cache invalidado. As próximas consultas vão recarregá-lo. Sincronização não enfileirada.');
+      } else toast.success(section==='errors'?'Erro marcado como resolvido.':'Tarefa enfileirada no Hangfire.');
+      client.invalidateQueries({queryKey:['admin',section==='cache'?'overview':section]});
     },
     onError(){ toast.error('Não foi possível concluir a ação. Tente novamente.'); }
   });
@@ -42,7 +45,7 @@ export default function Operations({section,overview}) {
       <div><dt>Leituras agrupadas</dt><dd>{c.coalesced}</dd></div>
       <div><dt>Consultas à origem</dt><dd>{c.misses}</dd></div>
     </dl>
-    <div className={styles.bottom}>{control('Atualizar cache','refresh','Invalida o cache público e solicita uma nova sincronização dos populares.')}
+    <div className={styles.bottom}>{control('Atualizar cache','refresh','Limpa o cache público e coloca a sincronização dos populares na fila de tarefas, se disponível.')}
       <span>Última sincronização: {stamp(overview.data.catalog.lastRefresh)}</span></div>
   </section>;
   if (list.isPending) return <Skeleton height="200px"/>;

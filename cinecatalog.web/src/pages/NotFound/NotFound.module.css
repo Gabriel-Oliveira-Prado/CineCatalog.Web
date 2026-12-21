@@ -26,12 +26,12 @@
 .frame::before {
   content:""; position:absolute; inset:7% auto;
   aspect-ratio:1; border:2px solid var(--primary-color); border-radius:50%;
-  outline:1px solid #6477de; outline-offset:-9px; z-index:-1;
+  outline:1px solid var(--primary-light); outline-offset:-9px; z-index:-1;
 }
 .frame::after {
   content:""; position:absolute; inset:0; z-index:-2;
-  background:linear-gradient(#5266be,#5266be) center/1px 100% no-repeat,
-    linear-gradient(#5266be,#5266be) center/100% 1px no-repeat;
+  background:linear-gradient(var(--primary-light),var(--primary-light)) center/1px 100% no-repeat,
+    linear-gradient(var(--primary-light),var(--primary-light)) center/100% 1px no-repeat;
 }
 .frame span { font: 35cqw/1 var(--font-display); padding-top:.08em; }
 .copy { max-width:27rem; color:var(--text-muted); }

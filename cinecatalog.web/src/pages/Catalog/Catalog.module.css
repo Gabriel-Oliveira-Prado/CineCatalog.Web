@@ -54,7 +54,7 @@
 
 .toggleFiltersBtn.active {
   border-color: var(--primary-color);
-  background-color: rgba(76, 95, 213, 0.08);
+  background-color: rgba(0, 123, 181, 0.08);
 }
 
 /* Painel de Filtros Expandido */
@@ -147,49 +147,28 @@
   margin-bottom: 48px;
 }
 
-/* Paginação */
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  margin-top: 48px;
+/* Janela fixa de números, mesmo para catálogos muito grandes. */
+.pagination,.numbers,.jump form {display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;}
+.pagination {margin:38px auto 12px;gap:12px 24px;font-size:.88rem;}
+.numbers button,.jump button,.jump input {
+  display:grid;place-items:center;color:white;background:#202b40;border:0;border-radius:5px;
+  padding:0 11px;min-width:38px;min-height:40px;font:700 .88rem var(--font-body);cursor:pointer;
 }
-
-.pageBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--border-radius-md);
-  background-color: var(--surface-color);
-  border: 1px solid rgba(255, 255, 255, 0.03);
-  color: var(--text-main);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+.numbers [aria-current],.jump button {background:var(--primary-color);}
+.numbers button:hover,.jump button:hover {background:var(--primary-hover);}
+.jump {position:relative;}
+.jump summary {cursor:pointer;min-height:44px;line-height:44px;font-weight:600;}
+.jump summary::marker {color:var(--primary-light);}
+.jump form {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:10px;background:var(--surface-color);border:1px solid #39455d;border-radius:7px;flex-wrap:nowrap;}
+.jump input {width:92px;cursor:text;}
+@media(max-width:660px){
+  .numbers button[data-compact=false]{display:none;}
+  .numbers button {min-height:44px;min-width:36px;padding-inline:6px;font-size:.8rem;}
+  .pagination {flex-direction:column;gap:8px;}
+  .numbers {gap:3px;}
 }
-
-.pageBtn:hover:not(:disabled) {
-  background-color: var(--surface-hover);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-.pageBtn.active {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-}
-
-.pageBtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.pageIndicator {
-  font-size: 0.95rem;
-  color: var(--text-muted);
-  margin: 0 8px;
+@media(max-width:390px){
+  .numbers button[data-compact]:not([aria-current]) {display:none;}
 }
 
 /* Empty State / Erro */
@@ -206,7 +185,7 @@
 }
 
 .statusIcon {
-  color: var(--primary-color);
+  color: var(--primary-light);
   margin-bottom: 20px;
   opacity: 0.8;
 }

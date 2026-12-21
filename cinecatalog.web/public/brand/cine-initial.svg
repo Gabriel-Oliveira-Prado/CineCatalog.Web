@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <g font-family="Georgia,serif" font-weight="bold" font-size="43">
-    <text x="1" y="46" fill="#F2F3F7">C</text>
-    <text x="28" y="46" fill="#4C5FD5" font-style="italic">C</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CineCatalog">
+  <path fill="#f2f3f7" d="M55.5 11.8A30 30 0 1 0 55.5 52.2L48.1 45.9A20.3 20.3 0 1 1 48.1 18.1Z"/>
+  <path fill="#007BB5" d="M45.4 20.4A16.8 16.8 0 1 0 45.4 43.6L39.3 38.2A8.7 8.7 0 1 1 39.3 25.8Z"/>
+  <path fill="#007BB5" d="M47.5 23.5 62 32 47.5 40.5Z"/>
 </svg>

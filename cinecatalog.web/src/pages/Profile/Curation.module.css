@@ -15,7 +15,7 @@
 .legend { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:.82rem; color:var(--text-muted); }
 .legend span { display:flex; align-items:center;gap:5px; }
 .legend i {width:13px;height:13px;}
-:is(.calendar,.legend) [data-level="1"] {background:#324780;}
-:is(.calendar,.legend) [data-level="2"] {background:#465bd0;}
-:is(.calendar,.legend) [data-level="3"] {background:#7085ff;}
-:is(.calendar,.legend) [data-level="4"] {background:#a9c3ff;}
+:is(.calendar,.legend) [data-level="1"] {background:#154761;}
+:is(.calendar,.legend) [data-level="2"] {background:var(--primary-color);}
+:is(.calendar,.legend) [data-level="3"] {background:#28a4d8;}
+:is(.calendar,.legend) [data-level="4"] {background:#9edfff;}

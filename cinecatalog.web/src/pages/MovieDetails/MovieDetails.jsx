@@ -449,7 +449,6 @@ const MovieDetails = () => {
           {/* Elenco */}
           {movie.cast && <CastPanel key={movie.id} movie={movie}/>}
           <FilmSeries key={'series-' + movie.id} id={movie.id} />
-          <FilmSeries key={'similar-' + movie.id} id={movie.id} similar />
 
           {/* Trailer (Vídeo Embed) */}
           {embedTrailerUrl && (
@@ -538,8 +537,8 @@ const MovieDetails = () => {
           ) : (
             <div style={{
               padding: '20px',
-              backgroundColor: 'rgba(76, 95, 213, 0.05)',
-              border: '1px dashed rgba(76, 95, 213, 0.2)',
+              backgroundColor: 'rgba(0, 123, 181, 0.05)',
+              border: '1px dashed rgba(0, 123, 181, 0.2)',
               borderRadius: 'var(--border-radius-lg)',
               textAlign: 'center',
               marginBottom: '32px'
@@ -567,11 +566,11 @@ const MovieDetails = () => {
                           src={avatarSource(review.userAvatarUrl)}
                           alt={`Avatar de ${review.userName}`}
                           className={styles.reviewAvatar}
-                          onError={(e) => { e.target.src = '/images/avatars/default-avatar.png'; }}
+                          onError={(e) => { e.target.src = '/brand/apoio/avatar.svg'; }}
                         />
                         <div>
                           <p className={styles.reviewUser}>
-                            <Link to={`/perfil/${review.userId}`}>{review.userName}</Link> {isOwner && <span style={{ fontSize: '0.75rem', color: 'var(--primary-color)', marginLeft: '4px', backgroundColor: 'rgba(76, 95, 213, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Você</span>}
+                            <Link to={`/perfil/${review.userId}`}>{review.userName}</Link> {isOwner && <span style={{ fontSize: '0.75rem', color: 'var(--primary-color)', marginLeft: '4px', backgroundColor: 'rgba(0, 123, 181, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Você</span>}
                           </p>
                           <span className={styles.reviewMeta}>
                             Publicada em <ReviewTimestamp value={review.createdAt} />
@@ -623,6 +622,8 @@ const MovieDetails = () => {
               onClick={() => comments.fetchNextPage()}>Mostrar mais avaliações</Button>}
         </div>
       </div>
+
+      <FilmSeries key={'similar-' + movie.id} id={movie.id} similar />
 
       {/* Modal de Edição de Review */}
       <Modal

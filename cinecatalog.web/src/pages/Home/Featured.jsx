@@ -1,7 +1,7 @@
 /** Controla o carrossel e a revelação da ficha do destaque por mouse, toque ou teclado. */
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Play } from 'lucide-react';
+import { Bookmark, Info } from 'lucide-react';
 import WatchlistButton from '../MovieDetails/WatchlistButton';
 import { slugify } from '../../utils/slugify';
 import { useDesktopPointer } from '../../hooks/useDesktopPointer';
@@ -88,8 +88,8 @@ export default function Featured({ movies, signedIn = false, showList = true }) 
           <h1 className={styles.featuredMovieTitle}>{movie.title}</h1>
           {movie.description && <p className={styles.featuredDescription}>{movie.description}</p>}
           <div className={styles.heroActions} onFocus={() => setOpen(true)}>
-            <Link to={target} state={{showProviders:true}} title="Ver onde assistir">
-              <Play aria-hidden="true" strokeWidth={1.5}/>Assistir filme
+            <Link to={target}>
+              <Info aria-hidden="true" strokeWidth={1.7}/>Ver detalhes
             </Link>
             {showList && (signedIn ? <WatchlistButton movieId={movie.id} featured/> :
               <Link to="/login" state={{from:{pathname:target}}} title="Entre para salvar em Quero assistir">

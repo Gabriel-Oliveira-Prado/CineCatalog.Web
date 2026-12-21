@@ -1,5 +1,12 @@
 # CineCatalog Web
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="cinecatalog.web/public/brand/cinecatalog.svg">
+  <img src="cinecatalog.web/public/brand/variacoes/cinecatalog-clara.svg" width="240" alt="CineCatalog">
+</picture>
+
+[Guia da marca](docs/brand/README.md) · [Variações da logo](cinecatalog.web/public/brand/variacoes) · [Elementos de apoio](cinecatalog.web/public/brand/apoio)
+
 Interface em React para descobrir, avaliar e favoritar filmes e consultar onde assistir no Brasil.
 
 <img src="docs/screenshots/inicio.jpg" width="100%" alt="Página inicial com destaque panorâmico e fileira de cartazes" />
@@ -24,9 +31,11 @@ A [matriz de UX](docs/ux.md) descreve as 20 decisões de interação e como conf
 - `npm run storybook` abre o servidor local na porta 6006. `npm run build-storybook` gera o catálogo estático. Há exemplos de formulário, confirmação visual de ações, spoiler e estrelas.
 - SweetAlert2 continua nas confirmações. Cancelar é cinza, ações destrutivas são vermelhas e as principais são azuis.
 
+O catálogo permite avançar, voltar, escolher um número ou saltar para uma página pelo seletor. Na [área pessoal](docs/design/README.md), Favoritos e Quero assistir filtram e ordenam os títulos já carregados. Em Listas, recolha as coleções que não deseja ver.
+
 ### Perfil e descoberta
 
-**Assistir filme** abre “Onde assistir” na ficha do filme, com os provedores disponíveis. **Adicionar à lista** no destaque salva em Quero assistir. Na ficha, **Já vi** registra uma visualização sem atribuir nota. A marca verde é independente do marcador amarelo de Quero assistir e das listas personalizadas.
+**Ver detalhes** abre a ficha. Use o botão de reprodução na ficha para consultar as plataformas. Filmes semelhantes aparecem abaixo das avaliações. **Adicionar à lista** no destaque salva em Quero assistir. Na ficha, **Já vi** registra uma visualização sem atribuir nota. A marca verde é independente do marcador amarelo de Quero assistir e das listas personalizadas.
 
 Use **Ver todos** em Favoritos em destaque para abrir o restante da coleção. As recomendações são públicas e escolhidas manualmente (até oito). O calendário do titular resume ações dos últimos 365 dias; visitantes veem somente avaliações públicas. O tempo estimado soma títulos avaliados e favoritos visíveis sem duplicar filmes. Comentários podem ser ordenados por data.
 
@@ -38,7 +47,7 @@ Use **Ver todos** em Favoritos em destaque para abrir o restante da coleção. A
 
 Em [Administração](http://localhost:8088/admin), contas ativas de nível 2 podem acompanhar a atividade dos últimos sete dias, o desempenho da API, o cache e a última atualização de populares. O resumo é atualizado a cada minuto na visão geral e no cache. Moderadores acessam comentários e denúncias; suporte tem acesso limitado a contas.
 
-Em **Comentários**, busque pelo início do nome e escolha uma conta antes de carregar os textos. A digitação não dispara consultas. Em **Contas**, procure um nome, filtre por situação, encerre uma sessão ou suspenda uma conta comum informando o motivo. As demais áreas permitem corrigir sinopses, moderar comentários e resolver denúncias. Em **Auditoria**, consulte quem fez cada alteração, quando e sobre qual registro.
+Contas, Filmes e Auditoria só consultam a API ao enviar uma busca com pelo menos dois caracteres. Em Denúncias, escolha a fila e confirme a consulta. Em **Comentários**, busque pelo início do nome e escolha uma conta antes de carregar os textos. A digitação não dispara consultas. Em **Contas**, procure um nome, filtre por situação, encerre uma sessão ou suspenda uma conta comum informando o motivo. As demais áreas permitem corrigir sinopses, moderar comentários e resolver denúncias. Em **Auditoria**, consulte quem fez cada alteração, quando e sobre qual registro.
 
 ### Integrações opcionais
 

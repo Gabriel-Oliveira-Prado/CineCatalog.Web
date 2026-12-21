@@ -1,3 +1,4 @@
+import { ChevronsLeft, ChevronsRight } from 'lucide-react';
 import ErrorPage from '../NotFound/NotFound';
 import { useScreenDirectory } from '../../context/ScreenDirectory';
 /** Sincroniza os filtros e a pesquisa do catálogo com os resultados paginados. */
@@ -11,6 +12,41 @@ import { Input, Button } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import MovieCardSkeleton from '../../components/MovieCard/MovieCardSkeleton';
 import styles from './Catalog.module.css';
+
+function Pagination({page,total,onChange}) {
+  const first=Math.max(1, Math.min(page-2,total-5));
+  const pages=Array.from({length:Math.min(6,total)},(_,i)=>first+i);
+  const compactFirst=Math.max(1,Math.min(total-2,page-1));
+  return <nav className={styles.pagination} aria-label="Páginas do catálogo">
+    <div className={styles.numbers}>
+      {page>1 && <>
+        <button aria-label="Primeira página" onClick={()=>onChange(1)}><ChevronsLeft size={18}/></button>
+        <button aria-label="Página anterior" onClick={()=>onChange(page-1)}>Anterior</button>
+      </>}
+      {pages.map(number=><button key={number} aria-label={'Página '+number}
+        data-compact={number>=compactFirst && number<compactFirst+3}
+        aria-current={number===page?'page':undefined} onClick={()=>onChange(number)}>{number}</button>)}
+      {page<total && <>
+        <button aria-label="Próxima página" onClick={()=>onChange(page+1)}>Próxima</button>
+        <button aria-label="Última página" onClick={()=>onChange(total)}><ChevronsRight size={18}/></button>
+      </>}
+    </div>
+    <details className={styles.jump}>
+      <summary>Página {page} de {total}</summary>
+      <form onSubmit={event=>{
+        event.preventDefault();
+        const form=event.currentTarget, value=form.elements.destination.valueAsNumber;
+        if(Number.isInteger(value) && value>=1 && value<=total){
+          form.parentElement.open=false;
+          onChange(value);
+        }
+      }}>
+        <input aria-label="Número da página" name="destination" type="number" min={1} max={total} required defaultValue={page}/>
+        <button>Ir</button>
+      </form>
+    </details>
+  </nav>;
+}
 
 const Catalog = () => {
   const { user, loading } = useAuth();
@@ -333,31 +369,7 @@ const Catalog = () => {
           </div>
 
           {/* Paginação */}
-          {totalPages > 1 && (
-            <div className={styles.pagination}>
-              <button
-                className={styles.pageBtn}
-                onClick={() => setPage(page - 1)}
-                disabled={page === 1}
-                aria-label="Página anterior"
-              >
-                &laquo;
-              </button>
-
-              <span className={styles.pageIndicator}>
-                Página {page} de {totalPages} ({totalCount} filmes)
-              </span>
-
-              <button
-                className={styles.pageBtn}
-                onClick={() => setPage(page + 1)}
-                disabled={page === totalPages}
-                aria-label="Próxima página"
-              >
-                &raquo;
-              </button>
-            </div>
-          )}
+          {totalPages>1 && <Pagination key={page} page={page} total={totalPages} onChange={setPage}/>}
         </>
       )}
     </div>

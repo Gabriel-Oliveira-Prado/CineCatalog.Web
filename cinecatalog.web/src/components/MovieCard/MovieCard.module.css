@@ -2,7 +2,11 @@
 .card { position:relative; aspect-ratio:2/3; min-width:0; overflow:hidden; border-radius:8px; background:var(--surface-color); color:var(--text-main); }
 .posterButton { display:block; width:100%; height:100%; border:0; background:transparent; color:inherit; cursor:pointer; }
 .poster { display:block; width:100%; height:100%; object-fit:cover; }
-.placeholder { display:block; padding:1rem; font:1.6rem var(--font-display); }
+.placeholder {
+  display:grid; place-items:center; height:100%; padding:50px 12px 24px;
+  font:clamp(1.2rem,1.9vw,1.6rem)/1.15 var(--font-display);
+  overflow-wrap:anywhere; text-align:center; overflow:hidden;
+}
 .reviewed { position:absolute; left:7px; top:7px; background:var(--bg-color); color:var(--accent-color); padding:3px 8px; font-size:.7rem; font-weight:bold; }
 .placeholder[hidden] {display:none;}
 .reviewed { max-width:calc(100% - 74px); }

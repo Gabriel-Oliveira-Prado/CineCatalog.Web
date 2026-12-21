@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Film, Bookmark, Heart, User, Settings, Home, LogIn, Shield, ListVideo } from 'lucide-react';
+import { Menu, ChevronRight, X, Film, Bookmark, Heart, User, Settings, Home, LogIn, Shield, ListVideo } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import FilmSearch from './FilmSearch';
 import styles from './SiteNavigation.module.css';
@@ -56,16 +56,12 @@ export default function SiteNavigation() {
         <nav aria-label="Navegação principal">{[...links,...(isAuthenticated?account:[['/login','Entrar',LogIn],['/cadastro','Criar conta',User]])].filter(([path])=>visible(path)).map(([path,label,Icon])=>
           <NavLink key={path} end to={path} onClick={()=>drawer.current.close()}><Icon size={18} aria-hidden="true"/>{label}</NavLink>)}</nav>
         {isAuthenticated && <div className={styles.bottom}>
-          <div className={styles.accountId}>
-            <img src={avatarSource(user?.avatarUrl)} alt="" width="44" height="44" />
-            <div>
-              <strong>{user?.name}</strong>
-              {visible('/perfil') &&
-                <NavLink to="/perfil" onClick={() => drawer.current.close()}>
-                  Ver meu perfil <User size={19} aria-hidden="true" />
-                </NavLink>}
-            </div>
-          </div>
+          {visible('/perfil') ? <NavLink className={styles.accountId} to="/perfil" aria-label={'Abrir perfil de '+user.name}
+            onClick={()=>drawer.current.close()}>
+            <img src={avatarSource(user.avatarUrl)} alt="" width="48" height="48" />
+            <strong>{user.name}</strong>
+            <ChevronRight size={20} aria-hidden/>
+          </NavLink> : <strong>{user.name}</strong>}
           <SignOutButton beforeConfirm={() => drawer.current.close()} />
         </div>}
       </div>

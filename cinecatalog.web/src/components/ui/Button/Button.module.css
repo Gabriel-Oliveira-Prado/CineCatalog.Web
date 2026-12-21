@@ -43,7 +43,7 @@
 /* Variantes */
 .primary, .secondary, .outline {
   background-color: var(--primary-color);
-  color: var(--text-main);
+  color: #fff;
 }
 
 .primary:hover:not(:disabled), .secondary:hover:not(:disabled), .outline:hover:not(:disabled) {

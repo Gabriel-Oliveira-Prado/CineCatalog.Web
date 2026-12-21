@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>CineCatalog</title>
-  <defs><path id="c" d="M31 9v16h-4C26 16 23 11 19 11c-6 0-8 9-8 21s2 21 9 21c5 0 8-6 9-14h4c-1 12-6 20-16 20C6 59 0 48 0 32S6 5 18 5c5 0 8 3 10 4l3-3z"/></defs>
-  <use href="#c" fill="#f2f3f7"/>
-  <use href="#c" transform="translate(35 0) skewX(-8)" fill="#536be9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CineCatalog">
+  <path fill="#f2f3f7" d="M55.5 11.8A30 30 0 1 0 55.5 52.2L48.1 45.9A20.3 20.3 0 1 1 48.1 18.1Z"/>
+  <path fill="#007BB5" d="M45.4 20.4A16.8 16.8 0 1 0 45.4 43.6L39.3 38.2A8.7 8.7 0 1 1 39.3 25.8Z"/>
+  <path fill="#007BB5" d="M47.5 23.5 62 32 47.5 40.5Z"/>
 </svg>

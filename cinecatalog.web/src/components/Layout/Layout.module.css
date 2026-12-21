@@ -36,7 +36,7 @@
 }
 
 .logo span {
-  color: var(--primary-color);
+  color: var(--primary-light);
 }
 
 .logo:hover {
@@ -65,7 +65,7 @@
 }
 
 .navLink.active svg {
-  color: var(--primary-color);
+  color: var(--primary-light);
 }
 
 .loginBtn {
@@ -135,16 +135,22 @@
 .homeMain { flex:1; min-width:0; }
 .header.homeHeader { background:transparent; border:0; }
 .homeHeader .navLink { color:var(--text-main); }
-.logo span { color:var(--primary-color); font-style:italic; }
+.logo span { color:var(--primary-light); font-style:italic; }
 .authMain {
   flex:1;
   display:grid;
   align-content:center;
+  position:relative;
+  isolation:isolate;
+}
+.authMain::before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  filter:hue-rotate(-30deg);
   background: linear-gradient(rgb(5 10 21 / 38%) 0 100%),
     #03050a url('/images/auth/cinema-cc.webp') center / cover no-repeat;
 }
 @media (orientation:portrait) {
-  .authMain {
+  .authMain::before {
     background: linear-gradient(rgb(5 10 21 / 36%) 0 100%),
       #03050a url('/images/auth/cinema-cc-portrait.webp') center top / 100% auto no-repeat;
   }

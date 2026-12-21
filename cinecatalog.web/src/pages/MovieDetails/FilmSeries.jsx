@@ -17,7 +17,7 @@ export default function FilmSeries({ id, similar = false }) {
   });
   if (!data?.items?.length) return null;
 
-  return <section aria-label={title}>
+  return <section aria-label={title} className={similar ? styles.similar : undefined}>
     <h3 className={styles.sectionTitle}>{title}</h3>
     <ol {...drag} className={styles.series} aria-label={data.name}>
       {data.items.map(movie => {

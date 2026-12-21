@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Button, Modal, Skeleton } from '../../components/ui';
 import { confirmAction } from '../../utils/confirmAction';
-import { useDebounce } from '../../hooks/useDebounce';
 import { avatarSource } from '../../utils/avatarSource';
 import api from '../../services/api';
 import { stamp } from './timestamp';
@@ -13,7 +12,7 @@ import styles from './Admin.module.css';
 
 const filters = {
   users: [['','Todas as contas'],['active','Ativas'],['suspended','Suspensas'],['admin','Administradores']],
-  reports: [['','Pendentes'],['closed','Encerradas']],
+  reports: [['pending','Pendentes'],['closed','Encerradas']],
 };
 
 export default function Records({section, label, role, authorId}) {
@@ -25,13 +24,15 @@ export default function Records({section, label, role, authorId}) {
   });
   const [page,setPage] = useState(1);
   const [input,setInput] = useState('');
-  const [filter,setFilter] = useState('');
+  const [filter,setFilter] = useState(section==='reports'?'pending':'');
   const [draft,setDraft] = useState(null);
-  const search = useDebounce(input.trim(), 250);
+  const [search,setSearch] = useState(null);
+  const canSearch = input.trim().length>=2 || (section==='reports' && !input.trim());
+  const ready = section==='comments' ? Boolean(authorId) : search!==null;
   const cache = useQueryClient();
   const list = useQuery({
     queryKey: ['admin', section, search, page,filter,authorId],
-    enabled:section !== 'comments' || !!authorId, refetchOnWindowFocus:false,
+    enabled:ready, refetchOnWindowFocus:false,
     queryFn: async ({signal}) => (await api.get('/api/admin/'+section,
       { params:authorId ? {userId:authorId,page} : {q:search,page,filter},signal })).data,
     retry:false, gcTime:0,
@@ -41,7 +42,7 @@ export default function Records({section, label, role, authorId}) {
     onSuccess() {
       setDraft(null);
       if (list.data?.items.length === 1 && page > 1) setPage(page - 1);
-      cache.invalidateQueries({queryKey:['admin']});
+      cache.invalidateQueries({queryKey:['admin',section]});
       if (section !== 'users') {
         for (const key of ['movie','movies','film-reviews','social-profile','following'])
           cache.invalidateQueries({queryKey:[key]});
@@ -83,21 +84,30 @@ export default function Records({section, label, role, authorId}) {
     </>;
   }
   const accounts = section === 'users';
-  const placeholder = { users:'Nome da conta', movies:'Título do filme', audit:'Ação, administrador ou ID do alvo',
+  const placeholder = { users:'Início do nome', movies:'Início do título', audit:'Ação, administrador ou ID do alvo',
     reports:'Filme ou autor' };
   return <>
-    {!authorId && <div className={styles.toolbar}>
+    {!authorId && <form className={styles.toolbar} onSubmit={e=>{
+      e.preventDefault();
+      if (!canSearch || list.isFetching) return;
+      if (search===input.trim() && page===1) list.refetch();
+      setSearch(input.trim());setPage(1);
+    }}>
       <input type="search" aria-label={'Buscar em '+label} maxLength={100} placeholder={placeholder[section]}
-        value={input} onChange={e=>{setInput(e.target.value);setPage(1);}}/>
+        value={input} onChange={e=>{setInput(e.target.value);setSearch(null);}}/>
       {filters[section] && <select aria-label={'Filtrar '+label} value={filter}
-        onChange={e=>{setFilter(e.target.value);setPage(1);}}>
+        onChange={e=>{setFilter(e.target.value);setSearch(null);}}>
         {filters[section].map(([id,name])=><option key={id} value={id}>{name}</option>)}
       </select>}
-    </div>}
-    {list.isPending ? <Skeleton height="124px"/> : list.isError ?
+      <Button type="submit" disabled={!canSearch || list.isFetching}>{section==='reports'?'Consultar fila':'Buscar'}</Button>
+    </form>}
+    {!ready ? <p role="status" className={styles.panel}>
+      {section==='reports' ? 'Escolha uma fila e clique em Consultar fila. O filtro por filme ou autor é opcional.' :
+        'Digite pelo menos dois caracteres e clique em Buscar.'}
+    </p> : list.isPending ? <Skeleton height="124px"/> : list.isError ?
       <Button onClick={()=>list.refetch()}>Tentar de novo</Button> : <>
       {!list.data.items.length && <p role="status" className={styles.panel}>
-        {section === 'reports' && !filter && !search ? 'Nenhuma denúncia pendente.' : 'Nenhum registro encontrado.'}
+        {section === 'reports' && filter==='pending' && !search ? 'Nenhuma denúncia pendente.' : 'Nenhum registro encontrado.'}
       </p>}
       {list.data.items.map(row => <article key={row.id} className={styles.row}>
         <div className={styles.identity}>

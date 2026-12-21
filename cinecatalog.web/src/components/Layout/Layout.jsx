@@ -23,7 +23,8 @@ const Layout = () => {
   const home = isActive('/');
   const fullProfile=/^\/perfil(?:\/[^/]+)?\/?$/.test(location.pathname) && !/^\/perfil\/atividade\/?$/.test(location.pathname);
   const authPage = ['/login', '/cadastro'].includes(location.pathname);
-  const fullWidth = home || fullProfile || isActive('/admin') || location.pathname.startsWith('/filme/');
+  const personal = /^\/(favoritos|quero-assistir|listas|configuracoes)\/?$/.test(location.pathname);
+  const fullWidth = home || fullProfile || personal || isActive('/admin') || location.pathname.startsWith('/filme/');
 
 
   return (
@@ -33,13 +34,7 @@ const Layout = () => {
       </header>
     <div className={`${styles.appContainer} ${home ? styles.edge : ''}`}>
 
-      {!fullWidth && !authPage && <div className="sprocket-divider" aria-hidden="true">
-        <div className="sprocket-holes">
-          {[...Array(12)].map((_, i) => (
-            <div key={i} className="sprocket-hole"></div>
-          ))}
-        </div>
-      </div>}
+      {!fullWidth && !authPage && <div className="sprocket-divider" aria-hidden="true"/>}
 
       <main className={fullWidth ? styles.homeMain : authPage ? styles.authMain : styles.main}>
         <div className={(isActive('/catalogo') || ['/termos','/privacidade','/cookies'].includes(location.pathname)) ? styles.wide : fullWidth || authPage ? undefined : 'container'}>

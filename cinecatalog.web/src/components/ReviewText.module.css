@@ -5,7 +5,7 @@
 .hidden { display:flex; align-items:center; }
 .tools { display:flex; align-items:center; min-height:44px; flex-wrap:wrap; column-gap:14px; }
 .block .more {
-  font:600 .9rem/1.35 var(--font-body); color:#a7b5ff; padding:0;
+  font:600 .9rem/1.35 var(--font-body); color:var(--primary-light); padding:0;
   background:none; border:0; min-height:44px; cursor:pointer; text-align:left;
 }
 .block .more:hover, .block .more:focus-visible { text-decoration:underline; text-underline-offset:3px; }

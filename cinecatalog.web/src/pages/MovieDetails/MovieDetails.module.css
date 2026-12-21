@@ -4,7 +4,7 @@
   padding: 0 0 60px;
 }
 
-.backLink { display:flex; width:fit-content; min-height:46px; align-items:center; gap:8px; color:var(--text-muted); margin-left:max(var(--gutter),calc((100% - 72rem) / 2)); }
+.backLink { display:flex; width:fit-content; min-height:46px; align-items:center; gap:8px; color:var(--text-muted); margin-left:clamp(16px,2vw,40px); }
 .backLink:hover { color:var(--text-main); }
 /* A arte panorâmica ocupa a largura disponível; a ficha continua alinhada à sinopse. */
 .banner {
@@ -157,9 +157,9 @@
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--primary-color);
-  border: 1px solid rgba(76, 95, 213, 0.2);
-  background-color: rgba(76, 95, 213, 0.05);
+  color: var(--primary-light);
+  border: 1px solid rgba(0, 123, 181, 0.2);
+  background-color: rgba(0, 123, 181, 0.05);
   padding: 4px 12px;
   border-radius: var(--border-radius-sm);
 }
@@ -358,7 +358,7 @@
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1.5px solid rgba(76, 95, 213, 0.2);
+  border: 1.5px solid rgba(0, 123, 181, 0.2);
   background-color: rgba(255, 255, 255, 0.03);
 }
 
@@ -534,9 +534,9 @@
 .playButton:hover {
   background-color: rgba(255, 255, 255, 0.2);
   border-color: var(--primary-color);
-  color: var(--primary-color);
+  color: var(--primary-light);
   transform: scale(1.1);
-  box-shadow: 0 8px 32px rgba(76, 95, 213, 0.4);
+  box-shadow: 0 8px 32px rgba(0, 123, 181, 0.4);
 }
 
 .playButton:active {
@@ -651,3 +651,6 @@
 .series strong { display:block; line-height:1.3; font-size:.91rem; overflow-wrap:anywhere; }
 .series [aria-current] small,.series a:hover strong { color:var(--accent-color); }
 .series [aria-current] img { outline:2px solid var(--primary-color); }
+.similar {margin:40px clamp(16px,2vw,40px) 0;}
+.similar .series {gap:clamp(12px,1vw,20px);}
+.similar .series li {flex:1 0 clamp(142px,13vw,236px);max-width:clamp(188px,18vw,290px);}

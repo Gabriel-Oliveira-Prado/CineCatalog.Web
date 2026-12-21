@@ -1,0 +1,101 @@
+{
+  "intent": {
+    "objective": "Organização pessoal",
+    "primary_message": "Encontre os filmes guardados e controle a sua conta.",
+    "audience": "Membros do CineCatalog",
+    "desired_action": "Escolher uma coleção ou atualizar o cadastro."
+  },
+  "concept": {
+    "creative_territory": "Biblioteca de cinema",
+    "visual_proposition": "Cartazes em toda a largura sob uma barra de coleções. Na conta, identidade à esquerda e formulários à direita.",
+    "visual_proof": "Dois cartazes por linha no celular. Nos monitores largos, mais colunas sem alongar os campos."
+  },
+  "hierarchy": {
+    "primary": "Título da página e coleção atual",
+    "secondary": "Cartazes ou formulário de cadastro",
+    "tertiary": "Busca, ordenação e atalhos",
+    "one_second_read": "Coleção selecionada ou área da conta"
+  },
+  "composition": {
+    "aspect_ratio": "responsive",
+    "grid_type": "modular",
+    "alignment_anchors": [
+      "Título e primeira coluna",
+      "Última coluna e controles"
+    ],
+    "hero": "Cartazes ou dados da conta",
+    "negative_space": "Espaçamento em múltiplos de 4px entre grupos e controles.",
+    "reading_direction": "ltr",
+    "eye_path": "Título, controles, conteúdo.",
+    "crop_logic": "Cartazes 2:3, avatar 1:1, sem distorção.",
+    "focal_points": 1
+  },
+  "typography": {
+    "class": "small-text",
+    "roles": [
+      "Título",
+      "Seção",
+      "Texto",
+      "Controle"
+    ],
+    "alignment": "Esquerda",
+    "line_break_logic": "Por palavra, sem cortar rótulos",
+    "language_direction": "ltr",
+    "exact_copy_locked": true
+  },
+  "color": {
+    "roles": [
+      "background",
+      "primary-text",
+      "accent"
+    ],
+    "accent_strategy": "Azul para ação e seleção, vermelho para remoção, cinza para cancelar.",
+    "contrast_target": "4.5:1 no texto comum; seleção também tem sublinhado.",
+    "value_structure": "Hierarquia por tamanho e peso."
+  },
+  "lighting": {
+    "motivation": "Interface plana, sem sombras"
+  },
+  "materials": [],
+  "effects": [],
+  "style_families": [
+    "CineCatalog"
+  ],
+  "brand_rules": [],
+  "observed_patterns": [],
+  "inferred_choices": [],
+  "restraints": [
+    "no decorative effects without a communication, hierarchy, depth, material, or brand job"
+  ],
+  "heuristic_exceptions": [
+    {
+      "heuristic": "margins",
+      "reason": "O pedido de 100% de largura substitui a margem genérica de 6-8%. Validar sem rolagem horizontal."
+    }
+  ],
+  "DesignSignalPacket": {
+    "composition_state": {
+      "grid": "auto-fill; mobile 2; settings 1:3",
+      "anchors": {
+        "left": "clamp(16px,2vw,40px)",
+        "right": "100% - gutter"
+      },
+      "negative_space_ratio": "4% na horizontal no desktop, limitado a 80 px"
+    },
+    "brand_state": {
+      "explicit": [
+        "#007BB5",
+        "CineCatalog",
+        "CC"
+      ],
+      "observed": [
+        "Fundo #0A0D14",
+        "Contraste entre Cine e Catalog"
+      ],
+      "direction": "Dois arcos concêntricos com abertura de projeção. Cortes diagonais na película e no ponto do i.",
+      "clearspace": "Meia altura do símbolo em composições livres.",
+      "warnings": [],
+      "vetoes": []
+    }
+  }
+}
