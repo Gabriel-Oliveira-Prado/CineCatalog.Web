@@ -37,7 +37,7 @@ O catálogo permite avançar, voltar, escolher um número ou saltar para uma pá
 
 **Ver detalhes** abre a ficha. Use o botão de reprodução na ficha para consultar as plataformas. Filmes semelhantes aparecem abaixo das avaliações. **Adicionar à lista** no destaque salva em Quero assistir. Na ficha, **Já vi** registra uma visualização sem atribuir nota. A marca em tom de ameixa é independente do marcador amarelo de Quero assistir e das listas personalizadas.
 
-Use **Ver todos** em Favoritos em destaque para abrir o restante da coleção. As recomendações são públicas e escolhidas manualmente (até oito). O calendário do titular resume ações dos últimos 365 dias; visitantes veem somente avaliações públicas. O tempo estimado soma títulos avaliados e favoritos visíveis sem duplicar filmes. Comentários podem ser ordenados por data.
+Use **Ver todos** em Favoritos em destaque para abrir o restante da coleção. Em **Escolher recomendações**, selecione até oito cartazes em alta ou busque pelo título. O botão **+** adiciona e o **×** retira um filme. Só **Salvar recomendações** publica a seleção. O calendário do titular resume ações dos últimos 365 dias; visitantes veem somente avaliações públicas. O tempo estimado soma títulos avaliados e favoritos visíveis sem duplicar filmes. Comentários podem ser ordenados por data.
 
 ### Painel administrativo
 
@@ -87,9 +87,9 @@ Escolha **S, A, B, C, D ou F**, da maior para a menor. O catálogo filtra pela l
 
 ### Tier list do perfil
 
-Em [Perfil](http://localhost:8088/perfil) → **Filmes avaliados**, a fileira indica a nota que você deu. A letra abaixo de cada cartaz mostra a **média geral**. Se você deu S a um filme com média A, ele fica na fileira S. Ao visitar outro perfil, as fileiras seguem as notas daquela pessoa.
+Em [Perfil](http://localhost:8088/perfil) → **Filmes avaliados**, a fileira indica a nota que você deu. O selo no canto inferior direito de cada cartaz mostra a **média geral**. Se você deu S a um filme com média A, ele fica na fileira S. Ao visitar outro perfil, as fileiras seguem as notas daquela pessoa.
 
-<img src="docs/screenshots/perfil-tier-list.jpg" width="600" alt="Doze filmes agrupados de S a F, com a média geral abaixo de cada cartaz" />
+<img src="docs/screenshots/perfil-tier-list.jpg" width="600" alt="Doze filmes agrupados de S a F, com a média geral sobre cada cartaz" />
 
 Clique, toque ou pressione Enter em um cartaz da tier list para comparar as duas notas, consultar a quantidade de avaliações e ler o comentário. Spoilers ficam ocultos até você escolher revelá-los.
 
@@ -104,6 +104,8 @@ Cada fileira traz até oito títulos recentes daquela nota. Arraste para o lado 
 *Demonstração com cartazes do catálogo e avaliações fictícias.*
 
 ### Listas e comunidade
+
+- Em [Listas personalizadas](http://localhost:8088/listas), abra **Ordenar filmes** numa lista com pelo menos dois filmes. Arraste pela alça ou use as setas. **Salvar ordem** também atualiza a sequência no perfil se a lista for pública. Cancelar descarta as mudanças. Novos filmes entram no fim.
 
 - Na ficha de um filme, use **Adicionar à lista** para escolher uma lista ou criar uma já com esse filme. Em [Listas personalizadas](http://localhost:52011/listas) você pode renomear, remover títulos ou excluir a lista. A lista começa privada. **Exibir no perfil** publica o nome e todos os filmes atuais e futuros. **Retirar do perfil** oculta a lista sem perder seus filmes. O perfil só mostra a seção quando há listas publicadas.
 - Em [Meu perfil](http://localhost:52011/perfil), use **Escolher destaques** para selecionar até quatro favoritos na ordem desejada. Eles seguem a visibilidade dos favoritos em Preferências. Desfavoritar um filme também tira seu destaque.
@@ -126,4 +128,4 @@ Em [Preferências de cookies](http://localhost:52011/cookies), a pessoa pode aut
 
 No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou abra a engrenagem para acessar as configurações da conta. Nos filmes avaliados, compare a nota do perfil com a média geral. Nos favoritos, a letra indica a média do filme.
 
-A capa horizontal (4:1) pode ser trocada pelo titular no perfil. Em **Configurações → Preferências**, defina a visibilidade dos favoritos. A atividade só carrega a categoria aberta; os retratos do elenco são buscados ao expandir a ficha do filme. A análise opcional de comportamento é própria, sem dependência do Clarity: o relatório administrativo de cliques e sequências está documentado no README da API.
+A capa horizontal (4:1) pode ser trocada pelo titular no perfil. Em **Configurações → Preferências**, defina a visibilidade dos favoritos. [Minha atividade](http://localhost:8088/perfil/atividade) só carrega a categoria aberta e usa cursores de 20 em 20 itens para navegar pelo histórico. As pesquisas recentes continuam limitadas às 20 últimas; os retratos do elenco são buscados ao expandir a ficha do filme. A análise opcional de comportamento é própria, sem dependência do Clarity: o relatório administrativo de cliques e sequências está documentado no README da API.

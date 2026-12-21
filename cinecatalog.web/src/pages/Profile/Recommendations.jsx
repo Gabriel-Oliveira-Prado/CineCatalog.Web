@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
-import { X, Plus } from 'lucide-react';
+import { X, Plus, Film } from 'lucide-react';
 import { Button } from '../../components/ui';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import api from '../../services/api';
@@ -9,6 +9,24 @@ import { useDebounce } from '../../hooks/useDebounce';
 import styles from './SocialProfile.module.css';
 import shared from '../Community/Community.module.css';
 import ui from './Curation.module.css';
+
+function PickCard({movie, chosen, onClick}) {
+  const [failed,setFailed]=useState(false);
+  const name = [movie.title, movie.releaseYear].filter(Boolean).join(' ');
+  return <button type="button" className={ui.movie} onClick={onClick}
+    aria-label={(chosen ? 'Retirar ' : 'Adicionar ')+name} title={name}>
+    <span className={ui.art}>
+      {movie.imageUrl && !failed
+        ? <img src={movie.imageUrl.replace('/t/p/w500/','/t/p/w185/')} loading="lazy" alt="" onError={()=>setFailed(true)}/>
+        : <Film size={26} aria-hidden/>}
+      <span className={chosen ? ui.remove : ui.add}>
+        {chosen ? <X size={17} aria-hidden/> : <Plus size={17} aria-hidden/>}
+      </span>
+    </span>
+    <strong>{movie.title}</strong>
+    {movie.releaseYear > 0 && <small>{movie.releaseYear}</small>}
+  </button>;
+}
 
 // O usuário publica uma seleção própria, sem expor a lista de favoritos.
 function Editor({ films, close }) {
@@ -21,11 +39,18 @@ function Editor({ films, close }) {
     queryFn:async ({signal})=>(await api.get('/api/Movies/suggestions',{params:{q:term},signal})).data,
     staleTime:60_000, gcTime:0, retry:false, refetchOnWindowFocus:false,
   });
+  const trending = useQuery({
+    queryKey:['movies','home-trending'], enabled:!input.trim() && picks.length < 8,
+    queryFn:async ({signal})=>(await api.get('/api/Movies/trending',{signal})).data,
+    staleTime:60_000, retry:false, refetchOnWindowFocus:false,
+  });
+  const source = input.trim() ? search : trending;
+  const options = (source.data ?? []).filter(m=>!picks.some(p=>p.id===m.id));
   const select = useMutation({
     mutationFn:async movie => {
       if (!movie.id.startsWith('external-')) return movie;
       const {data} = await api.get('/api/Movies/external/'+movie.id.slice(9));
-      return {...movie,id:data.id};
+      return {...movie, ...data, imageUrl:data.imageUrl || movie.imageUrl};
     },
     onSuccess:movie=>{
       setPicks(list=>list.some(m=>m.id===movie.id) ? list : [...list,movie]);
@@ -44,22 +69,23 @@ function Editor({ films, close }) {
   });
   const busy = select.isPending || save.isPending;
   return <>
-    <h2>Escolher recomendações · {picks.length}/8</h2>
-    <p>Estes filmes ficam públicos no seu perfil, mesmo que seus favoritos sejam privados.</p>
+    <h2>Escolher recomendações <span aria-live="polite">{picks.length}/8</span></h2>
+    <p>As recomendações são públicas, mesmo quando seus favoritos são privados.</p>
     <fieldset disabled={busy} className={ui.picker}>
-      {picks.map(m=><button key={m.id} onClick={()=>setPicks(picks.filter(x=>x.id!==m.id))}
-        aria-label={'Retirar '+m.title}>{m.title}<X size={18} aria-hidden/></button>)}
-      {picks.length<8 && <>
-        <label htmlFor="recommend-search">Buscar filme</label>
-        <input id="recommend-search" type="search" value={input} maxLength={120}
-          placeholder="Digite um título" onChange={e=>setInput(e.target.value)}/>
-        {term.length>=2 && term===input.trim() && (search.isFetching ? <p role="status">Buscando…</p> :
-          search.isError ? <p role="alert">Busca indisponível. Tente novamente.</p> :
-          !search.data?.length ? <p>Nenhum filme encontrado.</p> : search.data.map(m=>
-            <button key={m.id} disabled={picks.some(x=>x.id===m.id)} onClick={()=>select.mutate(m)}>
-              <span>{m.title} {m.releaseYear || ''}</span><Plus size={18} aria-hidden/>
-            </button>))}
-      </>}
+      {picks.length < 8 && <input type="search" value={input} maxLength={120} aria-label="Buscar filme"
+        placeholder="Buscar filme pelo título" onChange={e=>setInput(e.target.value)}/>}
+      {!!picks.length && <div className={ui.chosen} role="group" aria-label="Filmes escolhidos">
+        {picks.map(m=><PickCard key={m.id} movie={m} chosen onClick={()=>setPicks(picks.filter(x=>x.id!==m.id))}/>)}
+      </div>}
+      {picks.length===8 ? <p role="status">Limite de oito filmes. Retire um para escolher outro.</p> :
+        input.trim().length===1 ? <p role="status">Digite pelo menos duas letras.</p> :
+        (input.trim() && input.trim()!==term) || source.isLoading ? <p role="status">Buscando filmes…</p> :
+        source.isError ? <p role="alert">Não foi possível carregar os filmes. <button onClick={()=>source.refetch()}>Tentar novamente</button></p> :
+        !options.length ? <p role="status">{input.trim()?'Nenhum outro filme encontrado.':'Busque um título para recomendar.'}</p> :
+        <div key={term} className={ui.results} role="group" aria-label={input.trim()?'Resultados da busca':'Filmes em alta'}>
+          <h3>{input.trim()?'Resultados da busca':'Em alta'}</h3>
+          {options.map(m=><PickCard key={m.id} movie={m} onClick={()=>select.mutate(m)}/>)}
+        </div>}
     </fieldset>
     <div className={shared.line}>
       <Button disabled={busy} onClick={()=>save.mutate()}>Salvar recomendações</Button>
@@ -80,7 +106,7 @@ export default function Recommendations({films,editable}) {
     </div>
     {!!films.length && <ul className={styles.posters}>{films.map(m=>
       <li key={m.id}><MovieCard movie={m}/></li>)}</ul>}
-    {editable && <dialog ref={dialog} className={shared.dialog} aria-label="Escolher recomendações" onClose={()=>setOpen(false)}>
+    {editable && <dialog ref={dialog} className={shared.dialog+' '+ui.chooser} aria-label="Escolher recomendações" onClose={()=>setOpen(false)}>
       {open && <Editor films={films} close={()=>dialog.current?.close()}/>}
     </dialog>}
   </section>;

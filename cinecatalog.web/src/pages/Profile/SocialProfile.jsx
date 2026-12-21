@@ -127,7 +127,6 @@ function ProfileView({id, user, mine}) {
     <Stats stats={data.stats}/>
     <Highlights films={data.highlights || []} editable={editable && (!directory || directory.visible('/favoritos'))}
       privateFavorites={!(data.shareFavorites ?? favorites)} favorites={favorites} page={favoritesPage} setPage={setFavoritesPage}/>
-    <Recommendations films={data.recommendations || []} editable={editable}/>
     <section className={styles.section} aria-labelledby="rated-heading">
       <div className={styles.sectionHead}>
         <h2 id="rated-heading">Filmes avaliados {!filtering && <span>{reviews.totalCount}</span>}</h2>
@@ -167,9 +166,10 @@ function ProfileView({id, user, mine}) {
       </div>
       {selected && <ReviewDialog review={selected} own={own} onClose={()=>setSelected(null)}/>}
     </section>
+    {data.activity && <ActivityCalendar days={data.activity} own={own}/>}
+    <Recommendations films={data.recommendations || []} editable={editable}/>
     {!!data.lists?.length && <PublishedLists owner={person.id} lists={data.lists}/>}
     <ProfileComments profile={data}/>
-    {data.activity && <ActivityCalendar days={data.activity} own={own}/>}
 
   </div>;
 }

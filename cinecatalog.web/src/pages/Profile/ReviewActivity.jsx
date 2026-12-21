@@ -1,5 +1,5 @@
 import { Grade } from '../../components/Grade/Grade';
-/** Apresenta o histórico privado por página, com filtro de avaliações. */
+/** Guarda apenas os cursores visitados; os registros são carregados por categoria. */
 import { useScreenDirectory } from '../../context/ScreenDirectory';
 import { useState } from 'react';
 import { ArrowLeft, Eye, Heart, Bookmark, MessageSquare, Film } from 'lucide-react';
@@ -23,17 +23,19 @@ function EventIcon({kind}) {const Icon=icons[kind]??Film;return <span className=
 export default function ReviewActivity() {
   const directory=useScreenDirectory();
   const { user } = useAuth();
-  const [page, setPage] = useState(1);
+  const [cursors, setCursors] = useState([null]);
+  const cursor = cursors.at(-1);
+  const page = cursors.length;
   const [group,setGroup]=useState(null);
   const reviewsOnly=group==='comments';
   const groups=[['films','Filmes abertos'],['watched','Assistidos'],['searches','Pesquisas recentes'],['comments','Comentários e notas'],['favorites','Favoritos'],['watchlist','Quero assistir'],['reviews','Alterações nas avaliações']];
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['review-activity', user.id, page, group], enabled:!!group,
+    queryKey: ['review-activity', user.id, group, cursor], enabled:!!group,
     gcTime:0,
     queryFn: async ({ signal }) => {
       if (group==='searches') return {items:(await api.get('/api/me/searches',{signal})).data};
-      if (group==='watched') return (await api.get('/api/me/watched',{params:{page},signal})).data;
-      return (await api.get(reviewsOnly ? '/api/Movies/me/reviews' : '/api/me/activity', { params: reviewsOnly?{page}:{page,group}, signal })).data;
+      const params = cursor ? {group, cursor} : {group};
+      return (await api.get('/api/me/activity/history', {params, signal})).data;
     },
   });
   const clear = useMutation({
@@ -48,7 +50,7 @@ export default function ReviewActivity() {
       <h1 id="activity-title" className={styles.title}>Minha atividade</h1>
       <p className={styles.subtitle}>Só você vê este histórico de visitas, listas e avaliações. As ações mais recentes aparecem primeiro.</p>
     </header>
-    {groups.map(([key,label])=><div key={key}><button className={styles.groupToggle} aria-expanded={group===key} aria-controls={'activity-'+key} onClick={()=>{setGroup(group===key?null:key);setPage(1);}}>{label}<span aria-hidden="true">{group===key?'−':'+'}</span></button>
+    {groups.map(([key,label])=><div key={key}><button className={styles.groupToggle} aria-expanded={group===key} aria-controls={'activity-'+key} onClick={()=>{setGroup(group===key?null:key);setCursors([null]);}}>{label}<span aria-hidden="true">{group===key?'−':'+'}</span></button>
     {group===key &&     <div id={'activity-'+key} className={styles.activityFeed}>
       {isLoading ? <p role="status">Carregando atividade…</p> : isError ?
         <p role="alert">Não foi possível carregar sua atividade. <button type="button" onClick={() => refetch()}>Tentar novamente</button></p>
@@ -66,10 +68,10 @@ export default function ReviewActivity() {
             <small>{reviewsOnly ? <Grade value={item.rating}/> : item.kind==='watched'?'Assistido':action[item.kind]}{item.activityAt && <> · <ReviewTimestamp value={item.activityAt} withTime/></>}</small>
             {reviewsOnly && item.comment && <ReviewText review={item}/>}</div>
           </li>)}</ul> : <p>{page === 1 ? 'Nenhuma atividade registrada ainda.' : 'Não há mais atividades nesta página.'}</p>}
-      {(page > 1 || data?.hasNextPage) && <nav className={styles.activityNav} aria-label="Páginas de atividade">
-        <Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Anterior</Button>
-        <span>Página {page}</span>
-        <Button variant="secondary" disabled={!data?.hasNextPage} onClick={() => setPage(page + 1)}>Próxima</Button>
+      {(page > 1 || data?.nextCursor) && <nav className={styles.activityNav} aria-label="Páginas de atividade">
+        <Button variant="secondary" disabled={page === 1 || isLoading} onClick={() => setCursors(cursors.slice(0, -1))}>Anterior</Button>
+        <span aria-live="polite">Página {page}</span>
+        <Button variant="secondary" disabled={!data?.nextCursor} onClick={() => setCursors([...cursors, data.nextCursor])}>Próxima</Button>
       </nav>}
     </div>}</div>)}
   </section>;

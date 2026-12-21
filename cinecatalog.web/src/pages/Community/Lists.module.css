@@ -12,7 +12,7 @@
 .private {margin-bottom:18px;}
 .shelf {margin-bottom:28px;min-width:0;}
 .shelf + .shelf {padding-top:20px; border-top:1px solid var(--line);}
-.row {justify-content:space-between;margin-bottom:16px;}
+.row {flex-wrap:wrap;justify-content:space-between;margin-bottom:16px;}
 .row h2 {min-width:0;}
 .row h2 button {width:100%;background:none;color:var(--text-main);border:0;cursor:pointer;
   font:800 clamp(1.1rem,1.6vw,1.45rem)/1.3 var(--font-body);text-align:left;min-height:44px;}
@@ -26,13 +26,31 @@
 @media(max-width:1080px){.create {width:100%;}}
 @media(max-width:800px){
   .manage {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));}
-  .manage button:first-child {grid-column:1/-1;}
+  .manage:not(:has(dialog)) > button:first-child {grid-column:1/-1;}
   .shelf form {grid-template-columns:repeat(2,minmax(0,1fr));}
   .shelf form input {grid-column:1/-1;}
   .row {align-items:stretch; flex-direction:column;gap:6px;}
-  .manage button {flex:1; padding:6px; font-size:.82rem;}
+  .manage > button {flex:1; padding:6px; font-size:.82rem;}
   .row small {margin-left:auto;}
   .remove {padding-inline:4px;font-size:.8rem;}
   .create button {padding:8px 12px;font-size:.88rem;}
   .create form input {font-size:.88rem;}
+}
+.order ol {list-style:none; max-height:48dvh; overflow:auto; overscroll-behavior:contain;}
+.order li {display:flex; gap:6px; align-items:center; padding:6px 0; border-bottom:1px solid #344059;}
+.order li.drop {background:#15384d;outline:2px solid var(--primary-light);outline-offset:-2px;}
+.order img {flex:none; object-fit:cover;}
+.order strong {font-size:.95rem; flex:1; min-width:0; overflow-wrap:anywhere;}
+.handle {display:flex; align-items:center; align-self:stretch; min-width:44px; gap:4px; color:var(--text-muted); cursor:grab; touch-action:none; user-select:none;}
+.handle:active {cursor:grabbing;}
+.order li button {width:44px;height:44px;flex:none;display:grid;place-items:center;background:var(--primary-color);color:var(--text-main);border:0;cursor:pointer;}
+.order li button[aria-disabled=true] {opacity:.4;cursor:default;}
+.order button:focus-visible {outline:2px solid currentColor;outline-offset:-3px;}
+.notice {font-size:.85rem; color:var(--text-muted); margin-top:8px;}
+@media(max-width:440px){
+  .order.order {padding:12px;}
+  .order strong {font-size:.82rem;}
+  .order li {gap:4px;}
+  .order li img {width:30px;height:45px;}
+  .order > div:last-child button {flex:auto; padding-inline:8px;font-size:.85rem;}
 }

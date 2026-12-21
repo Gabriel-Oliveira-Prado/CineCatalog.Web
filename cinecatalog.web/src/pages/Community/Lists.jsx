@@ -12,6 +12,7 @@ import styles from './Community.module.css';
 import PersonalPage from '../../components/PersonalPage/PersonalPage';
 import library from '../Favorites/Favorites.module.css';
 import ui from './Lists.module.css';
+import ListOrder from './ListOrder';
 
 const path = '/api/me/lists';
 function useLists() {
@@ -134,6 +135,7 @@ export default function Lists() {
               <small>{total} {total===1?'filme':'filmes'}</small>
             </button></h2>
             <div className={ui.manage}>
+              {total>1 && <ListOrder list={list} change={change} reload={query.refetch}/>}
               <Button size="sm" disabled={change.isPending} variant={list.isPublic?'secondary':'primary'}
                 leftIcon={list.isPublic?<Globe size={16} aria-hidden/>:<LockKeyhole size={16} aria-hidden/>}
                 onClick={()=>publish(list)}>{list.isPublic?'Retirar do perfil':'Exibir no perfil'}</Button>
