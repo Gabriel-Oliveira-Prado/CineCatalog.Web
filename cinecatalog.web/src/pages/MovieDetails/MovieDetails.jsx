@@ -8,6 +8,7 @@ import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tansta
 import FilmSeries from './FilmSeries';
 import ErrorPage from '../NotFound/NotFound';
 import ReviewText from '../../components/ReviewText';
+import CompactCount from '../../components/CompactCount';
 import { ListPicker } from '../Community/Lists';
 import { Clock, Calendar, Film, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
 import { confirmAction } from '../../utils/confirmAction';
@@ -385,7 +386,7 @@ const MovieDetails = () => {
                 <div className={styles.scoreWrapper}>
                   <span>Média geral</span>
                   <Grade value={movie.averageRating} label="Nota média"/>
-                  <span>{movie.reviewsCount} {movie.reviewsCount === 1 ? 'avaliação' : 'avaliações'}</span>
+                  <CompactCount value={movie.reviewsCount} singular="avaliação" plural="avaliações"/>
                 </div>
                 {userReview && <div className={styles.scoreWrapper}>
                   Sua nota <Grade value={userReview.rating} label="Sua nota"/>

@@ -31,11 +31,11 @@ A [matriz de UX](docs/ux.md) descreve as 20 decisões de interação e como conf
 - `npm run storybook` abre o servidor local na porta 6006. `npm run build-storybook` gera o catálogo estático. Há exemplos de formulário, confirmação visual de ações, spoiler e notas por letra.
 - SweetAlert2 continua nas confirmações. Cancelar é cinza, ações destrutivas são vermelhas e as principais são azuis.
 
-O catálogo permite avançar, voltar, escolher um número ou saltar para uma página pelo seletor. Na [área pessoal](docs/design/README.md), Favoritos e Quero assistir filtram e ordenam os títulos já carregados. Em Listas, recolha as coleções que não deseja ver.
+O catálogo permite avançar, voltar, escolher um número ou saltar para uma página pelo seletor. Na [área pessoal](docs/design/README.md), Favoritos e Quero assistir filtram e ordenam os títulos já carregados. Em Playlists, recolha as coleções que não deseja ver.
 
 ### Perfil e descoberta
 
-**Ver detalhes** abre a ficha. Use o botão de reprodução na ficha para consultar as plataformas. Filmes semelhantes aparecem abaixo das avaliações. **Adicionar à lista** no destaque salva em Quero assistir. Na ficha, **Já vi** registra uma visualização sem atribuir nota. A marca em tom de ameixa é independente do marcador amarelo de Quero assistir e das listas personalizadas.
+**Ver detalhes** abre a ficha. Use o botão de reprodução na ficha para consultar as plataformas. Filmes semelhantes aparecem abaixo das avaliações. **Adicionar à lista** no destaque salva em Quero assistir. Na ficha, **Já vi** registra uma visualização sem atribuir nota. A marca em tom de ameixa é independente do marcador amarelo de Quero assistir e das playlists.
 
 Use **Ver todos** em Favoritos em destaque para abrir o restante da coleção. Em **Escolher recomendações**, selecione até oito cartazes em alta ou busque pelo título. O botão **+** adiciona e o **×** retira um filme. Só **Salvar recomendações** publica a seleção. O calendário do titular resume ações dos últimos 365 dias; visitantes veem somente avaliações públicas. O tempo estimado soma títulos avaliados e favoritos visíveis sem duplicar filmes. Comentários podem ser ordenados por data.
 
@@ -103,11 +103,11 @@ Cada fileira traz até oito títulos recentes daquela nota. Arraste para o lado 
 
 *Demonstração com cartazes do catálogo e avaliações fictícias.*
 
-### Listas e comunidade
+### Playlists e comunidade
 
-- Em [Listas personalizadas](http://localhost:8088/listas), abra **Ordenar filmes** numa lista com pelo menos dois filmes. Arraste pela alça ou use as setas. **Salvar ordem** também atualiza a sequência no perfil se a lista for pública. Cancelar descarta as mudanças. Novos filmes entram no fim.
+- Em [Playlists](http://localhost:8088/listas), abra **Ordenar filmes** numa playlist com pelo menos dois filmes. Arraste pela alça ou use as setas. **Salvar ordem** também atualiza a sequência no perfil se a playlist for pública. Cancelar descarta as mudanças. Novos filmes entram no fim.
 
-- Na ficha de um filme, use **Adicionar à lista** para escolher uma lista ou criar uma já com esse filme. Em [Listas personalizadas](http://localhost:52011/listas) você pode renomear, remover títulos ou excluir a lista. A lista começa privada. **Exibir no perfil** publica o nome e todos os filmes atuais e futuros. **Retirar do perfil** oculta a lista sem perder seus filmes. O perfil só mostra a seção quando há listas publicadas.
+- Na ficha de um filme, use **Adicionar à playlist** para escolher uma playlist ou criar uma já com esse filme. Em [Playlists](http://localhost:8088/listas) você pode renomear, remover títulos ou excluir a playlist. A playlist começa privada. **Exibir no perfil** publica o nome e todos os filmes atuais e futuros. **Retirar do perfil** oculta a playlist sem perder seus filmes. O perfil só mostra a seção quando há playlists publicadas.
 - Em [Meu perfil](http://localhost:52011/perfil), use **Escolher destaques** para selecionar até quatro favoritos na ordem desejada. Eles seguem a visibilidade dos favoritos em Preferências. Desfavoritar um filme também tira seu destaque.
 - Abra o perfil de quem publicou uma avaliação e clique em **Seguir**. [Seguindo](http://localhost:52011/seguindo) reúne as avaliações mais recentes dessas pessoas. Para parar de acompanhar alguém, abra o perfil e use **Deixar de seguir**.
 - Em **Últimos comentários**, use **Ler mais** para expandir o texto e **Mostrar mais** para carregar mais quatro comentários. Ao escrever ou editar uma avaliação, marque **Este comentário contém spoiler**. O comentário continua público, mas só é exibido após o leitor pedir para vê-lo.

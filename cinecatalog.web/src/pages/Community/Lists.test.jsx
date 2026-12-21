@@ -9,7 +9,7 @@ import Lists from './Lists';
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { id:'ana' } }) }));
 vi.mock('sweetalert2', () => ({ default:{ fire:vi.fn() } }));
 
-it('exclui uma lista apenas após confirmar no SweetAlert2, mantendo o nome como texto', async () => {
+it('exclui uma playlist apenas após confirmar no SweetAlert2, mantendo o nome como texto', async () => {
   const client = new QueryClient();
   const list = { id:'lista-1', name:'Sábado <3', movies:[] };
   const get = vi.spyOn(api, 'get').mockResolvedValue({data:[list]});
@@ -17,7 +17,7 @@ it('exclui uma lista apenas após confirmar no SweetAlert2, mantendo o nome como
   Swal.fire.mockResolvedValueOnce({isConfirmed:false}).mockResolvedValueOnce({isConfirmed:true});
   try {
     render(<MemoryRouter><QueryClientProvider client={client}><Lists/></QueryClientProvider></MemoryRouter>);
-    const button = await screen.findByRole('button', {name:'Excluir lista'});
+    const button = await screen.findByRole('button', {name:'Excluir playlist'});
     fireEvent.click(button);
     await waitFor(() => expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({
       text:expect.stringContaining(list.name), showCancelButton:true, focusCancel:true,

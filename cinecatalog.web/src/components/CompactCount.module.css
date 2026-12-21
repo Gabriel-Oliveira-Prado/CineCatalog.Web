@@ -1,0 +1,12 @@
+.count { position:relative; display:inline-block; white-space:nowrap; }
+.trigger {
+  border:0; padding:0; min-height:24px; font:inherit; color:inherit; background:none;
+  cursor:help; text-decoration:underline dotted; text-underline-offset:.22em;
+}
+.tip {
+  position:absolute; z-index:3; bottom:calc(100% + 5px); left:50%; transform:translateX(-50%);
+  font:600 .875rem/1.4 var(--font-body);
+  color:var(--text-main); background:var(--surface-color); border:1px solid var(--text-muted);
+  padding:6px 10px; border-radius:4px; white-space:nowrap;
+}
+.tip::after {content:""; position:absolute; inset:100% 0 auto; height:6px;}

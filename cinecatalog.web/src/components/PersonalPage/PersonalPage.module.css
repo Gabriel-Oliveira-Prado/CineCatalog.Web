@@ -29,7 +29,6 @@
   .bar nav {gap:8px; justify-content:space-between;}
   .bar a {gap:6px; font-size:.83rem;}
   .bar svg {width:16px;}
-  .long {display:none;}
   .heading {gap:8px 12px;}
   .heading > span {font-size:.84rem;}
 }

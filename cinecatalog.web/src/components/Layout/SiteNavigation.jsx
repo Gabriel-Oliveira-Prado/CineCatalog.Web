@@ -12,7 +12,7 @@ import { useScreenDirectory } from '../../context/ScreenDirectory';
 // Navegação comum às telas: pesquisa, atalhos autorizados e gaveta lateral.
 const links = [['/', 'Início', Home], ['/catalogo','Catálogo', Film]];
 const account = [['/perfil','Meu perfil',User],['/favoritos','Favoritos',Heart],['/quero-assistir','Quero assistir',Bookmark],
-  ['/listas','Listas personalizadas',ListVideo],['/configuracoes','Configurações',Settings],['/admin','Administração',Shield]];
+  ['/listas','Playlists',ListVideo],['/configuracoes','Configurações',Settings],['/admin','Administração',Shield]];
 export default function SiteNavigation() {
   const {isAuthenticated,user} = useAuth();
   const directory=useScreenDirectory();

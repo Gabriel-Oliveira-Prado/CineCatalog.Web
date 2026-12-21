@@ -7,14 +7,41 @@ import { slugify } from '../../utils/slugify';
 import { useDesktopPointer } from '../../hooks/useDesktopPointer';
 import styles from './Home.module.css';
 import { ArtPlaceholder } from './FeaturedSkeleton';
+import { featuredFocus } from './featuredFocus';
 
-function FeaturedArt({ art, poster, onFailure }) {
+function FeaturedArt({ art, poster, crossOrigin, onFailure }) {
   const [ready, setReady] = useState(false);
+  const image = useRef(null);
+  useEffect(() => {
+    const element = image.current;
+    let revision = 0;
+    let timer;
+    function position() {
+      const current = ++revision;
+      const src = element.currentSrc;
+      featuredFocus(element).catch(() => '').then(focus => {
+        if (current === revision && src === element.currentSrc) element.style.objectPosition = focus;
+      });
+    }
+    element.addEventListener('load', position);
+    if (element.complete && element.naturalWidth) position();
+    const resize = window.ResizeObserver && new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(position, 150);
+    });
+    resize?.observe(element);
+    return () => {
+      revision++;
+      clearTimeout(timer);
+      resize?.disconnect();
+      element.removeEventListener('load', position);
+    };
+  }, []);
   return <>
     {!ready && <ArtPlaceholder/>}
     <picture>
       {poster && <source media="(max-width: 700px) and (orientation: portrait)" srcSet={poster} />}
-      <img className={styles.featuredBackground} src={art} alt="" decoding="async" fetchPriority="high"
+      <img ref={image} className={styles.featuredBackground} crossOrigin={crossOrigin} src={art} alt="" decoding="async" fetchPriority="high"
         onLoad={() => setReady(true)} onError={onFailure}/>
     </picture>
   </>;
@@ -39,6 +66,9 @@ export default function Featured({ movies, signedIn = false, showList = true }) 
   const poster = !failed[movie.imageUrl] && movie.imageUrl;
   const backdrop = !failed[movie.backdropUrl] && movie.backdropUrl;
   const art = backdrop || poster;
+  // Se o servidor não permite leitura pelo canvas, mantenha a imagem com o recorte do CSS.
+  const [plainImages, setPlainImages] = useState({});
+  const crossOrigin = plainImages[art] ? undefined : 'anonymous';
 
   useEffect(() => {
     if (count < 2 || paused || hover || open || focused) return;
@@ -55,7 +85,7 @@ export default function Featured({ movies, signedIn = false, showList = true }) 
     <section aria-label="Filmes em destaque" className={styles.featured}>
       {art && <div aria-hidden="true" className={styles.ambient}><picture>
         {poster && <source media="(max-width:700px) and (orientation:portrait)" srcSet={poster}/>}
-        <img src={art} alt="" decoding="async"/>
+        <img crossOrigin={crossOrigin} src={art} alt="" decoding="async"/>
       </picture></div>}
       <article className={`${styles.featuredCard} ${visible ? styles.revealed : ''}`}
         onPointerOver={e => { if (desktop && e.pointerType === 'mouse') setHover(!controls.current?.contains(e.target)); }}
@@ -68,8 +98,9 @@ export default function Featured({ movies, signedIn = false, showList = true }) 
           if (desktop || e.relatedTarget) setOpen(false);
         }}
         onKeyDown={e => { if (e.key === 'Escape' && visible) { reveal.current.focus(); setHover(false); setOpen(false); } }}>
-        {art && <FeaturedArt key={JSON.stringify([art,poster])} art={art} poster={poster}
+        {art && <FeaturedArt key={JSON.stringify([art,poster,crossOrigin])} art={art} poster={poster} crossOrigin={crossOrigin}
           onFailure={e => {
+            if (crossOrigin) { setPlainImages(previous => ({...previous, [art]: true})); return; }
             const current = e.currentTarget.currentSrc || e.currentTarget.src;
             const failedUrl = [poster, backdrop].find(url => url && new URL(url, document.baseURI).href === current);
             setFailed(previous => ({...previous, [failedUrl || art]: true}));

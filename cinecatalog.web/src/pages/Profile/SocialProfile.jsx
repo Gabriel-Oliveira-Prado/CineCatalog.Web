@@ -1,4 +1,5 @@
 import { GradeOptions } from '../../components/Grade/Grade';
+import CompactCount from '../../components/CompactCount';
 import ErrorPage from '../NotFound/NotFound';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
@@ -46,18 +47,18 @@ function PublishedList({ owner, listId }) {
   if (query.isPending) return <p role="status">Carregando filmes…</p>;
   if (query.isError) return <Button onClick={()=>query.refetch()}>Tentar novamente</Button>;
   return <>
-    {query.data.items.length === 0 ? <p>Não há filmes disponíveis nesta lista.</p> :
+    {query.data.items.length === 0 ? <p>Não há filmes disponíveis nesta playlist.</p> :
       <ul className={styles.reviewGrid}>
         {query.data.items.map(movie=><li key={movie.id}><MovieCard movie={movie}/></li>)}
       </ul>}
-    <Pages result={query.data} page={page} setPage={setPage} label="Páginas da lista"/>
+    <Pages result={query.data} page={page} setPage={setPage} label="Páginas da playlist"/>
   </>;
 }
 
 function PublishedLists({ owner, lists }) {
   const [open, setOpen] = useState(null);
   return <section className={styles.section} aria-labelledby="lists-heading">
-    <h2 id="lists-heading">Listas <span>{lists.length}</span></h2>
+    <h2 id="lists-heading">Playlists <span>{lists.length}</span></h2>
     {lists.map(list=><div className={styles.published} key={list.id}>
       <button type="button" aria-expanded={open===list.id}
         onClick={()=>setOpen(open===list.id ? null : list.id)}>
@@ -129,7 +130,7 @@ function ProfileView({id, user, mine}) {
       privateFavorites={!(data.shareFavorites ?? favorites)} favorites={favorites} page={favoritesPage} setPage={setFavoritesPage}/>
     <section className={styles.section} aria-labelledby="rated-heading">
       <div className={styles.sectionHead}>
-        <h2 id="rated-heading">Filmes avaliados {!filtering && <span>{reviews.totalCount}</span>}</h2>
+        <h2 id="rated-heading">Filmes avaliados {!filtering && <CompactCount value={reviews.totalCount}/>}</h2>
         <div className={styles.reviewTools}>
           <label className={styles.filter}>Filtrar por nota
             <select value={grade} onChange={e=>filterGrade(e.target.value)}>

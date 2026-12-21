@@ -1,4 +1,5 @@
 import { Grade } from '../../components/Grade/Grade';
+import { formatCount } from '../../utils/count';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import api from '../../services/api';
@@ -31,7 +32,7 @@ export function Stats({ stats }) {
   const minutes = stats.minutes % 60;
   const time = [hours && hours + 'h', minutes && minutes + 'min'].filter(Boolean).join(' ');
   const metrics = [
-    ['Filmes avaliados', stats.rated, 'Cada filme com nota conta uma vez, mesmo que a avaliação seja editada.'],
+    ['Filmes avaliados', formatCount(stats.rated).short, formatCount(stats.rated).exact + ' no total. Cada filme com nota conta uma vez, mesmo que a avaliação seja editada.'],
     ['Nota média', stats.rated ? <Grade value={stats.average} label="Nota média"/> : 'Sem notas',
       'Média de todas as notas dadas por este perfil, arredondada para a letra mais próxima.'],
     ['Tempo assistido estimado', time || 'Sem duração',

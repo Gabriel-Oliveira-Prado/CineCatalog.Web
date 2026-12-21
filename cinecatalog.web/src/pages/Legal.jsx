@@ -5,7 +5,7 @@ import styles from './Legal.module.css';
 
 // Documentos próprios do CineCatalog: cada seção tem endereço direto e descreve recursos disponíveis.
 const terms = [
-  ['O serviço', <>O CineCatalog é um catálogo para descobrir filmes, organizar listas e publicar avaliações. Não hospedamos os filmes nem vendemos assinaturas das plataformas indicadas.</>],
+  ['O serviço', <>O CineCatalog é um catálogo para descobrir filmes, organizar playlists e publicar avaliações. Não hospedamos os filmes nem vendemos assinaturas das plataformas indicadas.</>],
   ['Sua conta', <>Use um nome e e-mail próprios, mantenha a senha em sigilo e revise os dados nas configurações. Não use a identidade de outra pessoa nem tente acessar contas ou áreas sem autorização.</>],
   ['Avaliações e convivência', <>Publique comentários de sua autoria. Não compartilhe dados pessoais de terceiros, ameaças, spam ou material que você não tem direito de publicar. Você pode editar ou apagar a sua avaliação na página do filme.</>],
   ['Créditos e disponibilidade', <>Imagens e fichas vêm do <a href="https://www.themoviedb.org/">TMDB</a>. As opções de “Onde assistir” podem mudar conforme o país e a data. Confira catálogo, preço e condições no próprio serviço antes de assinar.</>],
@@ -14,8 +14,8 @@ const terms = [
 const privacy = [
   ['Conta e autenticação', <>Usamos seu nome, e-mail e informações de autenticação para manter sua conta. O e-mail não é exibido no perfil público. Cookies essenciais identificam e renovam sua sessão.</>],
   ['O que outras pessoas veem', <>Seu nome, foto, capa, bio, número de seguidores, notas e comentários aparecem no perfil público. Quem segue você também pode ver suas avaliações em Seguindo. O aviso de spoiler oculta o texto até o clique, mas não torna o comentário privado. Favoritos e destaques só ficam públicos se você habilitar essa opção em Preferências.</>],
-  ['O que fica privado', <>Listas personalizadas começam privadas. Em Listas personalizadas, “Exibir no perfil” torna públicos o nome e os filmes atuais e futuros da lista. Use “Retirar do perfil” para ocultá-la novamente. Só você pode consultar Quero assistir, o histórico de atividade e a relação de perfis que segue. Você pode deixar de seguir alguém pelo perfil dessa pessoa.</>],
-  ['Histórico e listas', <>Ao usar uma conta, registramos os filmes que você abre, as alterações nas listas e as avaliações para compor Minha atividade. Não inclua dados sensíveis em comentários públicos.</>],
+  ['O que fica privado', <>As playlists começam privadas. Em Playlists, “Exibir no perfil” torna públicos o nome e os filmes atuais e futuros da playlist. Use “Retirar do perfil” para ocultá-la novamente. Só você pode consultar Quero assistir, o histórico de atividade e a relação de perfis que segue. Você pode deixar de seguir alguém pelo perfil dessa pessoa.</>],
+  ['Histórico e playlists', <>Ao usar uma conta, registramos os filmes que você abre, as alterações nas playlists e as avaliações para compor Minha atividade. Não inclua dados sensíveis em comentários públicos.</>],
   ['Serviços externos', <>O navegador busca capas nos servidores de imagens e fontes no Google Fonts. Esses serviços recebem dados técnicos da conexão, como o endereço IP. O player de trailer só é carregado após você permitir mídia externa nas <Link to="/cookies">preferências de cookies</Link>.</>],
   ['Avaliações e moderação', <>O comentário da sua avaliação é público. Participantes podem denunciá-lo à moderação, que pode remover o texto sem apagar sua nota.</>],
   ['Diagnóstico opcional', <>Com a análise autorizada, o PostHog pode receber eventos de visita e o Sentry, falhas de exibição na página inicial e no catálogo sem busca. Os eventos não incluem sua avaliação ou termos pesquisados. Esses provedores recebem dados técnicos da conexão e têm retenção própria.</>],

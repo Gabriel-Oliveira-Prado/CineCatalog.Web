@@ -509,6 +509,16 @@
     font-size: .85rem;
     font-weight: 500;
   }
+
+  /* No celular o total exato ocupa a linha do contador, sem cobrir as notas. */
+  .scoreWrapper:first-child:not(:only-child) [role="tooltip"] {
+    top: 3px;
+    bottom: auto;
+    min-width: 100%;
+    width: max-content;
+    padding: 1px 5px;
+    pointer-events: none;
+  }
 }
 
 /* Play/Assistir Button */

@@ -6,7 +6,7 @@ import styles from './PersonalPage.module.css';
 const sections = [
   ['/favoritos', 'Favoritos', Heart],
   ['/quero-assistir', 'Quero assistir', Bookmark],
-  ['/listas', 'Listas personalizadas', ListVideo],
+  ['/listas', 'Playlists', ListVideo],
 ];
 
 // Apenas a página ativa consulta os dados; a navegação respeita a permissão da conta.
@@ -26,7 +26,7 @@ export default function PersonalPage({ title, summary, tools, collection = false
         <nav aria-label="Coleções de filmes">
           {sections.filter(([path])=>visible(path)).map(([path,name,Icon])=>
             <NavLink key={path} to={path} aria-label={name}>
-              <Icon size={19} aria-hidden/>{path==='/listas' ? <span>Listas<span className={styles.long}> personalizadas</span></span> : name}
+              <Icon size={19} aria-hidden/>{name}
             </NavLink>)}
         </nav>
         {tools}

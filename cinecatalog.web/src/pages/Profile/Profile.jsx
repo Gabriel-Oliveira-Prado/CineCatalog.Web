@@ -163,7 +163,7 @@ const Profile = () => {
     })) return;
     if (await confirmAction({
       title: 'Tem certeza absoluta?',
-      text: 'Todos os seus comentários, favoritos e listas serão apagados para sempre.',
+      text: 'Todos os seus comentários, favoritos e playlists serão apagados para sempre.',
       confirm: 'Excluir conta permanentemente',
     })) deleteAccountMutation.mutate();
   };
@@ -263,7 +263,7 @@ const Profile = () => {
         </section>
         <section className={styles.danger} aria-labelledby="delete-account">
           <div><h2 id="delete-account">Zona de perigo</h2>
-            <p>Excluir a conta apaga permanentemente suas avaliações, listas e favoritos.</p>
+            <p>Excluir a conta apaga permanentemente suas avaliações, playlists e favoritos.</p>
           </div>
           <Button variant="danger" onClick={handleDeleteAccount}
             isLoading={deleteAccountMutation.isPending} leftIcon={<Trash2 size={17} aria-hidden/>}>

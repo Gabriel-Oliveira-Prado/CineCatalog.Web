@@ -19,7 +19,9 @@
   color:#0a101c;
 }
 .rank strong {font:800 clamp(2rem,3vw,3rem)/1 var(--font-body);}
-.rank span {font:700 .79rem/1.2 var(--font-body);}
+.rank > span {font:700 .79rem/1.2 var(--font-body); text-align:center; white-space:normal;}
+.rank [role="tooltip"] {left:0; transform:none;}
+.rank button {max-width:100%; white-space:normal;}
 .films {
   list-style:none;
   display:flex;

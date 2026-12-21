@@ -7,6 +7,8 @@ import { grades, gradeOf } from '../../utils/grades';
 import { slugify } from '../../utils/slugify';
 import { useRailDrag } from '../../hooks/useRailDrag';
 import ReviewText from '../../components/ReviewText';
+import CompactCount from '../../components/CompactCount';
+import { formatCount } from '../../utils/count';
 import ReviewTimestamp from '../MovieDetails/ReviewTimestamp';
 import profile from './SocialProfile.module.css';
 import styles from './ReviewTiers.module.css';
@@ -30,7 +32,7 @@ export function ReviewDialog({review, own, onClose}) {
     <dl className={styles.comparison}>
       <div><dt>{personal}</dt><dd><Grade value={review.rating} label={personal}/></dd></div>
       <div><dt>Média geral</dt><dd><Grade value={review.averageRating} label="Média geral"/>
-        {count > 0 && <small>{count} {count === 1 ? 'avaliação' : 'avaliações'}</small>}
+        {count > 0 && <small><CompactCount value={count} singular="avaliação" plural="avaliações"/></small>}
       </dd></div>
     </dl>
     {review.comment && <ReviewText review={review} className={profile.comment}/>}
@@ -65,14 +67,14 @@ function TierRow({grade, tier, own, onOpen, onShowAll}) {
   return <div className={styles.row} style={{'--tier':grade.color}}>
     <div className={styles.rank}>
       <strong>{grade.letter}</strong>
-      <span>{total} {total === 1 ? 'filme' : 'filmes'}</span>
+      <CompactCount value={total} singular="filme" plural="filmes"/>
     </div>
     <ul {...drag} className={styles.films} aria-label={label+' '+grade.letter}>
       {tier?.items.map(review=><TierFilm key={review.movieId} review={review} onOpen={onOpen}/>)}
       {onShowAll && total > tier?.items.length && <li>
         <button className={styles.more} type="button" onClick={()=>onShowAll(String(grade.value))}
           aria-label={'Ver todos os filmes com nota '+grade.letter}>
-          <ChevronRight size={24} aria-hidden/>Ver todos ({total})
+          <ChevronRight size={24} aria-hidden/>Ver todos ({formatCount(total).short})
         </button>
       </li>}
     </ul>

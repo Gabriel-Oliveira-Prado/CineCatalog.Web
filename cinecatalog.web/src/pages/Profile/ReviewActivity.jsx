@@ -48,7 +48,7 @@ export default function ReviewActivity() {
     {(!directory || directory.visible('/perfil')) && <Link to="/perfil" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true"/> Voltar ao perfil</Link>}
     <header className={styles.headerSection}>
       <h1 id="activity-title" className={styles.title}>Minha atividade</h1>
-      <p className={styles.subtitle}>Só você vê este histórico de visitas, listas e avaliações. As ações mais recentes aparecem primeiro.</p>
+      <p className={styles.subtitle}>Só você vê este histórico de visitas, playlists e avaliações. As ações mais recentes aparecem primeiro.</p>
     </header>
     {groups.map(([key,label])=><div key={key}><button className={styles.groupToggle} aria-expanded={group===key} aria-controls={'activity-'+key} onClick={()=>{setGroup(group===key?null:key);setCursors([null]);}}>{label}<span aria-hidden="true">{group===key?'−':'+'}</span></button>
     {group===key &&     <div id={'activity-'+key} className={styles.activityFeed}>

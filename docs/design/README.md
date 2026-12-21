@@ -1,6 +1,6 @@
 # Revisão da área pessoal
 
-Favoritos, Quero assistir, Listas personalizadas e Configurações da conta usam o mesmo cabeçalho. A grade ocupa toda a largura disponível, com respiro lateral de 16 a 40 px. No celular, confira dois cartazes por linha, atalhos legíveis e ações de edição sem rolagem horizontal.
+Favoritos, Quero assistir, Playlists e Configurações da conta usam o mesmo cabeçalho. A grade ocupa toda a largura disponível, com respiro lateral de 16 a 40 px. No celular, confira dois cartazes por linha, atalhos legíveis e ações de edição sem rolagem horizontal.
 
 ## Teste da interface
 
@@ -15,7 +15,7 @@ npx playwright test --config ui.config.js --grep "Área pessoal"
 Pop-Location
 ```
 
-A suíte usa o build local com dados fictícios. As capturas de desktop e celular ficam em `CineCatalog.Tests.E2E/test-results`. Os cenários verificam limites laterais, troca de coleção, busca sem novas consultas, ordenação, expansão e edição de listas, atalhos e validação de senha. Para testar toda a interface, omita o filtro `--grep`.
+A suíte usa o build local com dados fictícios. As capturas de desktop e celular ficam em `CineCatalog.Tests.E2E/test-results`. Os cenários verificam limites laterais, troca de coleção, busca sem novas consultas, ordenação, expansão e edição de playlists, atalhos e validação de senha. Para testar toda a interface, omita o filtro `--grep`.
 
 ## Designly (opcional)
 
