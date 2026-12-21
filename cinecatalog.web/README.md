@@ -43,6 +43,12 @@ Os cartazes mostram título, ano e gêneros. No desktop, o cartaz é um link dir
 
 <img src="../docs/screenshots/catalogo-mobile.png" width="225" alt="Ficha de um filme aberta por toque no celular" /> <img src="../docs/screenshots/login.png" width="580" alt="Login com o fundo escuro do site" />
 
+### Filmes avaliados
+
+Em `/perfil`, a tier list agrupa os cartazes pela nota do perfil (S a F). A média geral fica abaixo de cada cartaz. Abra uma avaliação para comparar as notas e ler o comentário. O filtro por nota e as visualizações em fileiras e grade continuam disponíveis.
+
+<img src="../docs/screenshots/perfil-tier-list.jpg" width="540" alt="Tier list de demonstração com notas individuais e médias gerais" />
+
 ## Funcionalidades
 
 - **Carrossel de destaque** na Home com capa de fundo. Os recém-chegados também servem de destaque enquanto os filmes em alta do TMDb estão indisponíveis.

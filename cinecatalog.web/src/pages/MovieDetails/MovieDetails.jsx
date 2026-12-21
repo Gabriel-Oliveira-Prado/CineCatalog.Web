@@ -217,7 +217,7 @@ const MovieDetails = () => {
 
   // Verifica se o usuário logado já avaliou este filme
   const reviews = movie?.reviews?.length ? movie.reviews : comments.data?.pages.flat() ?? [];
-  const userReview = reviews.find(r => r.userId === user?.id);
+  const userReview = user?.id && reviews.find(r => r.userId === user.id);
   const waitingReviews = !movie?.reviews?.length && movie?.reviewsCount > 0 && comments.isPending;
 
   const handleAddReviewSubmit = (e) => {
@@ -382,9 +382,13 @@ const MovieDetails = () => {
                 <span>{movie.durationMinutes > 0 ? movie.durationMinutes + ' min' : 'Duração indisponível'}</span>
               </div>
               <div className={styles.scoreWrapper}>
+                <span>Média geral</span>
                 <Grade value={movie.averageRating} label="Nota média"/>
                 <span>{movie.reviewsCount} {movie.reviewsCount === 1 ? 'avaliação' : 'avaliações'}</span>
               </div>
+              {userReview && <div className={styles.scoreWrapper}>
+                Sua nota <Grade value={userReview.rating} label="Sua nota"/>
+              </div>}
             </div>
 
             {/* Favorito Button */}

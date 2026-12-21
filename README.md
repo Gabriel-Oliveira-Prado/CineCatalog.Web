@@ -85,6 +85,24 @@ Para executar localmente, inicie a API no perfil `https`. Em `cinecatalog.web`, 
 
 Escolha **S, A, B, C, D ou F**, da maior para a menor. O catálogo filtra pela letra da média arredondada e o perfil, pela nota da pessoa. **N/A** indica ausência de avaliações e não entra em F. Notas antigas de 1 a 5 correspondem a F, D, C, B e A. S é o novo topo.
 
+### Tier list do perfil
+
+Em [Perfil](http://localhost:8088/perfil) → **Filmes avaliados**, a fileira indica a nota que você deu. A letra abaixo de cada cartaz mostra a **média geral**. Se você deu S a um filme com média A, ele fica na fileira S. Ao visitar outro perfil, as fileiras seguem as notas daquela pessoa.
+
+<img src="docs/screenshots/perfil-tier-list.jpg" width="600" alt="Doze filmes agrupados de S a F, com a média geral abaixo de cada cartaz" />
+
+Clique, toque ou pressione Enter em um cartaz da tier list para comparar as duas notas, consultar a quantidade de avaliações e ler o comentário. Spoilers ficam ocultos até você escolher revelá-los.
+
+Cada fileira traz até oito títulos recentes daquela nota. Arraste para o lado e escolha **Ver todos** para abrir a seleção completa. Também é possível filtrar por letra e alternar entre tier list, fileiras e grade.
+
+<p>
+  <img src="docs/screenshots/perfil-mobile.jpg" width="32%" alt="Tier list no celular com filtro e opções de visualização" />
+  <img src="docs/screenshots/avaliacao-mobile.jpg" width="32%" alt="Avaliação aberta: sua nota S e média geral A" />
+  <img src="docs/screenshots/grade-mobile.jpg" width="32%" alt="Grade com as duas notas identificadas no topo dos cartazes" />
+</p>
+
+*Demonstração com cartazes do catálogo e avaliações fictícias.*
+
 ### Listas e comunidade
 
 - Na ficha de um filme, use **Adicionar à lista** para escolher uma lista ou criar uma já com esse filme. Em [Listas personalizadas](http://localhost:52011/listas) você pode renomear, remover títulos ou excluir a lista. A lista começa privada. **Exibir no perfil** publica o nome e todos os filmes atuais e futuros. **Retirar do perfil** oculta a lista sem perder seus filmes. O perfil só mostra a seção quando há listas publicadas.
@@ -106,6 +124,6 @@ A interface distingue uma página inexistente de falta de acesso, perda de conex
 
 Em [Preferências de cookies](http://localhost:52011/cookies), a pessoa pode autorizar ou bloquear os players externos. O padrão é bloqueado; a escolha é guardada em um cookie de preferência por até 180 dias. Os cookies HTTP-only de autenticação são independentes. Antes de publicar, configure um contato real em `VITE_PRIVACY_EMAIL` durante o build e revise as políticas para o ambiente de hospedagem.
 
-No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou abra a engrenagem para acessar as configurações da conta. Nos filmes avaliados, a letra no cartaz mostra a nota dada por aquele perfil; nos favoritos, mostra a média do filme.
+No seu perfil, clique ou toque na bio para editá-la no lugar (até 160 caracteres). Selecione a própria foto para trocar ou remover a imagem, ou abra a engrenagem para acessar as configurações da conta. Nos filmes avaliados, compare a nota do perfil com a média geral. Nos favoritos, a letra indica a média do filme.
 
 A capa horizontal (4:1) pode ser trocada pelo titular no perfil. Em **Configurações → Preferências**, defina a visibilidade dos favoritos. A atividade só carrega a categoria aberta; os retratos do elenco são buscados ao expandir a ficha do filme. A análise opcional de comportamento é própria, sem dependência do Clarity: o relatório administrativo de cliques e sequências está documentado no README da API.

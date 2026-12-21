@@ -8,7 +8,7 @@ import styles from './MovieCard.module.css';
 
 import RatingBadge from './RatingBadge';
 
-function MovieCard({ movie, onReview }) {
+function MovieCard({ movie, onReview, reviewRating, own }) {
   const poster = movie.imageUrl;
   const responsive = /^https:\/\/image\.tmdb\.org\/t\/p\/(?:w500|original)\//.test(poster);
   const [open, setOpen] = useState(false);
@@ -42,7 +42,10 @@ function MovieCard({ movie, onReview }) {
           : <span className={styles.placeholder} hidden={visible}>{movie.title}</span>}
         {movie.currentUserReviewRating > 0 && <span className={styles.reviewed}>Minha nota <Grade value={movie.currentUserReviewRating} label="Minha nota"/></span>}
       </Trigger>
-      <RatingBadge value={movie.averageRating} personal={!!onReview} id={ratingId}/>
+      {reviewRating ? <span className={styles.comparison} id={ratingId}>
+        <span>{own ? 'Sua nota' : 'Perfil'} <Grade value={reviewRating} label={own?'Sua nota':'Nota do perfil'}/></span>
+        <span>Média <Grade value={movie.averageRating} label="Média geral"/></span>
+      </span> : <RatingBadge value={movie.averageRating} id={ratingId}/>}
       <div id={panel} hidden={!visible} className={styles.panel}>
         <h3>{movie.title}</h3>
         {movie.releaseYear > 0 && <p>{movie.releaseYear}</p>}

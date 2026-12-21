@@ -30,8 +30,9 @@ it('mantém o filtro ao alternar a fileira e não mostra capa padrão no perfil'
   const client = new QueryClient();
   const get = vi.spyOn(api, 'get').mockImplementation(async (_, { params }) => {
     const items = [4, 5].filter(n => !params.grade || String(n) === params.grade)
-      .map(n => ({ movieId: String(n), movieTitle: 'Filme ' + n, rating: n }));
-    return { data: { person: { id: 'ana', name: 'Ana' }, reviews: { items, totalCount: items.length } } };
+      .map(n => ({ movieId: String(n), movieTitle: 'Filme ' + n, rating: n, averageRating:2.2 }));
+    const tiers = items.map(item=>({rating:item.rating,totalCount:1,items:[item]}));
+    return { data: { person: { id: 'ana', name: 'Ana' }, tiers, reviews: { items, totalCount: items.length } } };
   });
   try {
     const { container } = render(<MemoryRouter initialEntries={['/perfil/ana']}>
@@ -47,13 +48,17 @@ it('mantém o filtro ao alternar a fileira e não mostra capa padrão no perfil'
     expect(container.querySelector('img[src*="cinema-cc"]')).toBeNull();
     const toggle = screen.getByRole('button', { name: 'Ver em grade' });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', {name:'Ver em tier list'})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByRole('list',{name:'Sua nota A'})).toHaveTextContent('Média D');
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '4' } });
-    await waitFor(() => expect(screen.getAllByRole('button', { name: /Informações de Filme/ })).toHaveLength(1));
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /Ler avaliação: Filme/ })).toHaveLength(1));
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('img',{name:'Sua nota: B'})).toBeVisible();
+    expect(screen.getByRole('img',{name:'Média geral: D'})).toBeVisible();
+    fireEvent.click(screen.getByRole('button',{name:'Ver em fileiras'}));
     fireEvent.click(screen.getByRole('button', { name:'Informações de Filme 4' }));
-    fireEvent.click(toggle);
-    expect(screen.getByRole('button', { name: 'Ver em fileiras' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Ler avaliação: Filme 4' })).toBeVisible();
-    fireEvent.click(toggle);
     expect(screen.getByRole('combobox')).toHaveValue('4');
   } finally {
     get.mockRestore();

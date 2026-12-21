@@ -151,13 +151,16 @@
   font: inherit;
 }
 .reviewTools { display: flex; align-items: center; gap: 12px; }
+.caption {margin:0 0 16px; font-size:.9rem;}
+.modes {display:flex; gap:2px; border-radius:6px; background:var(--surface-color);}
 .viewToggle {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   flex: none;
-  border: 1px solid var(--text-muted);
+  border: 1px solid var(--surface-hover);
+  border-radius:5px;
   background: var(--surface-color);
   color: var(--text-main);
   cursor: pointer;
@@ -216,7 +219,6 @@
 .reviewDialog a { text-decoration: underline; text-underline-offset: 4px; }
 .reviewDialog p, .editor small { color: var(--text-muted); }
 .reviewDialog [role=alert] { color: var(--color-error); }
-.reviewDialog .score { color: var(--accent-color); font-weight: 700; }
 .reviewDialog .comment { color: var(--text-main); white-space: pre-wrap; margin-top: 12px; overflow-wrap: anywhere; }
 .dialogActions { justify-content: flex-end; }
 .coverPreview { display: block; width: 100%; aspect-ratio: 4/1; object-fit: cover; margin-top: 16px; }
@@ -291,3 +293,9 @@
 .published > button span {overflow-wrap:anywhere;}
 .published > button small {margin-left:auto; flex:none;}
 .published > :not(button) {margin-top:14px;}
+@media(max-width:530px) {
+  .reviewTools {justify-content:space-between; flex-wrap:wrap;}
+  .reviewTools .filter {font-size:0; gap:0; min-width:130px;}
+  .reviewTools .filter select {font-size:.83rem; width:100%;}
+  .caption {font-size:.83rem;}
+}

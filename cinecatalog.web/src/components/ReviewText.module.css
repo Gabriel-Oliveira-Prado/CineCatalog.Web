@@ -1,9 +1,10 @@
 .block { min-width:0; font-size:.95rem; line-height:1.55; }
 .block .text { margin:0; line-height:inherit; font-size:inherit; white-space:pre-line; overflow-wrap:anywhere; }
-.preview, .hidden { height:3lh; }
+.preview, .hidden { height:var(--review-preview-height, 3lh); }
 .preview { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
 .hidden { display:flex; align-items:center; }
 .tools { display:flex; align-items:center; min-height:44px; flex-wrap:wrap; column-gap:14px; }
+.tools:empty { min-height:var(--review-empty-tools, 44px); }
 .block .more {
   font:600 .9rem/1.35 var(--font-body); color:var(--primary-light); padding:0;
   background:none; border:0; min-height:44px; cursor:pointer; text-align:left;

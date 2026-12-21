@@ -1,14 +1,14 @@
-import { Grade, GradeOptions } from '../../components/Grade/Grade';
+import { GradeOptions } from '../../components/Grade/Grade';
 import ErrorPage from '../NotFound/NotFound';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { GalleryHorizontalEnd, Grid2X2, Settings, ChevronDown } from 'lucide-react';
+import { GalleryHorizontalEnd, Grid2X2, Settings, ChevronDown, Rows3 } from 'lucide-react';
 import { useRailDrag } from '../../hooks/useRailDrag';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { Button } from '../../components/ui';
-import { slugify } from '../../utils/slugify';
+import ReviewTiers, { ReviewDialog } from './ReviewTiers';
 import MovieCard from '../../components/MovieCard/MovieCard';
 import ActivityCalendar from './ActivityCalendar';
 import Recommendations from './Recommendations';
@@ -16,8 +16,6 @@ import {useScreenDirectory} from '../../context/ScreenDirectory';
 import ProfileCover from './ProfileCover';
 import ProfileEditor from './ProfileEditor';
 import { Stats, ProfileComments } from './ProfileInsights';
-import ReviewText from '../../components/ReviewText';
-import ReviewTimestamp from '../MovieDetails/ReviewTimestamp';
 import Highlights from './Highlights';
 import { FollowButton } from '../Community/Following';
 import {avatarSource} from '../../utils/avatarSource';
@@ -33,20 +31,11 @@ function Pages({result, page, setPage, label}) {
   </nav>;
 }
 
-// A nota acompanha o cartaz; a ficha guarda o comentário completo.
-function ReviewPoster({review:r}) {
-  const dialog=useRef(null);
-
-  return <>
-    <MovieCard movie={{ id:r.movieId,title:r.movieTitle,imageUrl:r.imageUrl,releaseYear:r.releaseYear,averageRating:r.rating }}
-      onReview={()=>dialog.current.showModal()}/>
-    <dialog ref={dialog} className={styles.reviewDialog} aria-label={'Avaliação de '+r.movieTitle}>
-      <p className={styles.score}><Grade value={r.rating} label="Nota do perfil"/>{r.activityAt && <> · <ReviewTimestamp value={r.activityAt}/></>}</p>
-      <h2>{r.movieTitle}</h2><ReviewText review={r} className={styles.comment}/>
-      <div className={styles.actions}><Link to={'/filme/'+r.movieId+'/'+slugify(r.movieTitle)}>Abrir filme</Link><Button autoFocus onClick={()=>dialog.current.close()}>Fechar</Button></div>
-    </dialog>
-  </>;
-}
+const views = [
+  {key:'tiers', label:'Ver em tier list', icon:Rows3},
+  {key:'rail', label:'Ver em fileiras', icon:GalleryHorizontalEnd},
+  {key:'grid', label:'Ver em grade', icon:Grid2X2},
+];
 
 function PublishedList({ owner, listId }) {
   const [page, setPage] = useState(1);
@@ -87,8 +76,16 @@ function ProfileView({id, user, mine}) {
   const [favoritesPage, setFavoritesPage] = useState(1);
   const [reviewsPage, setReviewsPage] = useState(1);
   const [grade,setGrade] = useState('');
-  const [grid, setGrid] = useState(false);
-  const viewLabel = grid ? 'Ver em fileiras' : 'Ver em grade';
+  const [view,setView] = useState('tiers');
+  const [selected,setSelected] = useState(null);
+  function filterGrade(value) {
+    setGrade(value);
+    setReviewsPage(1);
+  }
+  function changeView(mode) {
+    if (mode === 'tiers') setReviewsPage(1);
+    setView(mode);
+  }
   const drag = useRailDrag();
   const {data, isLoading, isFetching, error, refetch} = useQuery({queryKey:['social-profile',id,mine,favoritesPage,reviewsPage,grade], placeholderData:keepPreviousData,
     gcTime:0, refetchOnWindowFocus:true, retry:false,
@@ -97,12 +94,14 @@ function ProfileView({id, user, mine}) {
       const {data} = await api.get(path,{params:{favoritesPage,reviewsPage,grade:grade||undefined},signal});
       // Outra aba pode ter trocado a sessão desde que o menu foi aberto.
       if (mine && data.person.id !== id) await refreshProfile();
-      return {...data, appliedGrade:grade};
+      return {...data, appliedGrade:grade, appliedPage:reviewsPage};
     }});
   if (isLoading) return <p role="status">Carregando perfil…</p>;
   if (error) return <ErrorPage status={mine && error.status === 404 ? 401 : error.status ?? 500} resource="perfil" retry={refetch}/>;
   const {person, favorites, reviews} = data;
-  const filtering = data.appliedGrade !== grade;
+  const filtering = data.appliedGrade !== grade || data.appliedPage !== reviewsPage;
+  const tierMode = view === 'tiers';
+  const tiers = grade ? [{rating:Number(grade),totalCount:reviews.totalCount,items:reviews.items}] : data.tiers ?? [];
   const own = user?.id===person.id;
   const editable = own && (!directory || directory.find('/perfil')?.allowed);
   return <div className={styles.profile}>
@@ -134,26 +133,39 @@ function ProfileView({id, user, mine}) {
         <h2 id="rated-heading">Filmes avaliados {!filtering && <span>{reviews.totalCount}</span>}</h2>
         <div className={styles.reviewTools}>
           <label className={styles.filter}>Filtrar por nota
-            <select value={grade} onChange={e=>{setGrade(e.target.value);setReviewsPage(1);}}>
+            <select value={grade} onChange={e=>filterGrade(e.target.value)}>
               <GradeOptions/>
             </select>
           </label>
-          <button className={styles.viewToggle} type="button" aria-pressed={grid}
-            aria-controls="rated-posters" aria-label={viewLabel} title={viewLabel}
-            onClick={() => setGrid(value => !value)}>
-            {grid ? <GalleryHorizontalEnd size={20} aria-hidden="true"/> : <Grid2X2 size={20} aria-hidden="true"/>}
-          </button>
+          <div role="group" aria-label="Visualização dos filmes" className={styles.modes}>
+            {views.map(({key,label,icon:Icon})=>
+              <button key={key} className={styles.viewToggle} type="button" aria-pressed={view===key}
+                aria-label={label} title={label} onClick={()=>changeView(key)}>
+                <Icon size={19} aria-hidden/>
+              </button>)}
+          </div>
         </div>
       </div>
-      {filtering ? <p role="status">Filtrando avaliações…</p> : <>
       <div aria-busy={isFetching}>
-      {!reviews.items.length && <p>{grade?'Nenhum filme avaliado com essa nota.':'Ainda não há filmes avaliados.'}</p>}
-      <ul id="rated-posters" aria-labelledby="rated-heading" key={grade + ':' + reviewsPage}
-        className={grid ? styles.reviewGrid : styles.reviewRail} {...(grid ? {} : drag)}>
-        {reviews.items.map(r => <li key={r.movieId}><ReviewPoster review={r}/></li>)}
-      </ul></div>
-      <Pages result={reviews} page={reviewsPage} setPage={setReviewsPage} label="Páginas de avaliações" />
-      </>}
+        {filtering ? <p role="status">Filtrando avaliações…</p> :
+          !reviews.items.length ? <p>{grade?'Nenhum filme avaliado com essa nota.':'Ainda não há filmes avaliados.'}</p> :
+          tierMode ? <>
+            <p className={styles.caption}>{own ? 'Sua nota' : 'A nota do perfil'} define a fileira. A média geral aparece em cada cartaz.</p>
+            <ReviewTiers tiers={tiers} own={own} onOpen={setSelected} key={grade+':'+reviewsPage}
+              onShowAll={grade ? undefined : value=>{filterGrade(value); changeView('grid');}}/>
+          </> : (
+            <ul aria-labelledby="rated-heading" key={grade + ':' + reviewsPage}
+              className={view==='grid' ? styles.reviewGrid : styles.reviewRail} {...(view==='grid' ? {} : drag)}>
+              {reviews.items.map(r => <li key={r.movieId}>
+                <MovieCard movie={{id:r.movieId,title:r.movieTitle,imageUrl:r.imageUrl,
+                  releaseYear:r.releaseYear,averageRating:r.averageRating}}
+                  reviewRating={r.rating} own={own} onReview={()=>setSelected(r)}/>
+              </li>)}
+            </ul>
+          )}
+        {(!tierMode || grade) && !filtering && <Pages result={reviews} page={reviewsPage} setPage={setReviewsPage} label="Páginas de avaliações"/>}
+      </div>
+      {selected && <ReviewDialog review={selected} own={own} onClose={()=>setSelected(null)}/>}
     </section>
     {!!data.lists?.length && <PublishedLists owner={person.id} lists={data.lists}/>}
     <ProfileComments profile={data}/>

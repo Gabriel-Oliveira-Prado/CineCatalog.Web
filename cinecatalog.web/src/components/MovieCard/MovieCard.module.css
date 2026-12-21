@@ -15,3 +15,6 @@
 .panel p { font-size:.84rem; }
 .panel a { pointer-events:auto; display:inline-flex; min-height:44px; margin-top:5px; padding:0 12px; align-items:center; border-radius:4px; background:var(--primary-color); color:var(--text-main); font-size:.82rem; font-weight:800; }
 .posterButton:focus-visible,.panel a:focus-visible { outline:3px solid var(--accent-color); outline-offset:-3px; }
+.comparison {position:absolute; inset:6px 6px auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:3px; pointer-events:none;}
+.comparison > span {display:inline-flex; align-items:center; gap:4px; font-size:.7rem; font-weight:700; background:rgb(8 13 23 / 94%); padding:3px 4px; border-radius:5px;}
+.comparison [role=img] {font-size:.75rem;}
