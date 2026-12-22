@@ -7,18 +7,24 @@ import { slugify } from '../../utils/slugify';
 import { useDesktopPointer } from '../../hooks/useDesktopPointer';
 import styles from './Home.module.css';
 import { ArtPlaceholder } from './FeaturedSkeleton';
-import { featuredFocus } from './featuredFocus';
+import { featuredFocus, fitArtwork } from './featuredFocus';
 
 function FeaturedArt({ art, poster, crossOrigin, onFailure }) {
   const [ready, setReady] = useState(false);
   const image = useRef(null);
   useEffect(() => {
     const element = image.current;
+    const frame = element.closest('article');
     let revision = 0;
     let timer;
     function position() {
       const current = ++revision;
       const src = element.currentSrc;
+      if (!element.naturalWidth || !frame.clientWidth || !frame.clientHeight) return;
+      const fit = fitArtwork(frame.clientWidth, frame.clientHeight, element.naturalWidth, element.naturalHeight);
+      element.style.width = fit.width * 100 + '%';
+      element.style.height = fit.height * 100 + '%';
+      element.dataset.fade = fit.width < 1 ? 'sides' : fit.height < 1 ? 'ends' : '';
       featuredFocus(element).catch(() => '').then(focus => {
         if (current === revision && src === element.currentSrc) element.style.objectPosition = focus;
       });
@@ -29,7 +35,7 @@ function FeaturedArt({ art, poster, crossOrigin, onFailure }) {
       clearTimeout(timer);
       timer = setTimeout(position, 150);
     });
-    resize?.observe(element);
+    resize?.observe(frame);
     return () => {
       revision++;
       clearTimeout(timer);

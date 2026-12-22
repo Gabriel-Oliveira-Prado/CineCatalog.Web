@@ -2,6 +2,12 @@ import smartcrop from 'smartcrop';
 
 const cache = new Map();
 
+// Limita a perda de imagem a 12% em um eixo; o ambiente preenche as sobras.
+export function fitArtwork(frameWidth, frameHeight, width, height) {
+  const ratio = (width / height) / (frameWidth / frameHeight);
+  return { width: Math.min(1, ratio / .88), height: Math.min(1, 1 / (ratio * .88)) };
+}
+
 // O recorte só escolhe a posição do object-fit:cover, nunca aplica zoom extra.
 export function cropPosition(crop, width, height) {
   const percent = (offset, free) => free > 1

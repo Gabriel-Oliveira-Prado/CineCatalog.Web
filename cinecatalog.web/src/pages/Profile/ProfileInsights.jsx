@@ -112,6 +112,8 @@ export function RecentComments({ comments, children, tools }) {
               <ReviewTimestamp value={item.date}/>
             </small>
             <ReviewText review={item} key={item.date}/>
+            {item.reviewId && <Link className={styles.conversationLink}
+              to={'/filme/'+item.movieId+'?conversa='+item.reviewId}>Abrir conversa</Link>}
           </div>
         </li>;
       })}

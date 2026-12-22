@@ -8,6 +8,7 @@ import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tansta
 import FilmSeries from './FilmSeries';
 import ErrorPage from '../NotFound/NotFound';
 import ReviewText from '../../components/ReviewText';
+import Discussion, {Mention, TagPicker} from '../Community/Discussion';
 import CompactCount from '../../components/CompactCount';
 import { ListPicker } from '../Community/Lists';
 import { Clock, Calendar, Film, Edit, Trash2, Heart, ArrowLeft, Play } from 'lucide-react';
@@ -63,6 +64,9 @@ const MovieDetails = () => {
   // Estados locais
   const [ratingInput, setRatingInput] = useState(0);
   const [commentInput, setCommentInput] = useState('');
+  const [tag,setTag] = useState(null);
+  const [editTag,setEditTag] = useState(null);
+  const social = isAuthenticated && user && (!directory || directory.visible('/seguindo'));
   const [spoiler, setSpoiler] = useState(false);
   const [editSpoiler, setEditSpoiler] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -83,14 +87,18 @@ const MovieDetails = () => {
     },
   });
 
+  const conversation = new URLSearchParams(location.search).get('conversa');
+  const target = useQuery({
+    queryKey:['conversation',id,conversation], enabled:!!conversation, retry:false, gcTime:0,
+    queryFn:async ({signal})=>(await api.get('/api/films/'+id+'/reviews/'+encodeURIComponent(conversation),{signal})).data,
+  });
   const comments = useInfiniteQuery({
-    queryKey: ['film-reviews', id, user?.id ?? 'guest'],
-    enabled: !!movie && movie.reviewsCount > 0 && !movie.reviews?.length,
-    initialPageParam: 1,
+    queryKey: ['film-reviews', id, user?.id ?? 'guest'], gcTime:0,
+    enabled: !!movie && (isAuthenticated || movie.reviewsCount > 0),
+    initialPageParam: null,
     queryFn: async ({ pageParam, signal }) => (await api.get('/api/films/' + id + '/reviews',
-      { params: { number: pageParam }, signal })).data,
-    getNextPageParam: (last, pages) => last.length === 4 && pages.length * 4 < movie.reviewsCount
-      ? pages.length + 1 : undefined,
+      { params: { cursor: pageParam }, signal })).data,
+    getNextPageParam: last => last.nextCursor ?? undefined,
   });
 
   // 2. Busca lista de favoritos do usuário para saber se este filme está favoritado
@@ -106,6 +114,14 @@ const MovieDetails = () => {
   const { data: favorites = [] } = useFavorites();
 
   // 3. Busca a disponibilidade de streaming sob demanda quando o modal for aberto
+  const credits = useQuery({
+    queryKey: ['credits', id],
+    enabled: Boolean(movie?.cast || movie?.director),
+    staleTime: 6 * 60 * 60 * 1000,
+    retry: false,
+    queryFn: async ({signal}) => (await api.get('/api/Movies/' + id + '/cast?includeDirection=true', {signal})).data,
+  });
+
   const { data: streamingAvailability, isLoading: isStreamingLoading, isError: streamingFailed, refetch: retryStreaming } = useQuery({
     queryKey: ['streaming-platforms', id],
     queryFn: async () => {
@@ -139,6 +155,8 @@ const MovieDetails = () => {
 
   function refreshReviewData() {
     queryClient.resetQueries({ queryKey: ['film-reviews', id] });
+    queryClient.invalidateQueries({ queryKey:['conversation',id] });
+    queryClient.invalidateQueries({ queryKey:['feed'] });
     queryClient.invalidateQueries({ queryKey: ['recommendations', user?.id] });
     queryClient.invalidateQueries({ queryKey: ['social-profile', user?.id] });
     queryClient.invalidateQueries({ queryKey: ['watchlist', user?.id] });
@@ -157,6 +175,7 @@ const MovieDetails = () => {
     onSuccess: () => {
       refreshReviewData();
       setCommentInput('');
+      setTag(null);
       setSpoiler(false);
       setRatingInput(0);
       toast.success('Avaliação enviada com sucesso!');
@@ -217,9 +236,16 @@ const MovieDetails = () => {
   };
 
   // Verifica se o usuário logado já avaliou este filme
-  const reviews = movie?.reviews?.length ? movie.reviews : comments.data?.pages.flat() ?? [];
-  const userReview = user?.id && reviews.find(r => r.userId === user.id);
-  const waitingReviews = !movie?.reviews?.length && movie?.reviewsCount > 0 && comments.isPending;
+  const userReview = comments.data?.pages[0]?.viewerReview;
+  const publicReviews = comments.data?.pages.flatMap(p => p.items) ?? [];
+  const pinned = target.data?.id === conversation && !target.isError ? target.data : null;
+  const reviews = [pinned, userReview?.id !== pinned?.id && userReview,
+    ...publicReviews.filter(r=>r?.id && r.id !== pinned?.id)].filter(Boolean);
+  const waitingReviews = (isAuthenticated || movie?.reviewsCount > 0) && comments.isPending;
+  const linked = useRef(null);
+  useEffect(()=>{
+    if (pinned && !waitingReviews) linked.current?.scrollIntoView({block:'center'});
+  },[pinned,waitingReviews]);
 
   const handleAddReviewSubmit = (e) => {
     e.preventDefault();
@@ -232,6 +258,7 @@ const MovieDetails = () => {
       rating: ratingInput,
       comment: commentInput.trim(),
       hasSpoiler: spoiler,
+      mentionId: tag?.id,
     });
   };
 
@@ -240,6 +267,7 @@ const MovieDetails = () => {
     setEditRating(review.rating);
     setEditComment(review.comment);
     setEditSpoiler(Boolean(review.hasSpoiler));
+    setEditTag(review.mention ?? null);
     setIsEditing(true);
   };
 
@@ -252,6 +280,7 @@ const MovieDetails = () => {
         rating: editRating,
         comment: editComment.trim(),
         hasSpoiler: editSpoiler,
+        mentionId: editTag?.id,
       },
     });
   };
@@ -453,7 +482,7 @@ const MovieDetails = () => {
           </div>
 
           {/* Elenco */}
-          {movie.cast && <CastPanel key={movie.id} movie={movie}/>}
+          {movie.cast && <CastPanel key={movie.id} movie={movie} query={credits}/>}
           <FilmSeries key={'series-' + movie.id} id={movie.id} />
 
           {/* Trailer (Vídeo Embed) */}
@@ -479,8 +508,8 @@ const MovieDetails = () => {
             <h3 style={{ fontSize: '1.2rem', marginBottom: '20px', fontFamily: 'var(--font-body)' }}>Ficha Técnica</h3>
 
             <div className={styles.technicalItem}>
-              <p className={styles.techLabel}>Diretor</p>
-              <p className={styles.techVal}>{movie.director || 'Não informado'}</p>
+              <p className={styles.techLabel}>Direção</p>
+              <p className={styles.techVal}>{credits.data?.directors?.join(', ') || movie.director || 'Não informado'}</p>
             </div>
 
             <div className={styles.technicalItem}>
@@ -514,6 +543,7 @@ const MovieDetails = () => {
 
                   <CommentField value={commentInput} onChange={setCommentInput}
                     placeholder="Comentário opcional. O que achou do filme?" />
+                  {social && <TagPicker person={tag} select={setTag}/>}
                   <label className={styles.spoilerCheck}><input type="checkbox" checked={spoiler}
                     onChange={event => setSpoiler(event.target.checked)}/>Este comentário contém spoiler</label>
 
@@ -555,6 +585,7 @@ const MovieDetails = () => {
           )}
 
           {/* Lista de Reviews */}
+          {conversation && target.isError && <p role="status">Esta conversa não está mais disponível.</p>}
           <div className={styles.reviewList}>
             {waitingReviews ? <Skeleton height="84px" /> : comments.isError && !comments.data ? null : reviews.length === 0 ? (
               <p style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
@@ -565,7 +596,7 @@ const MovieDetails = () => {
                 const isOwner = review.userId === user?.id;
 
                 return (
-                  <div key={review.id} className={styles.reviewCard}>
+                  <div key={review.id} ref={pinned?.id===review.id?linked:null} className={styles.reviewCard}>
                     <div className={styles.reviewHeader}>
                       <div className={styles.author}>
                         <img
@@ -588,6 +619,7 @@ const MovieDetails = () => {
 
                     <div className={styles.reviewGrade}><Grade value={review.rating}/></div>
 
+                    <Mention person={review.mention}/>
                     <ReviewText key={review.updatedAt || review.id} review={review} className={styles.reviewComment}
                       actions={isOwner ? (
                         <div className={styles.reviewActions}>
@@ -609,6 +641,7 @@ const MovieDetails = () => {
                           </button>
                         </div>
                       ) : isAuthenticated && review.comment ? <ReportButton reviewId={review.id}/> : null} />
+                    {social && review.comment && <Discussion key={user.id+':'+(pinned?.id===review.id)} review={review} highlighted={pinned?.id===review.id}/>}
                   </div>
                 );
               })
@@ -637,6 +670,7 @@ const MovieDetails = () => {
             <GradePicker value={editRating} onChange={setEditRating} />
 
             <CommentField value={editComment} onChange={setEditComment} placeholder="Edite seu comentário..." />
+            {social && <TagPicker person={editTag} select={setEditTag}/>}
             <label className={styles.spoilerCheck}><input type="checkbox" checked={editSpoiler}
               onChange={event => setEditSpoiler(event.target.checked)}/>Este comentário contém spoiler</label>
 

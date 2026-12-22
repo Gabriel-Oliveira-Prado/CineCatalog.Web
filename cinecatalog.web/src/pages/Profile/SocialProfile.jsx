@@ -1,11 +1,13 @@
 import { GradeOptions } from '../../components/Grade/Grade';
 import CompactCount from '../../components/CompactCount';
+import { formatCount } from '../../utils/count';
 import ErrorPage from '../NotFound/NotFound';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { GalleryHorizontalEnd, Grid2X2, Settings, ChevronDown, Rows3 } from 'lucide-react';
 import { useRailDrag } from '../../hooks/useRailDrag';
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery, keepPreviousData, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { Button } from '../../components/ui';
@@ -55,7 +57,25 @@ function PublishedList({ owner, listId }) {
   </>;
 }
 
-function PublishedLists({ owner, lists }) {
+function CopyPlaylist({list,user}) {
+  const [name,setName]=useState(list.name);
+  const client=useQueryClient();
+  const copy=useMutation({
+    mutationFn:()=>api.post('/api/me/lists/'+list.id+'/copy',{name:name.trim()}),
+    onSuccess:()=>{
+      client.invalidateQueries({queryKey:['personal-lists',user.id]});
+      toast.success('Cópia privada salva em Playlists.');
+    },
+    onError:e=>toast.error(e.message),
+  });
+  if(copy.isSuccess)return <Link to="/listas">Ver cópia em Playlists</Link>;
+  return <form className={styles.copy} onSubmit={e=>{e.preventDefault();if(name.trim())copy.mutate();}}>
+    <label>Nome da cópia privada<input maxLength={80} required value={name} onChange={e=>setName(e.target.value)}/></label>
+    <Button type="submit" disabled={!name.trim() || copy.isPending}>Salvar uma cópia</Button>
+  </form>;
+}
+
+function PublishedLists({ owner, lists, copyUser }) {
   const [open, setOpen] = useState(null);
   return <section className={styles.section} aria-labelledby="lists-heading">
     <h2 id="lists-heading">Playlists <span>{lists.length}</span></h2>
@@ -66,6 +86,7 @@ function PublishedLists({ owner, lists }) {
         <span>{list.name}</span>
         <small>{list.count} {list.count===1?'filme':'filmes'}</small>
       </button>
+      {open===list.id && copyUser && <CopyPlaylist user={copyUser} list={list}/>}
       {open===list.id && <PublishedList owner={owner} listId={list.id}/>}
     </div>)}
   </section>;
@@ -121,9 +142,17 @@ function ProfileView({id, user, mine}) {
       </div>
     </header>
     <div className={styles.followRow}>
-      <span>{data.followers ?? 0} {data.followers === 1 ? 'seguidor' : 'seguidores'}</span>
-      {user && (!directory || directory.visible('/seguindo')) && (own
-        ? <Link to="/seguindo">Seguindo</Link> : <FollowButton author={person.id}/>)}
+      {own && (!directory || directory.visible('/seguindo')) ? <>
+        <Link to="/seguindo?aba=followers" title={formatCount(data.followers ?? 0).exact}>{formatCount(data.followers ?? 0).short} {data.followers===1?'seguidor':'seguidores'}</Link>
+        <Link to="/seguindo?aba=following" title={formatCount(data.followingCount ?? 0).exact}>Seguindo {formatCount(data.followingCount ?? 0).short}</Link>
+        <Link to="/seguindo?aba=interactions">Interações</Link>
+        <Link to="/seguindo?aba=search">Buscar pessoas</Link>
+        <Link to="/seguindo">Feed</Link>
+      </> : <>
+        <CompactCount value={data.followers} singular="seguidor" plural="seguidores"/>
+        <span>Seguindo <CompactCount value={data.followingCount}/></span>
+        {!own && user && (!directory || directory.visible('/seguindo')) && <FollowButton author={person.id}/>}
+      </>}
     </div>
     <Stats stats={data.stats}/>
     <Highlights films={data.highlights || []} editable={editable && (!directory || directory.visible('/favoritos'))}
@@ -169,7 +198,7 @@ function ProfileView({id, user, mine}) {
     </section>
     {data.activity && <ActivityCalendar days={data.activity} own={own}/>}
     <Recommendations films={data.recommendations || []} editable={editable}/>
-    {!!data.lists?.length && <PublishedLists owner={person.id} lists={data.lists}/>}
+    {!!data.lists?.length && <PublishedLists owner={person.id} lists={data.lists} copyUser={!own && (!directory || directory.visible('/listas')) && user}/>}
     <ProfileComments profile={data}/>
 
   </div>;

@@ -16,8 +16,10 @@ it.each([
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   client.setQueryData(['movie', 'filme-1'], {
     id: 'filme-1', title: 'Horizonte', averageRating: 4, reviewsCount: 1,
-    reviews: [{ id: 'avaliacao-1', userId: 'usuario-1', userName: 'Visitante', rating: 4,
-      comment: "D'Artagnan <em>excelente</em>", createdAt: '2026-12-06T12:00:00Z', updatedAt }],
+  });
+  client.setQueryData(['film-reviews','filme-1','guest'], {
+    pages: [{nextCursor:null, viewerReview:null, items:[{ id: 'avaliacao-1', userId: 'usuario-1', userName: 'Visitante', rating: 4,
+      comment: "D'Artagnan <em>excelente</em>", createdAt: '2026-12-06T12:00:00Z', updatedAt }]}], pageParams:[null]
   });
 
   try {
